@@ -8,5 +8,5 @@ import { Authentication } from './features/authentication/authentication';
   templateUrl: './app.html',
 })
 export class App {
-  protected readonly title = signal('lango');
+  protected readonly title = signal('glossodos');
 }

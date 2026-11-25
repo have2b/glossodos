@@ -7,7 +7,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "lango": {
+    "glossodos": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
@@ -75,10 +75,10 @@
           },
           "configurations": {
             "production": {
-              "buildTarget": "lango:build:production"
+              "buildTarget": "glossodos:build:production"
             },
             "development": {
-              "buildTarget": "lango:build:development"
+              "buildTarget": "glossodos:build:development"
             }
           },
           "defaultConfiguration": "development"
