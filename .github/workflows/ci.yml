@@ -15,19 +15,28 @@ permissions:
 
 jobs:
   check:
-    name: Format, test & build
+    name: Test & build
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.4.2
+          bun-version-file: package.json
 
-      # Angular CLI (SSR route extraction, Vitest + jsdom) needs real Node, not Bun's shim
+      # Bun installs and runs scripts, but the Angular CLI must run on real Node:
+      # under Bun, SSR route extraction fails (Bun can't load Angular's in-memory
+      # `memory:` modules). Tests do pass on Bun; the build doesn't.
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-
 
       - name: Install dependencies
         run: bun install --frozen-lockfile
@@ -38,15 +47,31 @@ jobs:
       - name: Build
         run: bun run build
 
-  kiri:
-    name: Kiri build
-    runs-on: ubuntu-latest
+  image:
+    name: Build & push image
+    if: github.event_name == 'push'
     needs: check
+    # Kiri Forge's build sandbox needs a full VM (user namespaces), not ubuntu-slim
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/${{ github.repository }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
+      - name: Allow unprivileged user namespaces
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+
+      - name: Log in to GHCR
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
 
       - uses: libracoder/kiri-forge-action@v1
         with:
-          tags: ghcr.io/${{ github.repository }}:${{ github.sha }}
+          version: 0.1.3
+          tags: |
+            ${{ env.IMAGE }}:${{ github.sha }}
+            ${{ env.IMAGE }}:latest
           push: true
-          cache-registry: ghcr.io/${{ github.repository }}:cache
+          cache-registry: ${{ env.IMAGE }}:cache
