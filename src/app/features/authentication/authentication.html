@@ -3,16 +3,28 @@
 
   <section id="auth-form" class="flex flex-1 justify-center px-4 py-6 lg:items-center lg:px-12">
     <div class="w-full max-w-sm">
-      <h1 class="font-display text-primary text-3xl font-extrabold tracking-tight">
-        {{ mode() === 'sign-in' ? 'Welcome back' : 'Create your account' }}
-      </h1>
-      <p class="mt-1 text-sm text-slate-500">
-        {{
-          mode() === 'sign-in'
-            ? 'Pick up exactly where you left off.'
-            : 'Your first station is one minute away.'
-        }}
-      </p>
+      <!-- Text inside {{ }} can't be marked with i18n, so each variant gets its own @if branch. -->
+      @if (mode() === 'sign-in') {
+        <h1
+          i18n="@@auth.signIn.title"
+          class="font-display text-primary text-3xl font-extrabold tracking-tight"
+        >
+          Welcome back
+        </h1>
+        <p i18n="@@auth.signIn.subtitle" class="mt-1 text-sm text-slate-500">
+          Pick up exactly where you left off.
+        </p>
+      } @else {
+        <h1
+          i18n="@@auth.signUp.title"
+          class="font-display text-primary text-3xl font-extrabold tracking-tight"
+        >
+          Create your account
+        </h1>
+        <p i18n="@@auth.signUp.subtitle" class="mt-1 text-sm text-slate-500">
+          Your first station is one minute away.
+        </p>
+      }
 
       <div role="tablist" class="mt-6 grid grid-cols-2 gap-1 rounded-xl bg-slate-200/70 p-1">
         @for (tab of tabs; track tab.value) {
@@ -43,7 +55,7 @@
 
       <div class="my-6 flex items-center gap-3 text-xs text-slate-500">
         <span class="h-px flex-1 bg-slate-300"></span>
-        or continue with
+        <span i18n="@@auth.continueWith">or continue with</span>
         <span class="h-px flex-1 bg-slate-300"></span>
       </div>
 
@@ -106,7 +118,7 @@
         }
       </div>
 
-      <p class="mt-6 text-center text-xs text-slate-500 lg:text-left">
+      <p i18n="@@auth.legal" class="mt-6 text-center text-xs text-slate-500 lg:text-left">
         By continuing you agree to Glossodos’s
         <a href="#" class="text-blue-600 underline">Terms</a> and
         <a href="#" class="text-blue-600 underline">Privacy Policy</a>.

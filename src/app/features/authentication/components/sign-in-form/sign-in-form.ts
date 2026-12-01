@@ -18,6 +18,8 @@ export class SignInForm {
   });
 
   protected readonly showPassword = signal(false);
+  protected readonly showPasswordLabel = $localize`:@@signIn.showPassword:Show password`;
+  protected readonly hidePasswordLabel = $localize`:@@signIn.hidePassword:Hide password`;
   protected readonly submitting = signal(false);
 
   protected submit(): void {

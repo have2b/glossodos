@@ -1,11 +1,15 @@
 <section
   class="bg-primary flex h-full flex-col gap-3 rounded-b-3xl px-3 pt-5 pb-4 text-white lg:justify-between lg:rounded-none lg:px-12 lg:py-11"
 >
-  <p class="flex items-center gap-2 text-xl font-bold tracking-tight">
-    <img src="/logo.svg" alt="glossodos logo" class="size-16" />
-    Glossodos
-  </p>
+  <div class="flex items-center justify-between gap-3">
+    <p class="flex items-center gap-2 text-xl font-bold tracking-tight">
+      <img src="/logo.svg" i18n-alt="@@authHero.logoAlt" alt="Glossodos logo" class="size-16" />
+      Glossodos
+    </p>
+    <app-language-switcher />
+  </div>
 
+  <!-- The German heading is lesson content, so it stays untranslated on purpose. -->
   <div>
     <h1
       class="font-display text-[2.1rem] leading-[0.95] font-extrabold tracking-tight lg:mt-4 lg:text-7xl"
@@ -14,16 +18,22 @@
     </h1>
     <p class="mt-2 text-sm text-slate-300 lg:mt-6 lg:text-base">
       <span class="font-mono text-xs lg:text-sm">[ˈvoːhɪn als ˈnɛːçstəs]</span>
-      — Where to next?
+      —
+      <span i18n="Translation of the German heading 'Wohin als Nächstes?'@@authHero.subtitle"
+        >Where to next?</span
+      >
     </p>
-    <p class="mt-4 hidden max-w-md leading-relaxed text-slate-300 lg:block">
+    <p
+      i18n="@@authHero.description"
+      class="mt-4 hidden max-w-md leading-relaxed text-slate-300 lg:block"
+    >
       Every <i>"Glossodos"</i> course is drawn like a transit line. Short lessons are stations,
       exams are interchanges, and you always know how far it is to the next level.
     </p>
   </div>
 
   <!-- Transit line: stations are spread evenly, the track is filled up to the current one -->
-  <div aria-label="Course progress">
+  <div i18n-aria-label="@@authHero.progressLabel" aria-label="Course progress">
     <div class="relative h-4">
       <span class="absolute inset-x-2 top-1.75 h-0.5 bg-slate-600"></span>
       <span

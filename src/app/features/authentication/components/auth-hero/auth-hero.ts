@@ -1,6 +1,8 @@
 import { Component } from '@angular/core';
+import { LanguageSwitcher } from '../../../../shared/ui/language-switcher/language-switcher';
 
 @Component({
+  imports: [LanguageSwitcher],
   selector: 'app-auth-hero',
   styles: `
     :host {

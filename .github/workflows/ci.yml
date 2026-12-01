@@ -38,19 +38,15 @@ jobs:
       - name: Build
         run: bun run build
 
-  docker:
-    name: Docker build
+  kiri:
+    name: Kiri build
     runs-on: ubuntu-latest
     needs: check
     steps:
       - uses: actions/checkout@v4
 
-      - uses: docker/setup-buildx-action@v3
-
-      - name: Build image
-        uses: docker/build-push-action@v6
+      - uses: libracoder/kiri-forge-action@v1
         with:
-          context: .
-          push: false
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          tags: ghcr.io/${{ github.repository }}:${{ github.sha }}
+          push: true
+          cache-registry: ghcr.io/${{ github.repository }}:cache

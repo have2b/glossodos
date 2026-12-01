@@ -4,13 +4,19 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
+    "start:en": "ng serve --configuration=en",
+    "start:vi": "ng serve --configuration=vi",
+    "start:de": "ng serve --configuration=de",
+    "extract-i18n": "ng extract-i18n",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
+    "watch:i18n": "ng build --watch --configuration development --localize",
+    "serve:i18n": "bun --watch dist/glossodos/server/server.mjs",
     "test": "ng test",
     "serve:ssr:glossodos": "bun dist/glossodos/server/server.mjs"
   },
   "private": true,
-  "packageManager": "npm@11.12.1",
+  "packageManager": "bun@1.4.5",
   "dependencies": {
     "@angular/common": "^22.2.0",
     "@angular/compiler": "^22.2.0",
@@ -29,6 +35,7 @@
     "@angular/build": "^22.2.2",
     "@angular/cli": "^22.2.2",
     "@angular/compiler-cli": "^22.2.0",
+    "@angular/localize": "22.2.1",
     "@tailwindcss/postcss": "^4.1.12",
     "@types/express": "^5.0.1",
     "@types/node": "^22.12.0",

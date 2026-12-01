@@ -1,11 +1,17 @@
 <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="flex flex-col gap-4">
   <div>
-    <label for="email" class="text-primary mb-1.5 block text-sm font-semibold">Email</label>
+    <label
+      for="email"
+      class="text-primary mb-1.5 block text-sm font-semibold"
+      i18n="@@form.email.label"
+      >Email</label
+    >
     <input
       id="email"
       type="email"
       formControlName="email"
       autocomplete="email"
+      i18n-placeholder="@@form.email.placeholder"
       placeholder="you@example.com"
       class="text-primary w-full rounded-lg border bg-white px-3 py-2.5 outline-none focus:ring-2 focus:ring-slate-300"
       [class]="
@@ -16,15 +22,26 @@
     />
     @if (form.controls.email.touched && form.controls.email.errors; as errors) {
       <p class="mt-1 text-xs text-red-600">
-        {{ errors['required'] ? 'Email is required.' : 'Enter a valid email address.' }}
+        @if (errors['required']) {
+          <ng-container i18n="@@form.email.required">Email is required.</ng-container>
+        } @else {
+          <ng-container i18n="@@form.email.invalid">Enter a valid email address.</ng-container>
+        }
       </p>
     }
   </div>
 
   <div>
     <div class="mb-1.5 flex items-center justify-between">
-      <label for="password" class="text-primary text-sm font-semibold">Password</label>
-      <a href="#" class="hidden text-xs text-blue-600 underline lg:inline">Forgot password?</a>
+      <label for="password" class="text-primary text-sm font-semibold" i18n="@@form.password.label"
+        >Password</label
+      >
+      <a
+        href="#"
+        class="hidden text-xs text-blue-600 underline lg:inline"
+        i18n="@@signIn.forgotPassword"
+        >Forgot password?</a
+      >
     </div>
     <div class="relative">
       <input
@@ -42,7 +59,7 @@
       <button
         type="button"
         (click)="showPassword.set(!showPassword())"
-        [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+        [attr.aria-label]="showPassword() ? hidePasswordLabel : showPasswordLabel"
         class="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-slate-500 hover:text-slate-700 cursor-pointer"
       >
         @if (showPassword()) {
@@ -54,23 +71,31 @@
     </div>
     @if (form.controls.password.touched && form.controls.password.errors; as errors) {
       <p class="mt-1 text-xs text-red-600">
-        {{
-          errors['required'] ? 'Password is required.' : 'Password must be at least 8 characters.'
-        }}
+        @if (errors['required']) {
+          <ng-container i18n="@@form.password.required">Password is required.</ng-container>
+        } @else {
+          <ng-container i18n="@@form.password.minLength"
+            >Password must be at least 8 characters.</ng-container
+          >
+        }
       </p>
     }
     <a href="#" class="mt-2 block text-right text-sm text-blue-600 underline lg:hidden">
-      Forgot password?
+      <span i18n="@@signIn.forgotPassword">Forgot password?</span>
     </a>
   </div>
 
   <label class="text-primary hidden items-center gap-3 text-sm lg:flex">
     <input type="checkbox" formControlName="remember" class="accent-primary size-4.5" />
-    Keep me signed in on this device
+    <span i18n="@@signIn.remember">Keep me signed in on this device</span>
   </label>
 
   <button appButton type="submit" [disabled]="submitting()">
-    {{ submitting() ? 'Signing in…' : 'Sign in' }}
+    @if (submitting()) {
+      <ng-container i18n="@@signIn.submitting">Signing in…</ng-container>
+    } @else {
+      <ng-container i18n="@@signIn.submit">Sign in</ng-container>
+    }
     <svg lucideLogIn [size]="16" aria-hidden="true"></svg>
   </button>
 </form>

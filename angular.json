@@ -2,7 +2,7 @@
   "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
   "version": 1,
   "cli": {
-    "packageManager": "npm",
+    "packageManager": "bun",
     "analytics": "cf98478e-34c8-44f1-b328-cf83a00db9ca"
   },
   "newProjectRoot": "projects",
@@ -13,6 +13,13 @@
         "@schematics/angular:component": {
           "skipTests": true,
           "inlineStyle": true
+        }
+      },
+      "i18n": {
+        "sourceLocale": "en",
+        "locales": {
+          "vi": { "translation": "src/locale/messages.vi.json" },
+          "de": { "translation": "src/locale/messages.de.json" }
         }
       },
       "root": "",
@@ -30,19 +37,17 @@
                 "input": "public"
               }
             ],
-            "styles": [
-              "src/styles.css"
-            ],
+            "styles": ["src/styles.css"],
             "server": "src/main.server.ts",
             "outputMode": "server",
             "security": {
-              "allowedHosts": [
-                "*.onrender.com"
-              ]
+              "allowedHosts": ["*.onrender.com", "localhost"]
             },
             "ssr": {
               "entry": "src/server.ts"
-            }
+            },
+            "polyfills": ["@angular/localize/init"],
+            "i18nMissingTranslation": "warning"
           },
           "configurations": {
             "production": {
@@ -58,13 +63,17 @@
                   "maximumError": "8kB"
                 }
               ],
-              "outputHashing": "all"
+              "outputHashing": "all",
+              "localize": true
             },
             "development": {
               "optimization": false,
               "extractLicenses": false,
               "sourceMap": true
-            }
+            },
+            "en": { "localize": ["en"] },
+            "vi": { "localize": ["vi"] },
+            "de": { "localize": ["de"] }
           },
           "defaultConfiguration": "production"
         },
@@ -79,9 +88,20 @@
             },
             "development": {
               "buildTarget": "glossodos:build:development"
-            }
+            },
+            "en": { "buildTarget": "glossodos:build:development,en" },
+            "vi": { "buildTarget": "glossodos:build:development,vi" },
+            "de": { "buildTarget": "glossodos:build:development,de" }
           },
           "defaultConfiguration": "development"
+        },
+        "extract-i18n": {
+          "builder": "@angular/build:extract-i18n",
+          "options": {
+            "buildTarget": "glossodos:build",
+            "format": "json",
+            "outputPath": "src/locale"
+          }
         },
         "test": {
           "builder": "@angular/build:unit-test"

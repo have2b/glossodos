@@ -22,8 +22,9 @@ export class Authentication {
   protected readonly mode = signal<AuthMode>('sign-in');
 
   protected readonly tabs: { label: string; value: AuthMode }[] = [
-    { label: 'Sign in', value: 'sign-in' },
-    { label: 'Create account', value: 'sign-up' },
+    // Text in TypeScript is marked with $localize instead of the i18n attribute.
+    { label: $localize`:@@auth.tab.signIn:Sign in`, value: 'sign-in' },
+    { label: $localize`:@@auth.tab.signUp:Create account`, value: 'sign-up' },
   ];
 
   protected readonly providers = ['Passkey', 'Google', 'Apple'];
