@@ -1,9 +1,8 @@
 import { Component, computed, input } from '@angular/core';
 
 const variants = {
-  primary: 'bg-primary rounded-xl py-3.5 text-white hover:opacity-90',
-  outline:
-    'text-primary rounded-lg border border-slate-300 bg-white py-2.5 text-sm hover:bg-slate-50',
+  primary: 'bg-btn text-btn-ink rounded-xl py-3.5 hover:opacity-90',
+  outline: 'text-ink rounded-lg border border-line bg-card py-2.5 text-sm hover:bg-soft',
 };
 
 export type ButtonVariant = keyof typeof variants;

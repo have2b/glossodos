@@ -1,31 +1,26 @@
 <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="flex flex-col gap-4">
   <div>
-    <label
-      for="name"
-      class="text-primary mb-1.5 block text-sm font-semibold"
-      i18n="@@signUp.name.label"
+    <label for="name" class="text-ink mb-1.5 block text-sm font-semibold" i18n="@@signUp.name.label"
       >Name</label
     >
     <input
       id="name"
       formControlName="name"
       autocomplete="name"
-      class="text-primary w-full rounded-lg border bg-white px-3 py-2.5 outline-none focus:ring-2 focus:ring-slate-300"
+      class="text-ink w-full rounded-lg border bg-card px-3 py-2.5 outline-none focus:ring-2 focus:ring-line"
       [class]="
-        form.controls.name.touched && form.controls.name.invalid
-          ? 'border-red-500'
-          : 'border-slate-300'
+        form.controls.name.touched && form.controls.name.invalid ? 'border-bad' : 'border-line'
       "
     />
     @if (form.controls.name.touched && form.controls.name.invalid) {
-      <p class="mt-1 text-xs text-red-600" i18n="@@signUp.name.required">Name is required.</p>
+      <p class="mt-1 text-xs text-bad" i18n="@@signUp.name.required">Name is required.</p>
     }
   </div>
 
   <div>
     <label
       for="signup-email"
-      class="text-primary mb-1.5 block text-sm font-semibold"
+      class="text-ink mb-1.5 block text-sm font-semibold"
       i18n="@@form.email.label"
       >Email</label
     >
@@ -34,15 +29,13 @@
       type="email"
       formControlName="email"
       autocomplete="email"
-      class="text-primary w-full rounded-lg border bg-white px-3 py-2.5 outline-none focus:ring-2 focus:ring-slate-300"
+      class="text-ink w-full rounded-lg border bg-card px-3 py-2.5 outline-none focus:ring-2 focus:ring-line"
       [class]="
-        form.controls.email.touched && form.controls.email.invalid
-          ? 'border-red-500'
-          : 'border-slate-300'
+        form.controls.email.touched && form.controls.email.invalid ? 'border-bad' : 'border-line'
       "
     />
     @if (form.controls.email.touched && form.controls.email.errors; as errors) {
-      <p class="mt-1 text-xs text-red-600">
+      <p class="mt-1 text-xs text-bad">
         @if (errors['required']) {
           <ng-container i18n="@@form.email.required">Email is required.</ng-container>
         } @else {
@@ -55,7 +48,7 @@
   <div>
     <label
       for="signup-password"
-      class="text-primary mb-1.5 block text-sm font-semibold"
+      class="text-ink mb-1.5 block text-sm font-semibold"
       i18n="@@form.password.label"
       >Password</label
     >
@@ -64,15 +57,15 @@
       type="password"
       formControlName="password"
       autocomplete="new-password"
-      class="text-primary w-full rounded-lg border bg-white px-3 py-2.5 outline-none focus:ring-2 focus:ring-slate-300"
+      class="text-ink w-full rounded-lg border bg-card px-3 py-2.5 outline-none focus:ring-2 focus:ring-line"
       [class]="
         form.controls.password.touched && form.controls.password.invalid
-          ? 'border-red-500'
-          : 'border-slate-300'
+          ? 'border-bad'
+          : 'border-line'
       "
     />
     @if (form.controls.password.touched && form.controls.password.invalid) {
-      <p class="mt-1 text-xs text-red-600">
+      <p class="mt-1 text-xs text-bad">
         <ng-container i18n="@@form.password.minLength"
           >Password must be at least 8 characters.</ng-container
         >
@@ -83,7 +76,7 @@
   <div>
     <label
       for="confirm-password"
-      class="text-primary mb-1.5 block text-sm font-semibold"
+      class="text-ink mb-1.5 block text-sm font-semibold"
       i18n="@@signUp.confirmPassword.label"
       >Confirm password</label
     >
@@ -92,15 +85,15 @@
       type="password"
       formControlName="confirmPassword"
       autocomplete="new-password"
-      class="text-primary w-full rounded-lg border bg-white px-3 py-2.5 outline-none focus:ring-2 focus:ring-slate-300"
+      class="text-ink w-full rounded-lg border bg-card px-3 py-2.5 outline-none focus:ring-2 focus:ring-line"
       [class]="
         form.controls.confirmPassword.touched && form.hasError('passwordMismatch')
-          ? 'border-red-500'
-          : 'border-slate-300'
+          ? 'border-bad'
+          : 'border-line'
       "
     />
     @if (form.controls.confirmPassword.touched && form.hasError('passwordMismatch')) {
-      <p class="mt-1 text-xs text-red-600" i18n="@@signUp.confirmPassword.mismatch">
+      <p class="mt-1 text-xs text-bad" i18n="@@signUp.confirmPassword.mismatch">
         Passwords don’t match.
       </p>
     }

@@ -2,13 +2,169 @@
 
 @import 'tailwindcss';
 
+/* Brand tokens and fonts. */
 @theme {
   --color-primary: oklch(19.6% 0.038 260.5);
   --color-secondary: oklch(55.3% 0.174 38.4);
   --color-accent: oklch(68% 0.19 42);
   --color-surface: oklch(96.5% 0.006 264);
+  --color-logo-light: #6386c2;
+  --color-logo-dark: #2f4c7e;
 
-  --font-sans: 'Public Sans', ui-sans-serif, system-ui, sans-serif;
-  --font-display: 'Archivo', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --font-sans: 'Noto Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Noto Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Noto Sans Mono', ui-monospace, monospace;
+}
+
+/*
+ * Semantic tokens. Components use these (bg-card, text-ink, border-line …) instead of raw colors,
+ * so light and dark mode come for free and no `dark:` variants are needed.
+ * Dark mode applies when the OS prefers dark (unless data-theme="light" is set on <html>),
+ * or when data-theme="dark" is set.
+ */
+:root {
+  --logo-light: var(--color-logo-light);
+  --logo-dark: var(--color-logo-dark);
+
+  --bg: var(--color-surface);
+  --card: #fff;
+  --ink: var(--color-primary);
+  --muted: oklch(55.4% 0.046 257.4); /* slate-500 */
+  --faint: oklch(70.4% 0.04 256.8); /* slate-400 */
+  --line: oklch(86.9% 0.022 252.9); /* slate-300 */
+  --soft: oklch(92.9% 0.013 255.5); /* slate-200 */
+  --rail: var(--color-primary);
+  --rail-ink: #fff;
+  --rail-muted: oklch(70.4% 0.04 256.8);
+  --rail-line: oklch(44.6% 0.043 257.3); /* slate-600 */
+  --btn: var(--color-primary);
+  --btn-ink: #fff;
+  --link: oklch(54.6% 0.245 262.9); /* blue-600 */
+  --orange-ink: var(--color-secondary);
+  --orange-soft: oklch(95.4% 0.038 60);
+  --blue-line: var(--logo-light);
+  --good: oklch(62.7% 0.17 149);
+  --good-soft: oklch(96.2% 0.044 157);
+  --bad: oklch(57.7% 0.215 27.3);
+  --bad-soft: oklch(97.1% 0.013 17.4);
+  --der: oklch(54.6% 0.2 262.9);
+  --die: oklch(57.7% 0.215 27.3);
+  --das: oklch(59.6% 0.145 163.2);
+  --shadow: 0 1px 2px oklch(19.6% 0.038 260.5 / 0.06), 0 4px 16px oklch(19.6% 0.038 260.5 / 0.06);
+
+  color-scheme: light;
+}
+
+/* Dark values, part 1: follow the OS unless the user forced light. Keep in sync with part 2. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: oklch(17% 0.03 262);
+    --card: oklch(21.5% 0.035 261);
+    --ink: oklch(95% 0.008 264);
+    --muted: oklch(70.4% 0.04 256.8);
+    --faint: oklch(55.4% 0.046 257.4);
+    --line: oklch(32% 0.035 260);
+    --soft: oklch(26% 0.035 260);
+    --rail: oklch(13% 0.028 262);
+    --rail-ink: #fff;
+    --rail-muted: oklch(70.4% 0.04 256.8);
+    --rail-line: oklch(37% 0.04 258);
+    --btn: oklch(95% 0.008 264);
+    --btn-ink: var(--color-primary);
+    --link: oklch(70.7% 0.165 254.6);
+    --orange-ink: oklch(75% 0.16 50);
+    --orange-soft: oklch(30% 0.07 45);
+    --blue-line: #7f9fd6;
+    --good: oklch(72.3% 0.19 149);
+    --good-soft: oklch(28% 0.06 155);
+    --bad: oklch(70.4% 0.19 22.2);
+    --bad-soft: oklch(28% 0.07 20);
+    --der: oklch(70.7% 0.165 254.6);
+    --die: oklch(70.4% 0.19 22.2);
+    --das: oklch(76.5% 0.177 163.2);
+    --shadow: 0 1px 2px #0004, 0 4px 16px #0003;
+
+    color-scheme: dark;
+  }
+}
+
+/* Dark values, part 2: the user forced dark. Keep in sync with part 1. */
+:root[data-theme='dark'] {
+  --bg: oklch(17% 0.03 262);
+  --card: oklch(21.5% 0.035 261);
+  --ink: oklch(95% 0.008 264);
+  --muted: oklch(70.4% 0.04 256.8);
+  --faint: oklch(55.4% 0.046 257.4);
+  --line: oklch(32% 0.035 260);
+  --soft: oklch(26% 0.035 260);
+  --rail: oklch(13% 0.028 262);
+  --rail-ink: #fff;
+  --rail-muted: oklch(70.4% 0.04 256.8);
+  --rail-line: oklch(37% 0.04 258);
+  --btn: oklch(95% 0.008 264);
+  --btn-ink: var(--color-primary);
+  --link: oklch(70.7% 0.165 254.6);
+  --orange-ink: oklch(75% 0.16 50);
+  --orange-soft: oklch(30% 0.07 45);
+  --blue-line: #7f9fd6;
+  --good: oklch(72.3% 0.19 149);
+  --good-soft: oklch(28% 0.06 155);
+  --bad: oklch(70.4% 0.19 22.2);
+  --bad-soft: oklch(28% 0.07 20);
+  --der: oklch(70.7% 0.165 254.6);
+  --die: oklch(70.4% 0.19 22.2);
+  --das: oklch(76.5% 0.177 163.2);
+  --shadow: 0 1px 2px #0004, 0 4px 16px #0003;
+
+  color-scheme: dark;
+}
+
+/* Expose the semantic tokens as Tailwind utilities. `inline` keeps the var() reference,
+   so the value is resolved where it's used and follows the theme. */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-line: var(--line);
+  --color-soft: var(--soft);
+  --color-rail: var(--rail);
+  --color-rail-ink: var(--rail-ink);
+  --color-rail-muted: var(--rail-muted);
+  --color-rail-line: var(--rail-line);
+  --color-btn: var(--btn);
+  --color-btn-ink: var(--btn-ink);
+  --color-link: var(--link);
+  --color-orange-ink: var(--orange-ink);
+  --color-orange-soft: var(--orange-soft);
+  --color-blue-line: var(--blue-line);
+  --color-good: var(--good);
+  --color-good-soft: var(--good-soft);
+  --color-bad: var(--bad);
+  --color-bad-soft: var(--bad-soft);
+  --color-der: var(--der);
+  --color-die: var(--die);
+  --color-das: var(--das);
+  --shadow-card: var(--shadow);
+}
+
+@layer base {
+  body {
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
 }

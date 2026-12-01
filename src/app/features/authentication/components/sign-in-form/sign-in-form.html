@@ -1,9 +1,6 @@
 <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="flex flex-col gap-4">
   <div>
-    <label
-      for="email"
-      class="text-primary mb-1.5 block text-sm font-semibold"
-      i18n="@@form.email.label"
+    <label for="email" class="text-ink mb-1.5 block text-sm font-semibold" i18n="@@form.email.label"
       >Email</label
     >
     <input
@@ -13,15 +10,13 @@
       autocomplete="email"
       i18n-placeholder="@@form.email.placeholder"
       placeholder="you@example.com"
-      class="text-primary w-full rounded-lg border bg-white px-3 py-2.5 outline-none focus:ring-2 focus:ring-slate-300"
+      class="text-ink w-full rounded-lg border bg-card px-3 py-2.5 outline-none focus:ring-2 focus:ring-line"
       [class]="
-        form.controls.email.touched && form.controls.email.invalid
-          ? 'border-red-500'
-          : 'border-slate-300'
+        form.controls.email.touched && form.controls.email.invalid ? 'border-bad' : 'border-line'
       "
     />
     @if (form.controls.email.touched && form.controls.email.errors; as errors) {
-      <p class="mt-1 text-xs text-red-600">
+      <p class="mt-1 text-xs text-bad">
         @if (errors['required']) {
           <ng-container i18n="@@form.email.required">Email is required.</ng-container>
         } @else {
@@ -33,12 +28,12 @@
 
   <div>
     <div class="mb-1.5 flex items-center justify-between">
-      <label for="password" class="text-primary text-sm font-semibold" i18n="@@form.password.label"
+      <label for="password" class="text-ink text-sm font-semibold" i18n="@@form.password.label"
         >Password</label
       >
       <a
         href="#"
-        class="hidden text-xs text-blue-600 underline lg:inline"
+        class="hidden text-xs text-link underline lg:inline"
         i18n="@@signIn.forgotPassword"
         >Forgot password?</a
       >
@@ -49,18 +44,18 @@
         [type]="showPassword() ? 'text' : 'password'"
         formControlName="password"
         autocomplete="current-password"
-        class="text-primary w-full rounded-lg border bg-white py-2.5 pr-11 pl-3 outline-none focus:ring-2 focus:ring-slate-300"
+        class="text-ink w-full rounded-lg border bg-card py-2.5 pr-11 pl-3 outline-none focus:ring-2 focus:ring-line"
         [class]="
           form.controls.password.touched && form.controls.password.invalid
-            ? 'border-red-500'
-            : 'border-slate-300'
+            ? 'border-bad'
+            : 'border-line'
         "
       />
       <button
         type="button"
         (click)="showPassword.set(!showPassword())"
         [attr.aria-label]="showPassword() ? hidePasswordLabel : showPasswordLabel"
-        class="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-slate-500 hover:text-slate-700 cursor-pointer"
+        class="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-muted hover:text-ink cursor-pointer"
       >
         @if (showPassword()) {
           <svg lucideEyeOff [size]="20" aria-hidden="true"></svg>
@@ -70,7 +65,7 @@
       </button>
     </div>
     @if (form.controls.password.touched && form.controls.password.errors; as errors) {
-      <p class="mt-1 text-xs text-red-600">
+      <p class="mt-1 text-xs text-bad">
         @if (errors['required']) {
           <ng-container i18n="@@form.password.required">Password is required.</ng-container>
         } @else {
@@ -80,13 +75,13 @@
         }
       </p>
     }
-    <a href="#" class="mt-2 block text-right text-sm text-blue-600 underline lg:hidden">
+    <a href="#" class="mt-2 block text-right text-sm text-link underline lg:hidden">
       <span i18n="@@signIn.forgotPassword">Forgot password?</span>
     </a>
   </div>
 
-  <label class="text-primary hidden items-center gap-3 text-sm lg:flex">
-    <input type="checkbox" formControlName="remember" class="accent-primary size-4.5" />
+  <label class="text-ink hidden items-center gap-3 text-sm lg:flex">
+    <input type="checkbox" formControlName="remember" class="accent-ink size-4.5" />
     <span i18n="@@signIn.remember">Keep me signed in on this device</span>
   </label>
 
