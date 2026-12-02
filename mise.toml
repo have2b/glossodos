@@ -5,3 +5,20 @@ dotnet = "10.0.404"
 rust = { version = "1.100.1", components = "clippy,rustfmt" }
 "cargo:sqlx-cli" = { version = "0.9.1", default-features = false, features = "postgres,rustls" }
 "dotnet:Aspire.Cli" = "17.0.0"
+
+[tasks.setup]
+description = "Install frontend packages and restore backend dependencies"
+run = [
+  "cd frontend && bun install",
+  "dotnet restore backend/Glossodos.slnx",
+  "cd backend/rust && cargo fetch",
+]
+
+[tasks.dev]
+description = "Start everything (Postgres, NATS, services, gateway, Angular) with the Aspire dashboard"
+run = "aspire run"
+
+[tasks."dev:web"]
+description = "Start only the Angular dev server (expects a running gateway)"
+dir = "{{config_root}}/frontend"
+run = "bun start"

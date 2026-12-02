@@ -10,6 +10,8 @@ publish = false
 
 [workspace.dependencies]
 common = { path = "common" }
+axum = "0.8.9"
+tokio = { version = "1.54.1", features = ["macros", "rt-multi-thread", "net", "signal"] }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

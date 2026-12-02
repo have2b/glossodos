@@ -1,0 +1,5 @@
+{
+  "appHost": {
+    "path": "backend/aspire/Glossodos.AppHost/Glossodos.AppHost.csproj"
+  }
+}
