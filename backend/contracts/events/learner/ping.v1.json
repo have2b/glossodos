@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://glossodos/contracts/events/learner/ping.v1.json",
+  "title": "learner.ping v1",
+  "description": "Phase 0 test event proving learner (outbox) -> NATS -> progress (inbox). Subject: glossodos.learner.ping.v1. This schema describes the envelope's `data`.",
+  "type": "object",
+  "required": ["message"],
+  "additionalProperties": false,
+  "properties": {
+    "message": { "type": "string" }
+  }
+}

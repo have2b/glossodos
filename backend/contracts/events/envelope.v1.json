@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://glossodos/contracts/events/envelope.v1.json",
+  "title": "Event envelope",
+  "description": "Wire format of every event on NATS (subject glossodos.<type>.v<version>). Headers: Nats-Msg-Id = id, traceparent = W3C trace context of the publish span.",
+  "type": "object",
+  "required": ["id", "type", "version", "occurredAt", "data"],
+  "properties": {
+    "id": { "type": "string", "format": "uuid", "description": "UUID v7; also the JetStream dedupe id and the inbox key." },
+    "type": { "type": "string", "pattern": "^[a-z]+\\.[a-z-]+$", "description": "<service>.<event>, e.g. learner.ping" },
+    "version": { "type": "integer", "minimum": 1 },
+    "occurredAt": { "type": "string", "format": "date-time" },
+    "userId": { "type": ["string", "null"], "format": "uuid" },
+    "traceparent": { "type": ["string", "null"], "description": "W3C traceparent of the request that produced the event." },
+    "data": { "description": "Event payload; schema in contracts/events/<service>/<event>.v<version>.json" }
+  }
+}

@@ -25,3 +25,7 @@ csharp_style_namespace_declarations = file_scoped:warning
 
 [*.rs]
 indent_size = 4
+
+# EF Core migrations are generated; don't apply style rules to them.
+[**/Migrations/*.cs]
+generated_code = true

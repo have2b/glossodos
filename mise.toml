@@ -5,6 +5,7 @@ dotnet = "10.0.404"
 rust = { version = "1.100.1", components = "clippy,rustfmt" }
 "cargo:sqlx-cli" = { version = "0.9.1", default-features = false, features = "postgres,rustls" }
 "dotnet:Aspire.Cli" = "17.0.0"
+"dotnet:dotnet-ef" = "10.0.15"
 
 [tasks.setup]
 description = "Install frontend packages and restore backend dependencies"

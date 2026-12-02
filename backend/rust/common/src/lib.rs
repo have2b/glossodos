@@ -5,9 +5,11 @@
 //! - [`http`]: axum defaults (health endpoints, request tracing, problem details).
 //! - [`db`]: Postgres pool and migrations.
 //! - [`nats`]: NATS connection.
+//! - [`events`]: event envelope, outbox relay, inbox and JetStream consumer.
 
 pub mod config;
 pub mod db;
+pub mod events;
 pub mod http;
 pub mod nats;
 pub mod telemetry;
