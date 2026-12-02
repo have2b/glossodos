@@ -1,59 +1,42 @@
 # Glossodos
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.2.2.
+Monorepo with an Angular frontend and a .NET + Rust backend orchestrated by .NET Aspire.
 
-## Development server
-
-To start a local development server, run:
-
-```bash
-ng serve
+```
+frontend/   Angular 22 app (SSR, Tailwind 4, i18n en/vi/de)
+backend/    Aspire AppHost, .NET services, Rust workspace, contracts
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+## Prerequisites
 
-## Code scaffolding
+Tool versions are pinned in [`mise.toml`](mise.toml) (and the .NET SDK in [`global.json`](global.json)):
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
+```sh
+mise install                                  # bun, node, .NET 10 SDK, Rust (+clippy, rustfmt), sqlx-cli, Aspire CLI
+dotnet dev-certs https --trust                # HTTPS dev certificate for the Aspire dashboard
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+You also need Docker (or Podman) running for the Postgres and NATS containers.
 
-```bash
-ng generate --help
+## Frontend
+
+```sh
+cd frontend
+bun install
+bun start                      # ng serve on http://localhost:4200
+bun run test -- --watch=false
+bun run build
 ```
 
-## Building
+Bun installs packages, but the Angular CLI runs on Node (SSR route extraction fails under Bun).
 
-To build the project run:
+## Backend
 
-```bash
-ng build
+```sh
+cd backend
+dotnet build Glossodos.slnx
+dotnet run --project aspire/Glossodos.AppHost   # Aspire dashboard
+
+cd rust
+cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
 ```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
