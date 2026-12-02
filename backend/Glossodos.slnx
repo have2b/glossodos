@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/aspire/">
+    <Project Path="aspire/Glossodos.AppHost/Glossodos.AppHost.csproj" />
+    <Project Path="aspire/Glossodos.ServiceDefaults/Glossodos.ServiceDefaults.csproj" />
+  </Folder>
+  <Folder Name="/dotnet/">
+    <Project Path="dotnet/Gateway/Gateway.csproj" />
+    <Project Path="dotnet/Learner/Learner.csproj" />
+  </Folder>
+</Solution>
