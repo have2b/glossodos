@@ -1,6 +1,13 @@
 {
   "locale": "en",
   "translations": {
+    "route.title.auth": "Sign in",
+    "route.title.home": "Home",
+    "route.title.lines": "Lines",
+    "route.title.review": "Review",
+    "route.title.practice": "Practice",
+    "route.title.progress": "Progress",
+    "route.title.profile": "Profile",
     "auth.signIn.title": " Welcome back ",
     "auth.signIn.subtitle": " Pick up exactly where you left off. ",
     "auth.signUp.title": " Create your account ",
@@ -32,6 +39,7 @@
     "signUp.confirmPassword.mismatch": " Passwords don’t match. ",
     "signUp.submitting": "Creating account…",
     "signUp.submit": "Create account",
-    "languageSwitcher.label": "Language"
+    "languageSwitcher.label": "Language",
+    "placeholder.empty": "Nothing here yet."
   }
 }

@@ -1,12 +1,10 @@
-import { Component, signal } from '@angular/core';
+import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { Authentication } from './features/authentication/authentication';
 
 @Component({
-  imports: [RouterOutlet, Authentication],
+  imports: [RouterOutlet],
   selector: 'app-root',
+  host: { class: 'block h-full' },
   templateUrl: './app.html',
 })
-export class App {
-  protected readonly title = signal('glossodos');
-}
+export class App {}

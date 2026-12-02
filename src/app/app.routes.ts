@@ -1,3 +1,59 @@
 import { Routes } from '@angular/router';
 
-export const routes: Routes = [];
+// Titles show in the browser tab and the top bar (see PageTitleStrategy).
+const titles = {
+  auth: $localize`:@@route.title.auth:Sign in`,
+  home: $localize`:@@route.title.home:Home`,
+  lines: $localize`:@@route.title.lines:Lines`,
+  review: $localize`:@@route.title.review:Review`,
+  practice: $localize`:@@route.title.practice:Practice`,
+  progress: $localize`:@@route.title.progress:Progress`,
+  profile: $localize`:@@route.title.profile:Profile`,
+};
+
+const linesPage = () => import('./features/lines/lines-page').then((m) => m.LinesPage);
+const practicePage = () => import('./features/practice/practice-page').then((m) => m.PracticePage);
+
+export const routes: Routes = [
+  { path: '', pathMatch: 'full', redirectTo: 'home' },
+  {
+    path: 'auth',
+    title: titles.auth,
+    loadComponent: () =>
+      import('./features/authentication/authentication').then((m) => m.Authentication),
+  },
+  {
+    path: '',
+    loadComponent: () => import('./layout/app-shell/app-shell').then((m) => m.AppShell),
+    children: [
+      {
+        path: 'home',
+        title: titles.home,
+        loadComponent: () => import('./features/home/home-page').then((m) => m.HomePage),
+      },
+      // Without an id, the page opens the learner's last active course.
+      { path: 'lines', title: titles.lines, loadComponent: linesPage },
+      { path: 'lines/:courseId', title: titles.lines, loadComponent: linesPage },
+      {
+        path: 'review',
+        title: titles.review,
+        loadComponent: () => import('./features/review/review-page').then((m) => m.ReviewPage),
+      },
+      // Without an id (the Practice tab), the page starts the learner's next station.
+      { path: 'practice', title: titles.practice, loadComponent: practicePage },
+      { path: 'practice/:stationId', title: titles.practice, loadComponent: practicePage },
+      {
+        path: 'progress',
+        title: titles.progress,
+        loadComponent: () =>
+          import('./features/progress/progress-page').then((m) => m.ProgressPage),
+      },
+      {
+        path: 'profile',
+        title: titles.profile,
+        loadComponent: () => import('./features/profile/profile-page').then((m) => m.ProfilePage),
+      },
+    ],
+  },
+  { path: '**', redirectTo: 'home' },
+];

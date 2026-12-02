@@ -32,6 +32,14 @@
     "signUp.confirmPassword.mismatch": "Die Passwörter stimmen nicht überein.",
     "signUp.submitting": "Konto wird erstellt…",
     "signUp.submit": "Konto erstellen",
-    "languageSwitcher.label": "Sprache"
+    "languageSwitcher.label": "Sprache",
+    "route.title.auth": "Anmelden",
+    "route.title.home": "Start",
+    "route.title.lines": "Linien",
+    "route.title.review": "Wiederholen",
+    "route.title.practice": "Üben",
+    "route.title.progress": "Fortschritt",
+    "route.title.profile": "Profil",
+    "placeholder.empty": "Hier gibt es noch nichts."
   }
 }

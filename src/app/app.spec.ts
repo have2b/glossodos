@@ -1,24 +1,68 @@
 import { TestBed } from '@angular/core/testing';
+import { Title } from '@angular/platform-browser';
+import { Router, TitleStrategy, provideRouter } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
 import { App } from './app';
+import { routes } from './app.routes';
+import { PageTitleStrategy } from './core/title/page-title.strategy';
 
-describe('App', () => {
+describe('App routing', () => {
+  let harness: RouterTestingHarness;
+
+  // The auth page's dependencies take several seconds to load unbundled in the test runner.
+  // Load them once up front so the lazy route doesn't hit the per-test timeout.
+  beforeAll(() => import('./features/authentication/authentication'), 30_000);
+
   beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [App],
-    })
-      .compileComponents();
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter(routes),
+        { provide: TitleStrategy, useExisting: PageTitleStrategy },
+      ],
+    });
+    harness = await RouterTestingHarness.create();
   });
 
-  it('should create the app', () => {
-    const fixture = TestBed.createComponent(App);
-    const app = fixture.componentInstance;
-    expect(app).toBeTruthy();
+  const url = () => TestBed.inject(Router).url;
+
+  it('creates the app', () => {
+    expect(TestBed.createComponent(App).componentInstance).toBeTruthy();
   });
 
-  it('should render the authentication page', async () => {
-    const fixture = TestBed.createComponent(App);
-    await fixture.whenStable();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('main app-authentication')).toBeTruthy();
+  it('redirects the root to home', async () => {
+    await harness.navigateByUrl('/');
+    expect(url()).toBe('/home');
+  });
+
+  it('redirects unknown paths to home', async () => {
+    await harness.navigateByUrl('/does/not/exist');
+    expect(url()).toBe('/home');
+  });
+
+  it('renders the authentication page outside the shell', async () => {
+    await harness.navigateByUrl('/auth');
+    const root = harness.routeNativeElement as HTMLElement;
+    expect(root.querySelector('#auth')).toBeTruthy();
+    expect(harness.fixture.nativeElement.querySelector('app-shell')).toBeNull();
+  });
+
+  it.each([
+    ['/home', 'app-home-page', 'Home'],
+    ['/lines', 'app-lines-page', 'Lines'],
+    ['/lines/a1', 'app-lines-page', 'Lines'],
+    ['/review', 'app-review-page', 'Review'],
+    ['/practice', 'app-practice-page', 'Practice'],
+    ['/practice/s1', 'app-practice-page', 'Practice'],
+    ['/progress', 'app-progress-page', 'Progress'],
+    ['/profile', 'app-profile-page', 'Profile'],
+  ])('renders %s inside the shell with its title', async (path, selector, title) => {
+    await harness.navigateByUrl(path);
+    harness.detectChanges();
+
+    const el = harness.fixture.nativeElement as HTMLElement;
+    expect(el.querySelector(`app-shell ${selector}`)).toBeTruthy();
+    expect(el.querySelector('h1')?.textContent?.trim()).toBe(title);
+    expect(TestBed.inject(PageTitleStrategy).pageTitle()).toBe(title);
+    expect(TestBed.inject(Title).getTitle()).toBe(`${title} · Glossodos`);
   });
 });
