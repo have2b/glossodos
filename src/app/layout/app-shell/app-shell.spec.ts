@@ -73,7 +73,7 @@ describe('AppShell', () => {
     const top = el.querySelector('app-top-bar')!.textContent!;
 
     expect(el.querySelector('app-side-nav a[href="/review"]')?.textContent).toContain('24');
-    expect(side).toContain('Linh Trần');
+    expect(side).toContain('Long Vu Thanh');
     expect(side).toContain('A2 in 16 stops');
     expect(side).toContain('Deutsch · Linie A1');
     expect(side).toContain('12-day streak');

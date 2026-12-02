@@ -32,50 +32,11 @@
     </p>
   </div>
 
-  <!-- Transit line: stations are spread evenly, the track is filled up to the current one -->
-  <div i18n-aria-label="@@authHero.progressLabel" aria-label="Course progress">
-    <div class="relative h-4">
-      <span class="absolute inset-x-2 top-1.75 h-0.5 bg-slate-600"></span>
-      <span
-        class="absolute left-2 top-1.75 h-0.5 bg-white"
-        [style.width]="'calc((100% - 1rem) * ' + offset(current) + ')'"
-      ></span>
-      @for (station of stations; track station; let i = $index) {
-        <span
-          class="absolute top-0 size-4 rounded-full"
-          [style.left]="'calc((100% - 1rem) * ' + offset(i) + ')'"
-          [class]="
-            i < current
-              ? 'bg-white'
-              : i === current
-                ? 'bg-accent ring-3 ring-white'
-                : 'bg-rail border-2 border-slate-400'
-          "
-        ></span>
-      }
-    </div>
-
-    <ol class="relative mt-2 h-5 text-xs lg:mt-3 lg:text-sm">
-      @for (station of stations; track station; let i = $index, first = $first, last = $last) {
-        <li
-          class="absolute whitespace-nowrap"
-          [style.left]="
-            first ? '0' : last ? null : 'calc(0.5rem + (100% - 1rem) * ' + offset(i) + ')'
-          "
-          [style.right]="last ? '0' : null"
-          [class.-translate-x-1/2]="!first && !last"
-          [class]="
-            i === current
-              ? 'font-bold text-white'
-              : i < current
-                ? 'text-slate-300'
-                : 'text-slate-500'
-          "
-          [attr.aria-current]="i === current ? 'step' : null"
-        >
-          {{ station }}
-        </li>
-      }
-    </ol>
-  </div>
+  <!-- Transit line: stops are spread evenly, the track is filled up to the current one -->
+  <app-transit-track
+    i18n-label="@@authHero.progressLabel"
+    label="Course progress"
+    [stops]="stops"
+    [current]="current"
+  />
 </section>

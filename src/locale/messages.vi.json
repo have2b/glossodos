@@ -50,6 +50,11 @@
     "shell.nav.profile": "Hồ sơ",
     "shell.nextLevel": "Vé lên cấp tiếp theo",
     "shell.nextLevel.value": "{VAR_PLURAL, plural, =1 {{INTERPOLATION} sau 1 trạm} other {{INTERPOLATION} sau {INTERPOLATION_1} trạm}}",
-    "shell.streak": "{VAR_PLURAL, plural, =1 {Chuỗi 1 ngày} other {Chuỗi {INTERPOLATION} ngày}}"
+    "shell.streak": "{VAR_PLURAL, plural, =1 {Chuỗi 1 ngày} other {Chuỗi {INTERPOLATION} ngày}}",
+    "barChart.today": "Hôm nay",
+    "barChart.goal": "Mục tiêu {$goal}",
+    "heatmap.less": "Ít",
+    "heatmap.more": "Nhiều",
+    "bottomSheet.close": "Đóng"
   }
 }

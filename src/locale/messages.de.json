@@ -50,6 +50,11 @@
     "shell.nav.profile": "Profil",
     "shell.nextLevel": "Ticket zum nächsten Level",
     "shell.nextLevel.value": "{VAR_PLURAL, plural, =1 {{INTERPOLATION} in 1 Station} other {{INTERPOLATION} in {INTERPOLATION_1} Stationen}}",
-    "shell.streak": "{VAR_PLURAL, plural, =1 {1 Tag in Folge} other {{INTERPOLATION} Tage in Folge}}"
+    "shell.streak": "{VAR_PLURAL, plural, =1 {1 Tag in Folge} other {{INTERPOLATION} Tage in Folge}}",
+    "barChart.today": "Heute",
+    "barChart.goal": "Ziel {$goal}",
+    "heatmap.less": "Weniger",
+    "heatmap.more": "Mehr",
+    "bottomSheet.close": "Schließen"
   }
 }

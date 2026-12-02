@@ -1,8 +1,9 @@
 import { Component } from '@angular/core';
 import { LanguageSwitcher } from '../../../../shared/ui/language-switcher/language-switcher';
+import { TransitStop, TransitTrack } from '../../../../shared/ui/transit-track/transit-track';
 
 @Component({
-  imports: [LanguageSwitcher],
+  imports: [LanguageSwitcher, TransitTrack],
   selector: 'app-auth-hero',
   styles: `
     :host {
@@ -12,11 +13,12 @@ import { LanguageSwitcher } from '../../../../shared/ui/language-switcher/langua
   templateUrl: './auth-hero.html',
 })
 export class AuthHero {
-  protected readonly stations = ['Xin chào', 'Hello', 'Guten Tag', 'Hola', 'Bonjour'];
+  protected readonly stops: readonly TransitStop[] = [
+    { name: 'Xin chào' },
+    { name: 'Hello' },
+    { name: 'Guten Tag' },
+    { name: 'Hola' },
+    { name: 'Bonjour' },
+  ];
   protected readonly current = 2;
-
-  /** Position of a station along the line, from 0 (first) to 1 (last). */
-  protected offset(index: number): number {
-    return index / (this.stations.length - 1);
-  }
 }
