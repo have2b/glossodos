@@ -1,6 +1,7 @@
 import { Component, computed, input } from '@angular/core';
+import type { GermanArticle } from '../../../core/api/models';
 
-export type GermanArticle = 'der' | 'die' | 'das';
+export type { GermanArticle };
 
 /** Gender colors: der blue, die red, das green. */
 const colors: Record<GermanArticle, string> = {

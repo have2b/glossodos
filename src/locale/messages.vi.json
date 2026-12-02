@@ -55,6 +55,13 @@
     "barChart.goal": "Mục tiêu {$goal}",
     "heatmap.less": "Ít",
     "heatmap.more": "Nhiều",
-    "bottomSheet.close": "Đóng"
+    "bottomSheet.close": "Đóng",
+    "api.error.network": "Không kết nối được với Glossodos. Hãy kiểm tra kết nối mạng rồi thử lại.",
+    "api.error.server": "Đã có lỗi từ phía chúng tôi. Vui lòng thử lại sau giây lát.",
+    "api.error.unknown": "Thao tác chưa thành công. Hãy thử lại.",
+    "theme.label": "Giao diện",
+    "theme.system": "Theo thiết bị",
+    "theme.light": "Sáng",
+    "theme.dark": "Tối"
   }
 }

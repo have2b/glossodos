@@ -1,4 +1,4 @@
-import type { ShellData } from './shell-data.service';
+import type { ShellData } from '../../core/api/models';
 
 /** The sample's values. */
 export const SHELL_FIXTURE: ShellData = {

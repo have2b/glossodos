@@ -1,21 +1,8 @@
 import { Injectable, computed, signal } from '@angular/core';
+import type { ShellData } from '../../core/api/models';
 import { SHELL_FIXTURE } from './shell-data.fixtures';
 
-export interface ShellData {
-  /** Learner's display name. */
-  name: string;
-  /** Days in a row with practice. */
-  streakDays: number;
-  /** Review cards due now (badge on the Review nav item). */
-  reviewDue: number;
-  /** The "next level ticket" in the side nav. */
-  nextLevel: {
-    level: string;
-    stops: number;
-    /** Course name, in the target language (e.g. "Deutsch · Linie A1"). */
-    course: string;
-  };
-}
+export type { ShellData };
 
 /**
  * What the shell shows about the learner. Returns fixtures until phase 5 makes it live.
@@ -25,7 +12,7 @@ export class ShellDataService {
   private readonly _data = signal<ShellData>(SHELL_FIXTURE);
   readonly data = this._data.asReadonly();
 
-  /** "Linh Trần" → "LT": first letters of the first and last name. */
+  /** "Long Vu Thanh" → "LT": first letters of the first and last name. */
   readonly initials = computed(() => initials(this._data().name));
 }
 

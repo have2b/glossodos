@@ -3,6 +3,16 @@ import { DOCUMENT, Injectable, PLATFORM_ID, inject, signal } from '@angular/core
 
 export type ThemeMode = 'system' | 'light' | 'dark';
 
+/** Name of the setting, for the theme picker (Profile → App settings, phase 6). */
+export const THEME_LABEL = $localize`:Setting name for light / dark mode@@theme.label:Theme`;
+
+/** The choices in the theme picker, in display order. */
+export const THEME_MODES: readonly { value: ThemeMode; label: string }[] = [
+  { value: 'system', label: $localize`:Theme follows the device setting@@theme.system:System` },
+  { value: 'light', label: $localize`:@@theme.light:Light` },
+  { value: 'dark', label: $localize`:@@theme.dark:Dark` },
+];
+
 /** Also read by the inline script in src/index.html, so keep the two in sync. */
 export const THEME_STORAGE_KEY = 'glossodos.theme';
 

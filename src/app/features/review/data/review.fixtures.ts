@@ -1,0 +1,101 @@
+import { DE_A1 } from '../../../core/api/fixtures/courses.fixtures';
+import type { ReviewCard, ReviewSummary } from '../../../core/api/models';
+
+/** When a card comes back per rating: < 1 min, 6 min, 1 day, 4 days. */
+const INTERVALS: ReviewCard['intervals'] = { 1: 30, 2: 6 * 60, 3: 86_400, 4: 4 * 86_400 };
+
+export const REVIEW_SUMMARY_FIXTURE: ReviewSummary = {
+  course: DE_A1,
+  dueReview: 18,
+  dueNew: 6,
+  learned: 412,
+  estimatedMinutes: 7,
+  nextDueAt: '2026-12-01T13:30:00Z',
+  comingUp: [
+    { article: 'die', word: 'Fahrkarte', translation: 'the ticket' },
+    { article: 'das', word: 'Gleis', translation: 'the platform' },
+    { word: 'umsteigen', translation: 'to change trains' },
+    { article: 'der', word: 'Fahrplan', translation: 'the timetable' },
+  ],
+};
+
+/** The sample's six flashcards, all from zone 2 of Deutsch A1. */
+export const REVIEW_QUEUE_FIXTURE: ReviewCard[] = [
+  {
+    id: 'card-bahnhof',
+    zone: 2,
+    partOfSpeech: 'noun',
+    article: 'der',
+    word: 'Bahnhof',
+    ipa: '[ˈbaːnˌhoːf]',
+    translation: 'the train station',
+    example: 'Der Zug fährt um acht Uhr vom Bahnhof ab.',
+    exampleTranslation: 'The train leaves the station at eight.',
+    forms: [{ kind: 'plural', value: 'die Bahnhöfe' }],
+    intervals: INTERVALS,
+  },
+  {
+    id: 'card-fahrkarte',
+    zone: 2,
+    partOfSpeech: 'noun',
+    article: 'die',
+    word: 'Fahrkarte',
+    ipa: '[ˈfaːɐ̯ˌkaʁtə]',
+    translation: 'the ticket',
+    example: 'Eine Fahrkarte nach Berlin, bitte.',
+    exampleTranslation: 'A ticket to Berlin, please.',
+    forms: [{ kind: 'plural', value: 'die Fahrkarten' }],
+    intervals: INTERVALS,
+  },
+  {
+    id: 'card-gleis',
+    zone: 2,
+    partOfSpeech: 'noun',
+    article: 'das',
+    word: 'Gleis',
+    ipa: '[ɡlaɪ̯s]',
+    translation: 'the platform, the track',
+    example: 'Der ICE kommt auf Gleis 4 an.',
+    exampleTranslation: 'The ICE arrives on platform 4.',
+    forms: [{ kind: 'plural', value: 'die Gleise' }],
+    intervals: INTERVALS,
+  },
+  {
+    id: 'card-umsteigen',
+    zone: 2,
+    partOfSpeech: 'verb',
+    word: 'umsteigen',
+    ipa: '[ˈʊmˌʃtaɪ̯ɡn̩]',
+    translation: 'to change (trains)',
+    example: 'In Köln müssen wir umsteigen.',
+    exampleTranslation: 'We have to change in Cologne.',
+    forms: [{ kind: 'past', value: 'stieg um, ist umgestiegen' }],
+    intervals: INTERVALS,
+  },
+  {
+    id: 'card-verspaetung',
+    zone: 2,
+    partOfSpeech: 'noun',
+    article: 'die',
+    word: 'Verspätung',
+    ipa: '[fɛɐ̯ˈʃpɛːtʊŋ]',
+    translation: 'the delay',
+    example: 'Der Zug hat zehn Minuten Verspätung.',
+    exampleTranslation: 'The train is ten minutes late.',
+    forms: [{ kind: 'plural', value: 'die Verspätungen' }],
+    intervals: INTERVALS,
+  },
+  {
+    id: 'card-fahrplan',
+    zone: 2,
+    partOfSpeech: 'noun',
+    article: 'der',
+    word: 'Fahrplan',
+    ipa: '[ˈfaːɐ̯ˌplaːn]',
+    translation: 'the timetable',
+    example: 'Hast du den Fahrplan gesehen?',
+    exampleTranslation: 'Have you seen the timetable?',
+    forms: [{ kind: 'plural', value: 'die Fahrpläne' }],
+    intervals: INTERVALS,
+  },
+];
