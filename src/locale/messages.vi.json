@@ -40,6 +40,16 @@
     "route.title.practice": "Luyện tập",
     "route.title.progress": "Tiến độ",
     "route.title.profile": "Hồ sơ",
-    "placeholder.empty": "Chưa có gì ở đây."
+    "placeholder.empty": "Chưa có gì ở đây.",
+    "shell.nav.home": "Trang chủ",
+    "shell.nav.lines": "Tuyến",
+    "shell.nav.review": "Ôn tập",
+    "shell.nav.practice": "Luyện tập",
+    "shell.nav.progress": "Tiến độ",
+    "shell.nav.label": "Menu chính",
+    "shell.nav.profile": "Hồ sơ",
+    "shell.nextLevel": "Vé lên cấp tiếp theo",
+    "shell.nextLevel.value": "{VAR_PLURAL, plural, =1 {{INTERPOLATION} sau 1 trạm} other {{INTERPOLATION} sau {INTERPOLATION_1} trạm}}",
+    "shell.streak": "{VAR_PLURAL, plural, =1 {Chuỗi 1 ngày} other {Chuỗi {INTERPOLATION} ngày}}"
   }
 }

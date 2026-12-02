@@ -1,0 +1,40 @@
+<header
+  class="bg-rail text-rail-ink sm:bg-bg sm:text-ink flex items-center gap-2.5 px-4 py-2.5 sm:px-6 sm:pt-4.5 sm:pb-1 lg:px-9 lg:pt-6"
+>
+  <a
+    routerLink="/home"
+    class="flex items-center gap-2 text-[17px] font-bold tracking-[-0.01em] sm:hidden"
+  >
+    <img src="logo.svg" alt="" class="size-9" />
+    Glossodos
+  </a>
+
+  <span
+    class="font-display hidden text-2xl font-extrabold tracking-[-0.02em] sm:block lg:text-[28px]"
+  >
+    {{ title() }}
+  </span>
+
+  <div class="ml-auto flex items-center gap-2">
+    <app-language-switcher appearance="surface" class="hidden sm:block" />
+
+    <span
+      class="sm:bg-orange-soft sm:text-orange-ink sm:border sm:border-orange-ink/25 inline-flex items-center gap-1.25 rounded-full bg-white/8 px-2.5 py-1.25 text-[13px] font-bold"
+    >
+      <svg lucideFlame [size]="15" class="text-accent fill-current"></svg>
+      <span aria-hidden="true">{{ data().streakDays }}</span>
+      <span class="sr-only" i18n="@@shell.streak">{data().streakDays, plural,
+        =1 {1-day streak}
+        other {{{ data().streakDays }}-day streak}
+      }</span>
+    </span>
+
+    <a
+      routerLink="/profile"
+      [attr.aria-label]="profileLabel"
+      class="bg-logo-light grid size-8.5 place-items-center rounded-full border-2 border-white/20 text-[13px] font-bold text-white sm:hidden"
+    >
+      {{ initials() }}
+    </a>
+  </div>
+</header>

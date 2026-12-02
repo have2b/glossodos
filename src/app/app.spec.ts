@@ -9,10 +9,6 @@ import { PageTitleStrategy } from './core/title/page-title.strategy';
 describe('App routing', () => {
   let harness: RouterTestingHarness;
 
-  // The auth page's dependencies take several seconds to load unbundled in the test runner.
-  // Load them once up front so the lazy route doesn't hit the per-test timeout.
-  beforeAll(() => import('./features/authentication/authentication'), 30_000);
-
   beforeEach(async () => {
     TestBed.configureTestingModule({
       providers: [

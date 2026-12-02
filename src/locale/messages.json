@@ -39,6 +39,16 @@
     "signUp.confirmPassword.mismatch": " Passwords don’t match. ",
     "signUp.submitting": "Creating account…",
     "signUp.submit": "Create account",
+    "shell.nav.home": "Home",
+    "shell.nav.lines": "Lines",
+    "shell.nav.review": "Review",
+    "shell.nav.practice": "Practice",
+    "shell.nav.progress": "Progress",
+    "shell.nav.label": "Main",
+    "shell.nextLevel": "Next level ticket",
+    "shell.nextLevel.value": "{VAR_PLURAL, plural, =1 {{INTERPOLATION} in 1 stop} other {{INTERPOLATION} in {INTERPOLATION_1} stops}}",
+    "shell.streak": "{VAR_PLURAL, plural, =1 {1-day streak} other {{INTERPOLATION}-day streak}}",
+    "shell.nav.profile": "Profile",
     "languageSwitcher.label": "Language",
     "placeholder.empty": "Nothing here yet."
   }

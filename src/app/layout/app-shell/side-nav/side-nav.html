@@ -1,0 +1,75 @@
+<aside
+  class="bg-rail text-rail-ink flex h-full min-h-0 flex-col items-center gap-1.5 overflow-y-auto px-3 py-4.5 lg:items-stretch lg:px-4 lg:py-5.5"
+>
+  <!-- Labels use sr-only on the rail (not hidden) so links keep their accessible names. -->
+  <a routerLink="/home" class="flex items-center gap-2 pb-3.5 text-[17px] font-bold lg:px-1.5">
+    <img src="logo.svg" alt="" class="size-9" />
+    <span class="sr-only lg:not-sr-only">Glossodos</span>
+  </a>
+
+  <nav i18n-aria-label="@@shell.nav.label" aria-label="Main" class="flex flex-col gap-0.5">
+    @for (item of items; track item.path) {
+      <a
+        [routerLink]="item.path"
+        routerLinkActive
+        ariaCurrentWhenActive="page"
+        [title]="item.label"
+        class="text-rail-muted relative flex items-center gap-3 rounded-xl p-3 text-sm font-semibold hover:bg-white/5 hover:text-white aria-[current=page]:bg-white/9 aria-[current=page]:text-white lg:px-3 lg:py-2.5"
+      >
+        <svg [lucideIcon]="item.icon" [size]="20"></svg>
+        <span class="sr-only lg:not-sr-only">{{ item.label }}</span>
+        @if (item.reviewBadge && data().reviewDue > 0) {
+          <span
+            class="bg-accent ml-auto hidden rounded-full px-1.75 py-px text-[11px] font-bold text-white lg:inline"
+          >
+            {{ data().reviewDue }}
+          </span>
+        }
+      </a>
+    }
+  </nav>
+
+  <div class="mt-auto flex flex-col gap-3">
+    <div
+      class="border-rail-line text-rail-muted hidden rounded-[14px] border border-dashed p-3 text-xs lg:block"
+    >
+      <span i18n="@@shell.nextLevel">Next level ticket</span>
+      @let next = data().nextLevel;
+      <!-- One plural message (not text + plural) so it keeps a single, stable i18n ID. -->
+      <b
+        class="font-display block text-[22px] font-extrabold text-white"
+        i18n="@@shell.nextLevel.value"
+        >{next.stops, plural,
+          =1 {{{ next.level }} in 1 stop}
+          other {{{ next.level }} in {{ next.stops }} stops}
+        }</b
+      >
+      {{ next.course }}
+    </div>
+
+    <a
+      routerLink="/profile"
+      routerLinkActive
+      ariaCurrentWhenActive="page"
+      [title]="profileLabel"
+      class="flex items-center gap-2.5 rounded-xl p-2 hover:bg-white/5 aria-[current=page]:bg-white/9"
+    >
+      <span
+        class="bg-logo-light grid size-8.5 shrink-0 place-items-center rounded-full border-2 border-white/20 text-[13px] font-bold text-white"
+      >
+        {{ initials() }}
+      </span>
+      <div class="sr-only lg:not-sr-only">
+        <b class="block text-sm">{{ data().name }}</b>
+        <small
+          class="text-rail-muted block text-xs"
+          i18n="@@shell.streak"
+          >{data().streakDays, plural,
+            =1 {1-day streak}
+            other {{{ data().streakDays }}-day streak}
+          }</small
+        >
+      </div>
+    </a>
+  </div>
+</aside>

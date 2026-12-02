@@ -1,4 +1,4 @@
-import { Component, LOCALE_ID, inject } from '@angular/core';
+import { Component, LOCALE_ID, computed, inject, input } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter, map } from 'rxjs';
@@ -9,6 +9,23 @@ export const LANGUAGES = [
   { code: 'en', short: 'EN', name: 'English' },
   { code: 'de', short: 'DE', name: 'Deutsch' },
 ] as const;
+
+const appearances = {
+  /** On the navy rail (auth hero, phone top bar). */
+  rail: {
+    group: 'bg-white/10',
+    current: 'text-primary bg-white',
+    other: 'text-slate-300 hover:text-white',
+  },
+  /** On the page background (top bar on tablet and up). */
+  surface: {
+    group: 'bg-soft border border-line',
+    current: 'text-ink bg-card shadow-card',
+    other: 'text-muted hover:text-ink',
+  },
+};
+
+export type LanguageSwitcherAppearance = keyof typeof appearances;
 
 /**
  * Each language is a separate build served under its own path (/vi/, /en/, /de/),
@@ -21,6 +38,9 @@ export const LANGUAGES = [
 })
 export class LanguageSwitcher {
   private readonly router = inject(Router);
+
+  readonly appearance = input<LanguageSwitcherAppearance>('rail');
+  protected readonly styles = computed(() => appearances[this.appearance()]);
 
   protected readonly languages = LANGUAGES;
 

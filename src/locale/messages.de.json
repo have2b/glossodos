@@ -40,6 +40,16 @@
     "route.title.practice": "Üben",
     "route.title.progress": "Fortschritt",
     "route.title.profile": "Profil",
-    "placeholder.empty": "Hier gibt es noch nichts."
+    "placeholder.empty": "Hier gibt es noch nichts.",
+    "shell.nav.home": "Start",
+    "shell.nav.lines": "Linien",
+    "shell.nav.review": "Wiederholen",
+    "shell.nav.practice": "Üben",
+    "shell.nav.progress": "Fortschritt",
+    "shell.nav.label": "Hauptmenü",
+    "shell.nav.profile": "Profil",
+    "shell.nextLevel": "Ticket zum nächsten Level",
+    "shell.nextLevel.value": "{VAR_PLURAL, plural, =1 {{INTERPOLATION} in 1 Station} other {{INTERPOLATION} in {INTERPOLATION_1} Stationen}}",
+    "shell.streak": "{VAR_PLURAL, plural, =1 {1 Tag in Folge} other {{INTERPOLATION} Tage in Folge}}"
   }
 }
