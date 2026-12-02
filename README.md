@@ -1,45 +1,64 @@
 # Glossodos
 
-Monorepo with an Angular frontend and a .NET + Rust backend orchestrated by .NET Aspire.
+Monorepo with an Angular frontend and a .NET + Rust backend orchestrated by Aspire.
 
 ```
-frontend/   Angular 22 app (SSR, Tailwind 4, i18n en/vi/de)
-backend/    Aspire AppHost, .NET services, Rust workspace, contracts
+frontend/              Angular 22 app (SSR, Tailwind 4, i18n en/vi/de)
+backend/
+  aspire/              Glossodos.AppHost (orchestration), Glossodos.ServiceDefaults
+  dotnet/              Gateway (YARP), Learner, Glossodos.Messaging
+  rust/                Cargo workspace: common, progress
+  tests/               .NET tests
+  contracts/           OpenAPI documents and event JSON schemas
 ```
 
-## Prerequisites
-
-Tool versions are pinned in [`mise.toml`](mise.toml) (and the .NET SDK in [`global.json`](global.json)):
+## Quick start
 
 ```sh
-mise install                                  # bun, node, .NET 10 SDK, Rust (+clippy, rustfmt), sqlx-cli, Aspire CLI
-dotnet dev-certs https --trust                # HTTPS dev certificate for the Aspire dashboard
+mise install          # bun, node, .NET 10 SDK, Rust (+clippy, rustfmt), sqlx-cli, Aspire CLI, dotnet-ef
+mise run dev          # everything, with the Aspire dashboard
 ```
 
-On WSL, `--trust` can hang on the Linux trust store and the Windows browser won't use it anyway;
-skip it and accept the browser warning, or export the cert and trust it on the Windows side.
+`mise run dev` runs `aspire run`. It starts Postgres (with pgAdmin), NATS JetStream, the learner (.NET) and
+progress (Rust) services, the gateway, and the Angular app, and prints the dashboard login URL. The
+first run installs the frontend packages and compiles the Rust service, so it takes a while.
 
-You also need Docker (or Podman) running for the Postgres and NATS containers.
+- App: http://localhost:3000 (`/api/*` is proxied to the gateway)
+- Dashboard: resources, console logs, structured logs and traces for every service
 
-## Frontend
+You need Docker (or Podman) running. On first use, trust the HTTPS development certificate with
+`dotnet dev-certs https --trust`. On WSL this also opens a Windows prompt; accept it.
+
+## Tasks
+
+| Command | What it does |
+|---|---|
+| `mise run setup` | Install frontend packages, restore .NET and Rust dependencies |
+| `mise run dev` | Start everything (Aspire) |
+| `mise run dev:web` | Only the Angular dev server (expects a running gateway) |
+| `mise run test` | Angular, .NET and Rust tests (`test:web`, `test:dotnet`, `test:rust`) |
+| `mise run lint` | `cargo fmt` / `clippy -D warnings`, `dotnet format` |
+
+Rust tests that need Postgres are skipped unless `DATABASE_URL` is set; CI runs them.
+
+## Trying the event flow
+
+With `mise run dev` running:
 
 ```sh
-cd frontend
-bun install
-bun start                      # ng serve on http://localhost:4200
-bun run test -- --watch=false
-bun run build
+curl -X POST http://localhost:3000/api/learner/dev/ping -H 'content-type: application/json' -d '{"message":"hi"}'
+curl http://localhost:3000/api/progress/pings/count
 ```
 
-Bun installs packages, but the Angular CLI runs on Node (SSR route extraction fails under Bun).
+Learner writes a `learner.ping` event to its outbox, the relay publishes it to NATS, and progress
+consumes it (once, thanks to its inbox). In the dashboard's **Traces**, the whole path is one trace:
+gateway → learner → publish → progress.
 
-## Backend
+## Conventions
 
-```sh
-cd backend
-dotnet build Glossodos.slnx
-dotnet run --project aspire/Glossodos.AppHost   # Aspire dashboard
-
-cd rust
-cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
-```
+- Events: envelope `{ id, type, version, occurredAt, userId, traceparent, data }` on subject
+  `glossodos.<service>.<event>.v<n>`, one JetStream stream per producer, outbox + inbox. Schemas are in
+  [backend/contracts/events](backend/contracts/events). There are matching helpers in .NET
+  (`Glossodos.Messaging`) and Rust (`common::events`).
+- Gateway: `/api/<service>/**` → service, with the prefix removed.
+- Frontend: Bun installs packages, but the Angular CLI runs on Node (SSR route extraction fails under Bun).

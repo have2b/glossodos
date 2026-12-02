@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace Glossodos.Messaging;
 
@@ -16,6 +17,7 @@ public sealed record EventEnvelope(
 {
     public static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
+    [JsonIgnore]
     public string Subject => Subjects.For(Type, Version);
 
     public static EventEnvelope Create<T>(T data, DateTimeOffset occurredAt, Guid? userId = null, string? traceparent = null)

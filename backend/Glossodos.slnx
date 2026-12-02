@@ -8,4 +8,7 @@
     <Project Path="dotnet/Glossodos.Messaging/Glossodos.Messaging.csproj" />
     <Project Path="dotnet/Learner/Learner.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Glossodos.Messaging.Tests/Glossodos.Messaging.Tests.csproj" />
+  </Folder>
 </Solution>

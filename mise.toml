@@ -23,3 +23,28 @@ run = "aspire run"
 description = "Start only the Angular dev server (expects a running gateway)"
 dir = "{{config_root}}/frontend"
 run = "bun start"
+
+[tasks."test:web"]
+description = "Angular unit tests"
+dir = "{{config_root}}/frontend"
+run = "bun run test -- --watch=false"
+
+[tasks."test:dotnet"]
+description = ".NET tests"
+run = "dotnet test --solution backend/Glossodos.slnx"
+
+[tasks."test:rust"]
+description = "Rust tests (database tests too when DATABASE_URL is set)"
+dir = "{{config_root}}/backend/rust"
+run = "cargo test ${DATABASE_URL:+-- --include-ignored}"
+
+[tasks.test]
+description = "All tests"
+depends = ["test:web", "test:dotnet", "test:rust"]
+
+[tasks.lint]
+description = "Formatting and lint checks for the backend"
+run = [
+  "cd backend/rust && cargo fmt --check && cargo clippy --all-targets -- -D warnings",
+  "dotnet format backend/Glossodos.slnx --verify-no-changes",
+]

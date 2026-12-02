@@ -50,6 +50,112 @@ jobs:
       - name: Build
         run: bun run build
 
+  # Which backend parts changed (backend jobs only run when their folder does).
+  changes:
+    name: Detect changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      dotnet: ${{ steps.filter.outputs.dotnet }}
+      rust: ${{ steps.filter.outputs.rust }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            dotnet:
+              - 'backend/aspire/**'
+              - 'backend/dotnet/**'
+              - 'backend/tests/**'
+              - 'backend/*.props'
+              - 'backend/*.slnx'
+              - 'global.json'
+              - '.editorconfig'
+              - '.github/workflows/ci.yml'
+            rust:
+              - 'backend/rust/**'
+              - '.github/workflows/ci.yml'
+
+  backend-dotnet:
+    name: Backend (.NET)
+    needs: changes
+    if: needs.changes.outputs.dotnet == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('backend/Directory.Packages.props', 'backend/**/*.csproj') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      # Directory.Build.props turns warnings into errors.
+      - name: Build
+        run: dotnet build backend/Glossodos.slnx
+
+      - name: Test
+        run: dotnet test --solution backend/Glossodos.slnx --no-build
+
+      - name: Format
+        run: dotnet format backend/Glossodos.slnx --verify-no-changes --no-restore
+
+  backend-rust:
+    name: Backend (Rust)
+    needs: changes
+    if: needs.changes.outputs.rust == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: backend/rust
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # For #[sqlx::test]: each test gets its own database on this server.
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+      CARGO_TERM_COLOR: always
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.100.1
+          components: clippy, rustfmt
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: backend/rust
+
+      - name: Format
+        run: cargo fmt --check
+
+      - name: Clippy
+        run: cargo clippy --all-targets --locked -- -D warnings
+
+      # --include-ignored also runs the tests that need Postgres.
+      - name: Test
+        run: cargo test --locked -- --include-ignored
+
   image:
     name: Build & push image
     if: github.event_name == 'push'
