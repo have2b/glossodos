@@ -1,4 +1,7 @@
 [tools]
 bun = "1.4.5"
+node = "22"
 dotnet = "10.0.404"
-rust = "1.100.1"
+rust = { version = "1.100.1", components = "clippy,rustfmt" }
+"cargo:sqlx-cli" = { version = "0.9.1", default-features = false, features = "postgres,rustls" }
+"dotnet:Aspire.Cli" = "17.0.0"

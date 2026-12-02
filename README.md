@@ -16,6 +16,9 @@ mise install                                  # bun, node, .NET 10 SDK, Rust (+c
 dotnet dev-certs https --trust                # HTTPS dev certificate for the Aspire dashboard
 ```
 
+On WSL, `--trust` can hang on the Linux trust store and the Windows browser won't use it anyway;
+skip it and accept the browser warning, or export the cert and trust it on the Windows side.
+
 You also need Docker (or Podman) running for the Postgres and NATS containers.
 
 ## Frontend
