@@ -1,17 +1,13 @@
-//! Shared building blocks for Glossodos Rust services (config, telemetry, http, db, events).
+//! Shared building blocks for Glossodos Rust services.
+//!
+//! - [`config`]: settings and connection details injected by Aspire.
+//! - [`telemetry`]: tracing + OpenTelemetry export to the Aspire dashboard.
+//! - [`http`]: axum defaults (health endpoints, request tracing, problem details).
+//! - [`db`]: Postgres pool and migrations.
+//! - [`nats`]: NATS connection.
 
-/// Greeting used by the "hello" services until real endpoints exist.
-#[must_use]
-pub fn greeting(service: &str) -> String {
-    format!("Hello from {service}")
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn greeting_names_the_service() {
-        assert_eq!(greeting("progress"), "Hello from progress");
-    }
-}
+pub mod config;
+pub mod db;
+pub mod http;
+pub mod nats;
+pub mod telemetry;

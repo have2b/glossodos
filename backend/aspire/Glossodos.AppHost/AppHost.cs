@@ -18,6 +18,14 @@ var progress = builder.AddExecutable("progress", "cargo", "../../rust", "run", "
     .WithHttpEndpoint(env: "PORT")
     .WithHttpHealthCheck("/health")
     .WithOtlpExporter()
+    // The dashboard's OTLP endpoint is HTTPS with the ASP.NET dev certificate. Aspire puts it in a
+    // CA bundle; hand that to the OTLP exporter via the standard OTEL_EXPORTER_OTLP_CERTIFICATE.
+    .WithDeveloperCertificateTrust(true)
+    .WithCertificateTrustConfiguration(ctx =>
+    {
+        ctx.EnvironmentVariables["OTEL_EXPORTER_OTLP_CERTIFICATE"] = ctx.CertificateBundlePath;
+        return Task.CompletedTask;
+    })
     .WithReference(progressDb).WaitFor(progressDb)
     .WithReference(nats).WaitFor(nats);
 

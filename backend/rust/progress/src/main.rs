@@ -1,18 +1,22 @@
 use axum::{Router, routing::get};
+use common::{config, db, http, telemetry};
 
 #[tokio::main]
-async fn main() -> std::io::Result<()> {
-    let port: u16 = std::env::var("PORT")
-        .ok()
-        .and_then(|p| p.parse().ok())
-        .unwrap_or(8080);
+async fn main() -> anyhow::Result<()> {
+    let cfg = config::ServiceConfig::from_env("progress")?;
+    let _telemetry = telemetry::init(&cfg.service_name)?;
 
-    let app = Router::new()
-        .route("/", get(|| async { common::greeting("progress") }))
-        .route("/health", get(|| async { "Healthy" }))
-        .route("/alive", get(|| async { "Healthy" }));
+    let pool = db::connect(config::postgres("progressdb")?).await?;
+    let nats = common::nats::connect(&config::nats_url("nats")?, &cfg.service_name).await?;
 
-    let listener = tokio::net::TcpListener::bind(("0.0.0.0", port)).await?;
-    println!("progress listening on {}", listener.local_addr()?);
-    axum::serve(listener, app).await
+    let app = Router::new().route("/", get(|| async { "Hello from progress" }));
+    let app = http::with_defaults(
+        app,
+        http::Health {
+            db: Some(pool),
+            nats: Some(nats),
+        },
+    );
+
+    http::serve(app, cfg.port).await
 }
