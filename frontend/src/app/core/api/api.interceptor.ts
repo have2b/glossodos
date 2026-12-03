@@ -1,5 +1,5 @@
 import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
-import { Injector, inject } from '@angular/core';
+import { Injector, LOCALE_ID, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { catchError, throwError } from 'rxjs';
 import { AuthService } from '../auth/auth.service';
@@ -14,6 +14,8 @@ const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
  * For requests to the API only (not assets or other hosts):
  * - sends cookies (`withCredentials`): the session is an HttpOnly cookie;
  * - adds the CSRF header to state-changing requests;
+ * - asks for text in the language this build was made for (`Accept-Language`): services answer
+ *   subtitles, descriptions and translations in it;
  * - turns every HTTP failure into an `ApiError`;
  * - on 401 outside `/api/auth`, the session has ended: clears the user and goes to sign-in,
  *   coming back here afterwards.
@@ -24,10 +26,9 @@ export const apiInterceptor: HttpInterceptorFn = (req, next) => {
 
   // Resolved lazily: AuthService itself uses HttpClient.
   const injector = inject(Injector);
-  const request = req.clone({
-    withCredentials: true,
-    ...(SAFE_METHODS.has(req.method) ? {} : { setHeaders: { [CSRF_HEADER]: '1' } }),
-  });
+  const headers: Record<string, string> = { 'Accept-Language': inject(LOCALE_ID) };
+  if (!SAFE_METHODS.has(req.method)) headers[CSRF_HEADER] = '1';
+  const request = req.clone({ withCredentials: true, setHeaders: headers });
 
   return next(request).pipe(
     catchError((error: unknown) => {

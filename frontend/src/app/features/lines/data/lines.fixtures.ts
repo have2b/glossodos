@@ -1,31 +1,49 @@
 import { DE_A1, EN_B1 } from '../../../core/api/fixtures/courses.fixtures';
-import type { CourseRef, LineMap, Station, StationDetail, Zone } from '../../../core/api/models';
+import type {
+  CatalogCourse,
+  CourseRef,
+  Enrollment,
+  LineCourse,
+  LineMap,
+  Station,
+  StationDetail,
+  Zone,
+} from '../../../core/api/models';
 
-/** [name, description, minutes, new words, exam?], as in the sample. */
+// The sample's two lines in the shapes the API returns: test data for the Lines page.
+
+/** [name, subtitle, minutes, new words, exam?], as in the sample. */
 type StationRow = [string, string, number, number, ('exam' | undefined)?];
+
+const DE_A1_COURSE: LineCourse = { ...DE_A1, nextLevel: 'A2', tag: 'A1', targetLanguage: 'de' };
+const EN_B1_COURSE: LineCourse = { ...EN_B1, nextLevel: 'B2', tag: 'B1', targetLanguage: 'en' };
 
 /** Builds a line from the sample's compact rows; stations before `now` are done, after it locked. */
 function line(
-  course: CourseRef,
-  summary: LineMap['summary'],
+  course: LineCourse,
+  summary: NonNullable<LineMap['summary']>,
   now: string,
   zones: [title: string, rows: StationRow[]][],
 ): LineMap {
   let seen = false;
+  let number = 0;
   return {
+    courseId: course.id,
     course,
     summary,
+    missing: [],
     zones: zones.map(([title, rows], z): Zone => ({
       id: `${course.id}-zone-${z + 1}`,
       number: z + 1,
       title,
-      stations: rows.map(([name, description, minutes, newWords, exam]): Station => {
+      stations: rows.map(([name, subtitle, minutes, newWords, exam]): Station => {
         const isNow = name === now;
         if (isNow) seen = true;
         return {
           id: stationId(course, name),
+          number: ++number,
           name,
-          description,
+          subtitle,
           minutes,
           newWords,
           exam: exam === 'exam',
@@ -50,11 +68,35 @@ function stationId(course: CourseRef, name: string): string {
   return `${course.id}-${slug}`;
 }
 
-export const ENROLLMENTS_FIXTURE: CourseRef[] = [DE_A1, EN_B1];
+export const CATALOG_COURSES_FIXTURE: CatalogCourse[] = [
+  { ...DE_A1_COURSE, zones: 3, stations: 11 },
+  { ...EN_B1_COURSE, zones: 2, stations: 8 },
+];
+
+/** Both lines, Deutsch most recently active. */
+export const ENROLLMENTS_FIXTURE: Enrollment[] = [
+  {
+    courseId: DE_A1.id,
+    currentStationId: 'de-a1-am-bahnhof',
+    status: 'active',
+    enrolledAt: '2026-09-01T08:00:00Z',
+    lastActiveAt: '2026-12-01T07:30:00Z',
+  },
+  {
+    courseId: EN_B1.id,
+    currentStationId: 'en-b1-phrasal-verbs-at-work',
+    status: 'active',
+    enrolledAt: '2026-10-12T18:00:00Z',
+    lastActiveAt: '2026-11-28T19:10:00Z',
+  },
+];
+
+/** The enrolled courses as the page lists them. */
+export const ENROLLED_COURSES_FIXTURE: CourseRef[] = [DE_A1, EN_B1];
 
 export const LINES_FIXTURE: Record<string, LineMap> = {
   [DE_A1.id]: line(
-    DE_A1,
+    DE_A1_COURSE,
     {
       stationsDone: 24,
       stations: 40,
@@ -95,7 +137,7 @@ export const LINES_FIXTURE: Record<string, LineMap> = {
     ],
   ),
   [EN_B1.id]: line(
-    EN_B1,
+    EN_B1_COURSE,
     {
       stationsDone: 7,
       stations: 38,
@@ -130,13 +172,46 @@ export const LINES_FIXTURE: Record<string, LineMap> = {
 };
 
 /** Only Am Bahnhof has words in the sample; other stations get none. */
-export const STATION_WORDS_FIXTURE: Record<string, StationDetail['words']> = {
+const STATION_WORDS: Record<string, StationDetail['words']> = {
   'de-a1-am-bahnhof': [
-    { article: 'die', word: 'Fahrkarte' },
-    { article: 'das', word: 'Gleis' },
-    { article: 'der', word: 'Zug' },
-    { word: 'umsteigen' },
-    { word: 'abfahren' },
-    { article: 'die', word: 'Verspätung' },
+    { id: 'de-fahrkarte', article: 'die', lemma: 'Fahrkarte' },
+    { id: 'de-gleis', article: 'das', lemma: 'Gleis' },
+    { id: 'de-zug', article: 'der', lemma: 'Zug' },
+    { id: 'de-umsteigen', article: null, lemma: 'umsteigen' },
+    { id: 'de-abfahren', article: null, lemma: 'abfahren' },
+    { id: 'de-verspaetung', article: 'die', lemma: 'Verspätung' },
   ],
 };
+
+const LESSON_DESCRIPTION =
+  'Buy a ticket, find your platform and ask when the next train leaves. Ends with a short speaking drill.';
+const EXAM_DESCRIPTION =
+  'An interchange checks everything from this zone. Pass with 80% to open the next zone and earn a ticket.';
+
+/** `GET /api/catalog/stations/{id}` for a station of the fixture lines, or undefined. */
+export function stationDetailFixture(stationId: string): StationDetail | undefined {
+  for (const map of Object.values(LINES_FIXTURE)) {
+    for (const zone of map.zones) {
+      const station = zone.stations.find((s) => s.id === stationId);
+      if (!station) continue;
+      return {
+        id: station.id,
+        courseId: map.courseId,
+        zone: { id: zone.id, number: zone.number, title: zone.title },
+        number: station.number,
+        name: station.name,
+        subtitle: station.subtitle,
+        exam: station.exam,
+        minutes: station.minutes,
+        newWords: station.newWords,
+        questions: station.exam ? 20 : 7,
+        xp: station.exam ? 50 : 20,
+        passMark: station.exam ? 0.8 : null,
+        description: station.exam ? EXAM_DESCRIPTION : LESSON_DESCRIPTION,
+        drill: station.exam ? null : 'speaking',
+        words: STATION_WORDS[station.id] ?? [],
+      };
+    }
+  }
+  return undefined;
+}

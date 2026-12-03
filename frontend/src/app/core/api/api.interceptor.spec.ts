@@ -15,7 +15,8 @@ describe('apiInterceptor', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
-        provideRouter([]),
+        // A 401 navigates to /auth; give it somewhere to land.
+        provideRouter([{ path: 'auth', children: [] }]),
         provideFakeAuth(),
         provideHttpClient(withInterceptors([apiInterceptor])),
         provideHttpClientTesting(),
@@ -36,6 +37,17 @@ describe('apiInterceptor', () => {
     flush(backend.expectOne(url));
     return result;
   }
+
+  it('asks the API for text in the build language', async () => {
+    await call('/api/home', (req) => {
+      expect(req.request.headers.get('Accept-Language')).toBe('en');
+      req.flush({});
+    });
+    await call('/assets/x.json', (req) => {
+      expect(req.request.headers.has('Accept-Language')).toBe(false);
+      req.flush({});
+    });
+  });
 
   it('sends credentials to the API only', async () => {
     await call('/api/home', (req) => {
