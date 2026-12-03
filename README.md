@@ -6,9 +6,9 @@ Monorepo with an Angular frontend and a .NET + Rust backend orchestrated by Aspi
 frontend/              Angular 22 app (SSR, Tailwind 4, i18n en/vi/de)
 backend/
   aspire/              Glossodos.AppHost (orchestration), Glossodos.ServiceDefaults
-  dotnet/              Gateway (YARP), Learner, Glossodos.Messaging
+  dotnet/              Gateway (YARP, session cookie), Identity (accounts, tokens), Learner, Glossodos.Messaging
   rust/                Cargo workspace: common, progress
-  tests/               .NET tests
+  tests/               .NET unit tests and end-to-end integration tests (Aspire.Hosting.Testing)
   contracts/           OpenAPI documents and event JSON schemas
 ```
 
@@ -19,12 +19,14 @@ mise install          # bun, node, .NET 10 SDK, Rust (+clippy, rustfmt), sqlx-cl
 mise run dev          # everything, with the Aspire dashboard
 ```
 
-`mise run dev` runs `aspire run`. It starts Postgres (with pgAdmin), NATS JetStream, the learner (.NET) and
-progress (Rust) services, the gateway, and the Angular app, and prints the dashboard login URL. The
-first run installs the frontend packages and compiles the Rust service, so it takes a while.
+`mise run dev` runs `aspire run`. It starts Postgres (with pgAdmin), NATS JetStream, Mailpit, the identity
+and learner (.NET) and progress (Rust) services, the gateway, and the Angular app, and prints the
+dashboard login URL. The first run installs the frontend packages and compiles the Rust service, so it
+takes a while.
 
-- App: http://localhost:3000 (`/api/*` is proxied to the gateway)
+- App: http://localhost:3000 (`/api/*` is proxied to the gateway). Create an account on `/auth`.
 - Dashboard: resources, console logs, structured logs and traces for every service
+- Mailpit (link in the dashboard): catches the password reset emails
 
 You need Docker (or Podman) running. On first use, trust the HTTPS development certificate with
 `dotnet dev-certs https --trust`. On WSL this also opens a Windows prompt; accept it.
@@ -36,19 +38,34 @@ You need Docker (or Podman) running. On first use, trust the HTTPS development c
 | `mise run setup` | Install frontend packages, restore .NET and Rust dependencies |
 | `mise run dev` | Start everything (Aspire) |
 | `mise run dev:web` | Only the Angular dev server (expects a running gateway) |
-| `mise run test` | Angular, .NET and Rust tests (`test:web`, `test:dotnet`, `test:rust`) |
+| `mise run test` | Angular, .NET and Rust unit tests (`test:web`, `test:dotnet`, `test:rust`) |
+| `mise run test:integration` | Starts the backend from the AppHost in Docker and runs the end-to-end auth tests |
 | `mise run lint` | `cargo fmt` / `clippy -D warnings`, `dotnet format` |
 
 Rust tests that need Postgres are skipped unless `DATABASE_URL` is set; CI runs them.
 
+## Sign-in and sessions
+
+The browser never sees a token. The gateway signs users in against identity (OpenIddict), keeps the
+access and refresh tokens in an encrypted HttpOnly cookie (`__Host-glossodos`), refreshes them, and adds
+`Authorization: Bearer …` when it proxies `/api/**`. Every service validates that JWT against identity's
+JWKS, so `/api/**` outside `/api/auth` needs a session. Requests that change state need the header
+`X-Glossodos-CSRF: 1`; the Angular interceptor adds it. Signing up publishes `identity.user-registered`,
+from which learner creates the learner row and pass number.
+
 ## Trying the event flow
 
-With `mise run dev` running:
+With `mise run dev` running, sign up first (curl keeps the session cookie in a jar):
 
 ```sh
-curl -X POST http://localhost:3000/api/learner/dev/ping -H 'content-type: application/json' -d '{"message":"hi"}'
-curl http://localhost:3000/api/progress/pings/count
+H='X-Glossodos-CSRF: 1'
+curl -c jar -b jar -X POST http://localhost:3000/api/auth/register -H "$H" -H 'content-type: application/json' \
+  -d '{"displayName":"Dev","email":"dev@example.com","password":"password1","uiLanguage":"en","nativeLanguage":"en"}'
+curl -b jar -X POST http://localhost:3000/api/learner/dev/ping -H "$H" -H 'content-type: application/json' -d '{"message":"hi"}'
+curl -b jar http://localhost:3000/api/progress/pings/count
 ```
+
+(Use `/api/auth/login` with `{"email":…,"password":…}` the next time.)
 
 Learner writes a `learner.ping` event to its outbox, the relay publishes it to NATS, and progress
 consumes it (once, thanks to its inbox). In the dashboard's **Traces**, the whole path is one trace:
@@ -67,28 +84,33 @@ environment variables, and whoever starts the process sets them:
   `appsettings*.json` or the repo.
 
 Hosting: frontend and services on Render (free web services, Docker), Postgres on Neon (project
-`glossodos`, databases `learner` and `progress`, direct endpoint, not the pooler: migrations take
-session advisory locks), NATS JetStream on Synadia Cloud. Each image builds from `backend/`:
-`docker build -f dotnet/Learner/Dockerfile backend` (also `dotnet/Gateway/Dockerfile`, `rust/Dockerfile`).
+`glossodos`, databases `identity`, `gateway`, `learner` and `progress`, direct endpoint, not the pooler:
+migrations take session advisory locks), NATS JetStream on Synadia Cloud, password reset emails through
+Brevo. Each image builds from `backend/`: `docker build -f dotnet/Learner/Dockerfile backend` (also
+`dotnet/Identity/Dockerfile`, `dotnet/Gateway/Dockerfile`, `rust/Dockerfile`).
 
 | Service | Environment variables |
 |---|---|
 | web (`frontend/`) | `NG_ALLOWED_HOSTS=<web host>`, `GATEWAY_URL=https://<gateway host>` (SSR proxies `/api`) |
-| gateway | `services__learner__https__0=https://<learner host>`, `services__progress__https__0=https://<progress host>` |
-| learner | `ConnectionStrings__learnerdb=Host=<neon host>;Database=learner;Username=…;Password=…;SSL Mode=Require;GSS Encryption Mode=Disable`, `Database__MigrateOnStartup=true`, `ConnectionStrings__nats=tls://connect.ngs.global`, `NATS_CREDS_FILE=/etc/secrets/nats.creds` |
-| progress | `DATABASE_URL=postgresql://…@<neon host>/progress?sslmode=require` (migrates on startup), `ConnectionStrings__nats`, `NATS_CREDS_FILE` as for learner |
+| identity | `ConnectionStrings__identitydb` (as for learner, `Database=identity`), `Database__MigrateOnStartup=true`, `ConnectionStrings__nats`, `NATS_CREDS_FILE`, `Identity__Issuer=https://<identity host>`, `Identity__PublicOrigin=https://<web host>`, `Identity__GatewayClientSecret` (secret), `Identity__SigningKeyFile=/etc/secrets/signing.pem`, `Identity__EncryptionKeyFile=/etc/secrets/encryption.pem`, `Email__Provider=brevo`, `Email__Brevo__ApiKey` (secret), `Email__From` (a verified Brevo sender) |
+| gateway | `services__identity__https__0`, `services__learner__https__0`, `services__progress__https__0` (`https://<host>` each), `ConnectionStrings__gatewaydb` (`Database=gateway`), `Database__MigrateOnStartup=true`, `Auth__GatewayClientSecret` (same value as identity's) |
+| learner | `ConnectionStrings__learnerdb=Host=<neon host>;Database=learner;Username=…;Password=…;SSL Mode=Require;GSS Encryption Mode=Disable`, `Database__MigrateOnStartup=true`, `ConnectionStrings__nats=tls://connect.ngs.global`, `NATS_CREDS_FILE=/etc/secrets/nats.creds`, `Auth__Issuer=https://<identity host>` |
+| progress | `DATABASE_URL=postgresql://…@<neon host>/progress?sslmode=require` (migrates on startup), `ConnectionStrings__nats`, `NATS_CREDS_FILE` as for learner, `Auth__Issuer` as for learner |
 
 `NATS_CREDS_FILE` points at the Synadia `.creds` file, added as a Render secret file named `nats.creds`.
+The signing and encryption keys are RSA private keys in PEM (`openssl genpkey -algorithm RSA -pkeyopt
+rsa_keygen_bits:2048`), added to identity as secret files. Learner and progress refuse to start without
+`Auth__Issuer`.
 
 Telemetry (traces, metrics, logs) goes to Grafana Cloud over OTLP/HTTP. Without these variables a service only logs
-to the console. Set them on learner, progress and gateway:
+to the console. Set them on identity, learner, progress and gateway:
 
 | Variable | Value |
 |---|---|
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | The stack's OTLP endpoint, e.g. `https://otlp-gateway-prod-<region>.grafana.net/otlp` |
 | `OTEL_EXPORTER_OTLP_PROTOCOL` | `http/protobuf` (Grafana Cloud doesn't take gRPC; locally Aspire uses gRPC) |
 | `OTEL_EXPORTER_OTLP_HEADERS` | `Authorization=Basic%20<base64 of instanceId:token>` (secret) |
-| `OTEL_SERVICE_NAME` | `learner`, `progress` or `gateway` |
+| `OTEL_SERVICE_NAME` | `identity`, `learner`, `progress` or `gateway` |
 | `OTEL_RESOURCE_ATTRIBUTES` | `deployment.environment.name=production` |
 
 `service.version` is set from `RENDER_GIT_COMMIT`, which Render provides.
