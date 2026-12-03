@@ -17,7 +17,10 @@ public sealed class JetStreamPublisher(INatsJSContext js) : IEventPublisher
     public async Task EnsureStreamAsync(string service, CancellationToken ct)
     {
         await js.CreateOrUpdateStreamAsync(
-            new StreamConfig(Subjects.StreamFor(service), [Subjects.AllFor(service)]),
+            new StreamConfig(Subjects.StreamFor(service), [Subjects.AllFor(service)])
+            {
+                MaxBytes = Subjects.StreamMaxBytes,
+            },
             ct);
     }
 

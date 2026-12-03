@@ -82,6 +82,11 @@ pub fn all_subjects_for(service: &str) -> String {
     format!("glossodos.{service}.>")
 }
 
+/// Size cap of each producer stream (64 MiB; the oldest events go first). Hosted NATS (Synadia
+/// Cloud) rejects streams without one, and events are small, so this holds a long backlog.
+/// Must match `Subjects.StreamMaxBytes` in .NET: both sides create the same stream.
+pub const STREAM_MAX_BYTES: i64 = 64 * 1024 * 1024;
+
 // ---------------------------------------------------------------------------------------------
 // Outbox
 
@@ -131,6 +136,7 @@ async fn ensure_stream(js: &jetstream::Context, service: &str) {
     let config = stream::Config {
         name: stream_for(service),
         subjects: vec![all_subjects_for(service)],
+        max_bytes: STREAM_MAX_BYTES,
         ..Default::default()
     };
     while let Err(error) = js.get_or_create_stream(config.clone()).await {

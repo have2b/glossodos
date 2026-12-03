@@ -11,4 +11,11 @@ public static class Subjects
 
     /// <summary>All subjects of a producing service: <c>glossodos.learner.&gt;</c>.</summary>
     public static string AllFor(string service) => $"glossodos.{service}.>";
+
+    /// <summary>
+    /// Size cap of each producer stream (64 MiB; the oldest events go first). Hosted NATS (Synadia
+    /// Cloud) rejects streams without one, and events are small, so this holds a long backlog.
+    /// Must match <c>STREAM_MAX_BYTES</c> in Rust: both sides create the same stream.
+    /// </summary>
+    public const long StreamMaxBytes = 64L * 1024 * 1024;
 }

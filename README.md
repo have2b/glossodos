@@ -54,6 +54,32 @@ Learner writes a `learner.ping` event to its outbox, the relay publishes it to N
 consumes it (once, thanks to its inbox). In the dashboard's **Traces**, the whole path is one trace:
 gateway → learner → publish → progress.
 
+## Environments and deployment
+
+No code checks "am I local or deployed". Every service reads its database, NATS and peer addresses from
+environment variables, and whoever starts the process sets them:
+
+- **Local**: the Aspire AppHost starts Postgres and NATS containers and injects their addresses
+  (`ConnectionStrings__*`, `PROGRESSDB_*`, `services__*`). It also sets `ASPNETCORE_ENVIRONMENT=Development`,
+  which turns on auto-migration and the `/dev/*` endpoints.
+- **Deployed**: there is no AppHost. The host's environment variables (set in the Render dashboard)
+  point at Neon and Synadia instead, and .NET runs as `Production` by default. Nothing secret lives in
+  `appsettings*.json` or the repo.
+
+Hosting: frontend and services on Render (free web services, Docker), Postgres on Neon (project
+`glossodos`, databases `learner` and `progress`, direct endpoint, not the pooler: migrations take
+session advisory locks), NATS JetStream on Synadia Cloud. Each image builds from `backend/`:
+`docker build -f dotnet/Learner/Dockerfile backend` (also `dotnet/Gateway/Dockerfile`, `rust/Dockerfile`).
+
+| Service | Environment variables |
+|---|---|
+| web (`frontend/`) | `NG_ALLOWED_HOSTS=<web host>`, `GATEWAY_URL=https://<gateway host>` (SSR proxies `/api`) |
+| gateway | `services__learner__https__0=https://<learner host>`, `services__progress__https__0=https://<progress host>` |
+| learner | `ConnectionStrings__learnerdb=Host=<neon host>;Database=learner;Username=…;Password=…;SSL Mode=Require;GSS Encryption Mode=Disable`, `Database__MigrateOnStartup=true`, `ConnectionStrings__nats=tls://connect.ngs.global`, `NATS_CREDS_FILE=/etc/secrets/nats.creds` |
+| progress | `DATABASE_URL=postgresql://…@<neon host>/progress?sslmode=require` (migrates on startup), `ConnectionStrings__nats`, `NATS_CREDS_FILE` as for learner |
+
+`NATS_CREDS_FILE` points at the Synadia `.creds` file, added as a Render secret file named `nats.creds`.
+
 ## Conventions
 
 - Events: envelope `{ id, type, version, occurredAt, userId, traceparent, data }` on subject

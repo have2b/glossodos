@@ -54,6 +54,7 @@ typings/
 __screenshots__/
 sample
 plans
+*.creds
 
 # System files
 .DS_Store

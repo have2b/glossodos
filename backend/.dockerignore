@@ -1,0 +1,9 @@
+# Build context for the backend images (Render root directory: backend/)
+**/bin
+**/obj
+**/TestResults
+rust/target
+tests
+**/*.md
+**/Dockerfile
+.dockerignore

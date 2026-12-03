@@ -7,14 +7,16 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.AddServiceDefaults();
 builder.AddNpgsqlDbContext<LearnerDbContext>("learnerdb");
-builder.AddNatsClient("nats");
+builder.AddNatsClient("nats", configureOptions: NatsCredentials.Apply);
 builder.AddNatsJetStream();
 builder.Services.AddMessaging<LearnerDbContext>("learner");
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
-if (app.Environment.IsDevelopment())
+// Development always migrates. Elsewhere set Database__MigrateOnStartup=true: Render's free plan has no
+// pre-deploy step, so the service migrates itself (EF takes a lock, so parallel instances are safe).
+if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
 {
     await using var scope = app.Services.CreateAsyncScope();
     await scope.ServiceProvider.GetRequiredService<LearnerDbContext>().Database.MigrateAsync();
