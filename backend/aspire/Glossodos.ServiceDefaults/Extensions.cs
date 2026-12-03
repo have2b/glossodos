@@ -22,6 +22,9 @@ public static class Extensions
     private const string HealthEndpointPath = "/health";
     private const string AlivenessEndpointPath = "/alive";
 
+    // HttpClient names the OpenTelemetry OTLP/HTTP exporters register.
+    private static readonly string[] OtlpExporterClients = ["OtlpTraceExporter", "OtlpMetricExporter", "OtlpLogExporter"];
+
     public static TBuilder AddServiceDefaults<TBuilder>(this TBuilder builder) where TBuilder : IHostApplicationBuilder
     {
         builder.ConfigureOpenTelemetry();
@@ -38,6 +41,18 @@ public static class Extensions
             // Turn on service discovery by default
             http.AddServiceDiscovery();
         });
+
+        // The OTLP exporters' own HttpClients: they retry by themselves, and the standard handler's quick
+        // retries on 429 only add load on the telemetry backend. Their per-request logs (four lines
+        // per export, themselves exported) are noise, so only warnings and errors are kept.
+        foreach (var name in OtlpExporterClients)
+        {
+            // Marked experimental, but it's the documented way to opt a client out of ConfigureHttpClientDefaults.
+#pragma warning disable EXTEXP0001
+            builder.Services.AddHttpClient(name).RemoveAllResilienceHandlers();
+#pragma warning restore EXTEXP0001
+            builder.Logging.AddFilter($"System.Net.Http.HttpClient.{name}", LogLevel.Warning);
+        }
 
         // Uncomment the following to restrict the allowed schemes for service discovery.
         // builder.Services.Configure<ServiceDiscoveryOptions>(options =>
