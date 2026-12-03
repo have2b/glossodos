@@ -1,0 +1,540 @@
+{
+  "language": { "code": "en", "nativeName": "English" },
+  "course": { "id": "en-b1", "cefrLevel": "B1", "tag": "B1", "color": "blue", "title": "English" },
+  "zones": [
+    {
+      "title": "At work",
+      "stations": [
+        {
+          "title": "Small talk",
+          "subtitle": { "en": "Starting conversations", "vi": "Bắt chuyện", "de": "Gespräche beginnen" },
+          "description": {
+            "en": "Start a friendly chat with a colleague, keep it going and end it politely. Ends with a short speaking drill.",
+            "vi": "Bắt đầu một cuộc trò chuyện thân thiện với đồng nghiệp, duy trì nó và kết thúc một cách lịch sự. Kết thúc bằng một bài luyện nói ngắn.",
+            "de": "Beginne ein lockeres Gespräch mit Kollegen, halte es am Laufen und beende es höflich. Am Ende gibt es eine kurze Sprechübung."
+          },
+          "minutes": 6,
+          "drill": "speaking",
+          "words": [
+            { "lemma": "colleague", "pos": "noun", "ipa": "[ˈkɒliːɡ]", "forms": { "plural": "colleagues" },
+              "tr": { "en": "a person you work with", "vi": "đồng nghiệp", "de": "der Kollege, die Kollegin" },
+              "ex": { "text": "My colleague sits next to me.", "tr": { "vi": "Đồng nghiệp của tôi ngồi cạnh tôi.", "de": "Meine Kollegin sitzt neben mir." } } },
+            { "lemma": "weekend", "pos": "noun", "ipa": "[ˌwiːkˈend]", "forms": { "plural": "weekends" },
+              "tr": { "en": "Saturday and Sunday", "vi": "cuối tuần", "de": "das Wochenende" },
+              "ex": { "text": "Did you have a nice weekend?", "tr": { "vi": "Cuối tuần của bạn vui chứ?", "de": "Hattest du ein schönes Wochenende?" } } },
+            { "lemma": "commute", "pos": "verb", "ipa": "[kəˈmjuːt]", "forms": { "past": "commuted" },
+              "tr": { "en": "to travel regularly between home and work", "vi": "đi lại giữa nhà và nơi làm việc", "de": "pendeln" },
+              "ex": { "text": "I commute by train every day.", "tr": { "vi": "Ngày nào tôi cũng đi làm bằng tàu.", "de": "Ich pendle jeden Tag mit dem Zug." } } },
+            { "lemma": "chat", "pos": "verb", "ipa": "[tʃæt]", "forms": { "past": "chatted" },
+              "tr": { "en": "to talk in a friendly, informal way", "vi": "tán gẫu, trò chuyện", "de": "plaudern" },
+              "ex": { "text": "We chatted over coffee.", "tr": { "vi": "Chúng tôi trò chuyện bên ly cà phê.", "de": "Wir haben beim Kaffee geplaudert." } } },
+            { "lemma": "catch up", "pos": "phrasal verb", "ipa": "[ˌkætʃ ˈʌp]", "forms": { "past": "caught up" },
+              "tr": { "en": "to talk about what has happened since you last met", "vi": "hàn huyên, cập nhật tình hình", "de": "sich austauschen, was es Neues gibt" },
+              "ex": { "text": "Let's catch up over lunch.", "tr": { "vi": "Mình cùng hàn huyên trong bữa trưa nhé.", "de": "Lass uns beim Mittagessen erzählen, was es Neues gibt." } } },
+            { "lemma": "mention", "pos": "verb", "ipa": "[ˈmenʃn̩]", "forms": { "past": "mentioned" },
+              "tr": { "en": "to say something briefly", "vi": "nhắc đến", "de": "erwähnen" },
+              "ex": { "text": "She mentioned a new project.", "tr": { "vi": "Cô ấy có nhắc đến một dự án mới.", "de": "Sie hat ein neues Projekt erwähnt." } } },
+            { "lemma": "hobby", "pos": "noun", "ipa": "[ˈhɒbi]", "forms": { "plural": "hobbies" },
+              "tr": { "en": "something you enjoy doing in your free time", "vi": "sở thích", "de": "das Hobby" },
+              "ex": { "text": "Do you have any hobbies?", "tr": { "vi": "Bạn có sở thích nào không?", "de": "Hast du Hobbys?" } } },
+            { "lemma": "awkward", "pos": "adjective", "ipa": "[ˈɔːkwəd]",
+              "tr": { "en": "uncomfortable or embarrassing", "vi": "ngượng ngùng, khó xử", "de": "unangenehm, peinlich" },
+              "ex": { "text": "There was an awkward silence.", "tr": { "vi": "Có một khoảng lặng ngượng ngùng.", "de": "Es gab eine peinliche Stille." } } },
+            { "lemma": "by the way", "pos": "phrase", "ipa": "[baɪ ðə ˈweɪ]",
+              "tr": { "en": "used to add something new to the conversation", "vi": "nhân tiện", "de": "übrigens" },
+              "ex": { "text": "By the way, the meeting has moved.", "tr": { "vi": "Nhân tiện, cuộc họp đã được dời.", "de": "Übrigens, das Meeting wurde verlegt." } } },
+            { "lemma": "get to know", "pos": "phrase", "ipa": "[ˌɡet tə ˈnəʊ]", "forms": { "past": "got to know" },
+              "tr": { "en": "to learn more about someone", "vi": "làm quen, tìm hiểu", "de": "kennenlernen" },
+              "ex": { "text": "It's nice to get to know you.", "tr": { "vi": "Rất vui được làm quen với bạn.", "de": "Schön, dich kennenzulernen." } } }
+          ],
+          "exercises": [
+            { "kind": "choice", "skill": "reading", "prompt": "meaning", "text": "awkward",
+              "options": [
+                { "en": "uncomfortable or embarrassing", "vi": "ngượng ngùng", "de": "peinlich" },
+                { "en": "friendly and relaxed", "vi": "thân thiện và thoải mái", "de": "freundlich und entspannt" },
+                { "en": "very busy", "vi": "rất bận", "de": "sehr beschäftigt" }
+              ], "answer": 0 },
+            { "kind": "gap", "skill": "writing", "prompt": "gap", "text": "Did you have a nice ___?",
+              "options": ["weekend", "hobby", "colleague"], "answer": 0 },
+            { "kind": "gap", "skill": "writing", "prompt": "gap", "text": "Let's ___ up over lunch.",
+              "options": ["catch", "get", "set"], "answer": 0,
+              "note": {
+                "en": "catch up = talk about what has happened since you last met.",
+                "vi": "catch up = hàn huyên về những chuyện đã xảy ra kể từ lần gặp trước.",
+                "de": "catch up = sich darüber austauschen, was seit dem letzten Treffen passiert ist."
+              } },
+            { "kind": "build", "skill": "writing", "prompt": "order",
+              "options": ["you", "to", "nice", "It's", "know", "to", "get", "."], "answer": ["It's", "nice", "to", "get", "to", "know", "you", "."] },
+            { "kind": "listen", "skill": "listening", "prompt": "listen", "text": "By the way, the meeting has moved.",
+              "options": ["By the way, the meeting has moved.", "By the way, the meeting has ended.", "By the way, the meeting is today."], "answer": 0 },
+            { "kind": "choice", "skill": "reading", "prompt": "meaning", "text": "commute",
+              "options": [
+                { "en": "to travel regularly between home and work", "vi": "đi lại giữa nhà và nơi làm việc", "de": "pendeln" },
+                { "en": "to work from home", "vi": "làm việc tại nhà", "de": "von zu Hause arbeiten" },
+                { "en": "to change jobs", "vi": "đổi việc", "de": "den Job wechseln" }
+              ], "answer": 0 },
+            { "kind": "gap", "skill": "writing", "prompt": "gap", "text": "She ___ a new project at lunch.",
+              "options": ["mentioned", "chatted", "commuted"], "answer": 0 }
+          ]
+        },
+        {
+          "title": "Emails that work",
+          "subtitle": { "en": "Formal and informal tone", "vi": "Giọng văn trang trọng và thân mật", "de": "Formeller und informeller Ton" },
+          "description": {
+            "en": "Write clear work emails: open and close them in the right tone, ask for things politely and send attachments.",
+            "vi": "Viết email công việc rõ ràng: mở đầu và kết thúc đúng giọng điệu, đề nghị một cách lịch sự và gửi tệp đính kèm.",
+            "de": "Schreib klare berufliche E-Mails: Beginne und beende sie im richtigen Ton, bitte höflich um etwas und verschicke Anhänge."
+          },
+          "minutes": 8,
+          "words": [
+            { "lemma": "attach", "pos": "verb", "ipa": "[əˈtætʃ]", "forms": { "past": "attached" },
+              "tr": { "en": "to add a file to an email", "vi": "đính kèm", "de": "anhängen" },
+              "ex": { "text": "I've attached the report.", "tr": { "vi": "Tôi đã đính kèm bản báo cáo.", "de": "Ich habe den Bericht angehängt." } } },
+            { "lemma": "attachment", "pos": "noun", "ipa": "[əˈtætʃmənt]", "forms": { "plural": "attachments" },
+              "tr": { "en": "a file sent with an email", "vi": "tệp đính kèm", "de": "der Anhang" },
+              "ex": { "text": "Please see the attachment.", "tr": { "vi": "Vui lòng xem tệp đính kèm.", "de": "Bitte beachten Sie den Anhang." } } },
+            { "lemma": "regarding", "pos": "preposition", "ipa": "[rɪˈɡɑːdɪŋ]",
+              "tr": { "en": "about, on the subject of", "vi": "về việc, liên quan đến", "de": "bezüglich" },
+              "ex": { "text": "I'm writing regarding your order.", "tr": { "vi": "Tôi viết thư này về đơn hàng của bạn.", "de": "Ich schreibe bezüglich Ihrer Bestellung." } } },
+            { "lemma": "request", "pos": "noun", "ipa": "[rɪˈkwest]", "forms": { "plural": "requests" },
+              "tr": { "en": "a polite or formal act of asking for something", "vi": "yêu cầu, đề nghị", "de": "die Anfrage, die Bitte" },
+              "ex": { "text": "Thank you for your request.", "tr": { "vi": "Cảm ơn yêu cầu của bạn.", "de": "Vielen Dank für Ihre Anfrage." } } },
+            { "lemma": "reply", "pos": "verb", "ipa": "[rɪˈplaɪ]", "forms": { "past": "replied" },
+              "tr": { "en": "to answer", "vi": "trả lời", "de": "antworten" },
+              "ex": { "text": "Please reply by Friday.", "tr": { "vi": "Vui lòng trả lời trước thứ Sáu.", "de": "Bitte antworten Sie bis Freitag." } } },
+            { "lemma": "forward", "pos": "verb", "ipa": "[ˈfɔːwəd]", "forms": { "past": "forwarded" },
+              "tr": { "en": "to send an email you received to someone else", "vi": "chuyển tiếp", "de": "weiterleiten" },
+              "ex": { "text": "Could you forward me the invitation?", "tr": { "vi": "Bạn có thể chuyển tiếp lời mời cho tôi không?", "de": "Könntest du mir die Einladung weiterleiten?" } } },
+            { "lemma": "deadline", "pos": "noun", "ipa": "[ˈdedlaɪn]", "forms": { "plural": "deadlines" },
+              "tr": { "en": "the time by which something must be done", "vi": "hạn chót", "de": "die Frist, die Deadline" },
+              "ex": { "text": "The deadline is next Monday.", "tr": { "vi": "Hạn chót là thứ Hai tới.", "de": "Die Frist endet nächsten Montag." } } },
+            { "lemma": "apologise", "pos": "verb", "ipa": "[əˈpɒlədʒaɪz]", "forms": { "past": "apologised" },
+              "tr": { "en": "to say you are sorry", "vi": "xin lỗi", "de": "sich entschuldigen" },
+              "ex": { "text": "I apologise for the delay.", "tr": { "vi": "Tôi xin lỗi vì sự chậm trễ.", "de": "Ich entschuldige mich für die Verzögerung." } } },
+            { "lemma": "appreciate", "pos": "verb", "ipa": "[əˈpriːʃieɪt]", "forms": { "past": "appreciated" },
+              "tr": { "en": "to be grateful for something", "vi": "cảm kích, trân trọng", "de": "zu schätzen wissen" },
+              "ex": { "text": "I really appreciate your help.", "tr": { "vi": "Tôi thực sự cảm kích sự giúp đỡ của bạn.", "de": "Ich weiß deine Hilfe wirklich zu schätzen." } } },
+            { "lemma": "confirm", "pos": "verb", "ipa": "[kənˈfɜːm]", "forms": { "past": "confirmed" },
+              "tr": { "en": "to say that something is true or will happen", "vi": "xác nhận", "de": "bestätigen" },
+              "ex": { "text": "Could you confirm the time?", "tr": { "vi": "Bạn có thể xác nhận thời gian không?", "de": "Könnten Sie die Uhrzeit bestätigen?" } } },
+            { "lemma": "kind regards", "pos": "phrase", "ipa": "[ˌkaɪnd rɪˈɡɑːdz]",
+              "tr": { "en": "a polite way to end an email", "vi": "trân trọng (cuối email)", "de": "mit freundlichen Grüßen" },
+              "ex": { "text": "Kind regards, Linh", "tr": { "vi": "Trân trọng, Linh", "de": "Mit freundlichen Grüßen, Linh" } } },
+            { "lemma": "sincerely", "pos": "adverb", "ipa": "[sɪnˈsɪəli]",
+              "tr": { "en": "used in \"Yours sincerely\" to end a formal letter", "vi": "trân trọng (cuối thư trang trọng)", "de": "hochachtungsvoll" },
+              "ex": { "text": "Yours sincerely, Anna Brown", "tr": { "vi": "Trân trọng kính chào, Anna Brown", "de": "Mit freundlichen Grüßen, Anna Brown" } } }
+          ],
+          "exercises": [
+            { "kind": "gap", "skill": "writing", "prompt": "gap", "text": "Please see the ___.",
+              "options": ["attachment", "deadline", "request"], "answer": 0 },
+            { "kind": "gap", "skill": "writing", "prompt": "gap", "text": "I'm writing ___ your order.",
+              "options": ["regarding", "regard", "regards"], "answer": 0,
+              "note": {
+                "en": "regarding = about; \"regards\" is only used to end an email.",
+                "vi": "regarding = về việc; \"regards\" chỉ dùng để kết thúc email.",
+                "de": "regarding = bezüglich; „regards“ steht nur am Ende einer E-Mail."
+              } },
+            { "kind": "choice", "skill": "reading", "prompt": "meaning", "text": "forward",
+              "options": [
+                { "en": "to send an email you received to someone else", "vi": "chuyển tiếp email", "de": "weiterleiten" },
+                { "en": "to answer an email", "vi": "trả lời email", "de": "auf eine E-Mail antworten" },
+                { "en": "to delete an email", "vi": "xóa email", "de": "eine E-Mail löschen" }
+              ], "answer": 0 },
+            { "kind": "gap", "skill": "writing", "prompt": "gap", "text": "I ___ for the delay.",
+              "options": ["apologise", "appreciate", "confirm"], "answer": 0 },
+            { "kind": "choice", "skill": "reading", "prompt": "meaning", "text": "deadline",
+              "options": [
+                { "en": "the time by which something must be done", "vi": "hạn chót", "de": "die Frist" },
+                { "en": "the end of a phone line", "vi": "cuối đường dây điện thoại", "de": "das Ende einer Telefonleitung" },
+                { "en": "a cancelled meeting", "vi": "một cuộc họp bị hủy", "de": "ein abgesagtes Meeting" }
+              ], "answer": 0 },
+            { "kind": "build", "skill": "writing", "prompt": "order",
+              "options": ["your", "really", "I", "help", "appreciate", "."], "answer": ["I", "really", "appreciate", "your", "help", "."] },
+            { "kind": "listen", "skill": "listening", "prompt": "listen", "text": "Could you confirm the time?",
+              "options": ["Could you confirm the time?", "Could you confirm the line?", "Could you form the team?"], "answer": 0 }
+          ]
+        },
+        {
+          "title": "Phrasal verbs at work",
+          "subtitle": { "en": "Set up, follow up, carry on", "vi": "Set up, follow up, carry on", "de": "Set up, follow up, carry on" },
+          "description": {
+            "en": "Use the phrasal verbs that come up every day at work: set up a meeting, follow up on it and carry on.",
+            "vi": "Dùng các cụm động từ xuất hiện hằng ngày nơi công sở: sắp xếp một cuộc họp, theo dõi tiếp và tiếp tục công việc.",
+            "de": "Verwende die Phrasal Verbs, die im Büro täglich vorkommen: ein Meeting ansetzen, nachhaken und weitermachen."
+          },
+          "minutes": 7,
+          "words": [
+            { "lemma": "set up", "pos": "phrasal verb", "ipa": "[ˌset ˈʌp]", "forms": { "past": "set up" },
+              "tr": { "en": "to arrange or organise", "vi": "sắp xếp, thiết lập", "de": "einrichten, ansetzen" },
+              "ex": { "text": "Can you set up a call for Tuesday?", "tr": { "vi": "Bạn có thể sắp xếp một cuộc gọi vào thứ Ba không?", "de": "Kannst du für Dienstag ein Telefonat ansetzen?" } } },
+            { "lemma": "follow up", "pos": "phrasal verb", "ipa": "[ˌfɒləʊ ˈʌp]", "forms": { "past": "followed up" },
+              "tr": { "en": "to do more about something later", "vi": "theo dõi tiếp, liên hệ lại", "de": "nachhaken, nachfassen" },
+              "ex": { "text": "I'll follow up with an email.", "tr": { "vi": "Tôi sẽ liên hệ lại bằng email.", "de": "Ich hake per E-Mail nach." } } },
+            { "lemma": "carry on", "pos": "phrasal verb", "ipa": "[ˌkæri ˈɒn]", "forms": { "past": "carried on" },
+              "tr": { "en": "to continue", "vi": "tiếp tục", "de": "weitermachen" },
+              "ex": { "text": "Please carry on, I'm listening.", "tr": { "vi": "Bạn cứ tiếp tục, tôi đang nghe.", "de": "Mach bitte weiter, ich höre zu." } } },
+            { "lemma": "put off", "pos": "phrasal verb", "ipa": "[ˌpʊt ˈɒf]", "forms": { "past": "put off" },
+              "tr": { "en": "to move to a later time", "vi": "trì hoãn", "de": "verschieben" },
+              "ex": { "text": "We put off the launch until May.", "tr": { "vi": "Chúng tôi đã hoãn buổi ra mắt đến tháng Năm.", "de": "Wir haben den Start auf Mai verschoben." } } },
+            { "lemma": "call off", "pos": "phrasal verb", "ipa": "[ˌkɔːl ˈɒf]", "forms": { "past": "called off" },
+              "tr": { "en": "to cancel", "vi": "hủy bỏ", "de": "absagen" },
+              "ex": { "text": "They called off the meeting.", "tr": { "vi": "Họ đã hủy cuộc họp.", "de": "Sie haben das Meeting abgesagt." } } },
+            { "lemma": "bring up", "pos": "phrasal verb", "ipa": "[ˌbrɪŋ ˈʌp]", "forms": { "past": "brought up" },
+              "tr": { "en": "to start talking about a subject", "vi": "nêu ra, đề cập", "de": "ansprechen" },
+              "ex": { "text": "She brought up the budget.", "tr": { "vi": "Cô ấy đã nêu vấn đề ngân sách.", "de": "Sie hat das Budget angesprochen." } } },
+            { "lemma": "look into", "pos": "phrasal verb", "ipa": "[ˌlʊk ˈɪntuː]", "forms": { "past": "looked into" },
+              "tr": { "en": "to investigate or check", "vi": "xem xét, tìm hiểu", "de": "prüfen, sich ansehen" },
+              "ex": { "text": "I'll look into the problem.", "tr": { "vi": "Tôi sẽ xem xét vấn đề.", "de": "Ich sehe mir das Problem an." } } },
+            { "lemma": "figure out", "pos": "phrasal verb", "ipa": "[ˌfɪɡər ˈaʊt]", "forms": { "past": "figured out" },
+              "tr": { "en": "to understand or solve", "vi": "tìm ra, hiểu ra", "de": "herausfinden" },
+              "ex": { "text": "We need to figure out why it broke.", "tr": { "vi": "Chúng ta cần tìm ra lý do nó bị hỏng.", "de": "Wir müssen herausfinden, warum es kaputtgegangen ist." } } },
+            { "lemma": "hand in", "pos": "phrasal verb", "ipa": "[ˌhænd ˈɪn]", "forms": { "past": "handed in" },
+              "tr": { "en": "to give your work to the person in charge", "vi": "nộp", "de": "abgeben, einreichen" },
+              "ex": { "text": "Hand in your report by Friday.", "tr": { "vi": "Hãy nộp báo cáo trước thứ Sáu.", "de": "Gib deinen Bericht bis Freitag ab." } } },
+            { "lemma": "take over", "pos": "phrasal verb", "ipa": "[ˌteɪk ˈəʊvə]", "forms": { "past": "took over" },
+              "tr": { "en": "to take control or responsibility", "vi": "tiếp quản", "de": "übernehmen" },
+              "ex": { "text": "Tom will take over the project.", "tr": { "vi": "Tom sẽ tiếp quản dự án.", "de": "Tom übernimmt das Projekt." } } },
+            { "lemma": "run out of", "pos": "phrasal verb", "ipa": "[ˌrʌn ˈaʊt əv]", "forms": { "past": "ran out of" },
+              "tr": { "en": "to have no more of something", "vi": "hết, cạn", "de": "keinen … mehr haben" },
+              "ex": { "text": "We've run out of paper.", "tr": { "vi": "Chúng ta hết giấy rồi.", "de": "Wir haben kein Papier mehr." } } },
+            { "lemma": "get back to", "pos": "phrasal verb", "ipa": "[ˌɡet ˈbæk tuː]", "forms": { "past": "got back to" },
+              "tr": { "en": "to reply to someone later", "vi": "liên lạc lại, trả lời sau", "de": "sich zurückmelden" },
+              "ex": { "text": "I'll get back to you tomorrow.", "tr": { "vi": "Ngày mai tôi sẽ liên lạc lại với bạn.", "de": "Ich melde mich morgen bei dir." } } },
+            { "lemma": "fill in", "pos": "phrasal verb", "ipa": "[ˌfɪl ˈɪn]", "forms": { "past": "filled in" },
+              "tr": { "en": "to complete a form", "vi": "điền (vào mẫu)", "de": "ausfüllen" },
+              "ex": { "text": "Please fill in this form.", "tr": { "vi": "Vui lòng điền vào mẫu này.", "de": "Bitte füllen Sie dieses Formular aus." } } },
+            { "lemma": "point out", "pos": "phrasal verb", "ipa": "[ˌpɔɪnt ˈaʊt]", "forms": { "past": "pointed out" },
+              "tr": { "en": "to tell someone a fact they may not know", "vi": "chỉ ra", "de": "hinweisen auf" },
+              "ex": { "text": "He pointed out a mistake in the plan.", "tr": { "vi": "Anh ấy đã chỉ ra một lỗi trong kế hoạch.", "de": "Er hat auf einen Fehler im Plan hingewiesen." } } }
+          ],
+          "exercises": [
+            { "kind": "gap", "skill": "writing", "prompt": "gap", "text": "They called ___ the meeting.",
+              "options": ["off", "up", "out"], "answer": 0 },
+            { "kind": "gap", "skill": "writing", "prompt": "gap", "text": "I'll get back ___ you tomorrow.",
+              "options": ["to", "at", "for"], "answer": 0 },
+            { "kind": "choice", "skill": "reading", "prompt": "meaning", "text": "put off",
+              "options": [
+                { "en": "to move to a later time", "vi": "trì hoãn", "de": "verschieben" },
+                { "en": "to cancel", "vi": "hủy bỏ", "de": "absagen" },
+                { "en": "to continue", "vi": "tiếp tục", "de": "weitermachen" }
+              ], "answer": 0,
+              "note": {
+                "en": "put off = postpone; call off = cancel completely.",
+                "vi": "put off = hoãn lại; call off = hủy hẳn.",
+                "de": "put off = verschieben; call off = ganz absagen."
+              } },
+            { "kind": "gap", "skill": "writing", "prompt": "gap", "text": "We've run ___ of paper.",
+              "options": ["out", "off", "over"], "answer": 0 },
+            { "kind": "build", "skill": "writing", "prompt": "order",
+              "options": ["the", "I'll", "into", "problem", "look", "."], "answer": ["I'll", "look", "into", "the", "problem", "."] },
+            { "kind": "choice", "skill": "reading", "prompt": "meaning", "text": "take over",
+              "options": [
+                { "en": "to take control or responsibility", "vi": "tiếp quản", "de": "übernehmen" },
+                { "en": "to finish early", "vi": "kết thúc sớm", "de": "früh fertig werden" },
+                { "en": "to arrive late", "vi": "đến muộn", "de": "zu spät kommen" }
+              ], "answer": 0 },
+            { "kind": "listen", "skill": "listening", "prompt": "listen", "text": "Can you set up a call for Tuesday?",
+              "options": ["Can you set up a call for Tuesday?", "Can you set up a call for Thursday?", "Can you sit up and call on Tuesday?"], "answer": 0 }
+          ]
+        },
+        {
+          "title": "Meetings",
+          "subtitle": { "en": "Agreeing and disagreeing", "vi": "Đồng ý và phản đối", "de": "Zustimmen und widersprechen" },
+          "description": {
+            "en": "Take part in a meeting: follow the agenda, make suggestions, and agree or disagree politely. Ends with a short speaking drill.",
+            "vi": "Tham gia một cuộc họp: theo dõi chương trình, đưa ra đề xuất, đồng ý hoặc phản đối một cách lịch sự. Kết thúc bằng một bài luyện nói ngắn.",
+            "de": "Nimm an einem Meeting teil: Folge der Tagesordnung, mach Vorschläge und stimme höflich zu oder widersprich. Am Ende gibt es eine kurze Sprechübung."
+          },
+          "minutes": 8,
+          "drill": "speaking",
+          "words": [
+            { "lemma": "agenda", "pos": "noun", "ipa": "[əˈdʒendə]", "forms": { "plural": "agendas" },
+              "tr": { "en": "the list of things to discuss in a meeting", "vi": "chương trình họp", "de": "die Tagesordnung" },
+              "ex": { "text": "What's first on the agenda?", "tr": { "vi": "Mục đầu tiên trong chương trình họp là gì?", "de": "Was steht als Erstes auf der Tagesordnung?" } } },
+            { "lemma": "minutes", "pos": "noun", "ipa": "[ˈmɪnɪts]",
+              "tr": { "en": "the written record of a meeting", "vi": "biên bản cuộc họp", "de": "das Protokoll" },
+              "ex": { "text": "Who is taking the minutes?", "tr": { "vi": "Ai ghi biên bản?", "de": "Wer schreibt das Protokoll?" } } },
+            { "lemma": "agree", "pos": "verb", "ipa": "[əˈɡriː]", "forms": { "past": "agreed" },
+              "tr": { "en": "to have the same opinion", "vi": "đồng ý", "de": "zustimmen" },
+              "ex": { "text": "I agree with you completely.", "tr": { "vi": "Tôi hoàn toàn đồng ý với bạn.", "de": "Ich stimme dir völlig zu." } } },
+            { "lemma": "disagree", "pos": "verb", "ipa": "[ˌdɪsəˈɡriː]", "forms": { "past": "disagreed" },
+              "tr": { "en": "to have a different opinion", "vi": "không đồng ý", "de": "anderer Meinung sein" },
+              "ex": { "text": "I'm afraid I disagree.", "tr": { "vi": "E rằng tôi không đồng ý.", "de": "Ich fürchte, da bin ich anderer Meinung." } } },
+            { "lemma": "suggest", "pos": "verb", "ipa": "[səˈdʒest]", "forms": { "past": "suggested" },
+              "tr": { "en": "to put forward an idea", "vi": "đề xuất, gợi ý", "de": "vorschlagen" },
+              "ex": { "text": "I suggest we take a short break.", "tr": { "vi": "Tôi đề nghị chúng ta nghỉ giải lao một chút.", "de": "Ich schlage vor, dass wir eine kurze Pause machen." } } },
+            { "lemma": "point", "pos": "noun", "ipa": "[pɔɪnt]", "forms": { "plural": "points" },
+              "tr": { "en": "an idea or opinion in a discussion", "vi": "ý kiến, luận điểm", "de": "der Punkt, das Argument" },
+              "ex": { "text": "That's a good point.", "tr": { "vi": "Đó là một ý hay.", "de": "Das ist ein guter Punkt." } } },
+            { "lemma": "proposal", "pos": "noun", "ipa": "[prəˈpəʊzl̩]", "forms": { "plural": "proposals" },
+              "tr": { "en": "a plan or idea that is suggested", "vi": "đề xuất, bản đề nghị", "de": "der Vorschlag" },
+              "ex": { "text": "We accepted her proposal.", "tr": { "vi": "Chúng tôi đã chấp nhận đề xuất của cô ấy.", "de": "Wir haben ihren Vorschlag angenommen." } } },
+            { "lemma": "compromise", "pos": "noun", "ipa": "[ˈkɒmprəmaɪz]", "forms": { "plural": "compromises" },
+              "tr": { "en": "an agreement where each side gives up something", "vi": "sự thỏa hiệp", "de": "der Kompromiss" },
+              "ex": { "text": "Let's find a compromise.", "tr": { "vi": "Hãy tìm một sự thỏa hiệp.", "de": "Lass uns einen Kompromiss finden." } } },
+            { "lemma": "chair", "pos": "verb", "ipa": "[tʃeə]", "forms": { "past": "chaired" },
+              "tr": { "en": "to lead a meeting", "vi": "chủ trì (cuộc họp)", "de": "leiten (ein Meeting)" },
+              "ex": { "text": "Who is chairing today's meeting?", "tr": { "vi": "Ai chủ trì cuộc họp hôm nay?", "de": "Wer leitet das heutige Meeting?" } } },
+            { "lemma": "postpone", "pos": "verb", "ipa": "[pəʊstˈpəʊn]", "forms": { "past": "postponed" },
+              "tr": { "en": "to move an event to a later time", "vi": "hoãn lại", "de": "verschieben" },
+              "ex": { "text": "The meeting is postponed until Friday.", "tr": { "vi": "Cuộc họp được hoãn đến thứ Sáu.", "de": "Das Meeting wird auf Freitag verschoben." } } },
+            { "lemma": "opinion", "pos": "noun", "ipa": "[əˈpɪnjən]", "forms": { "plural": "opinions" },
+              "tr": { "en": "what you think about something", "vi": "ý kiến, quan điểm", "de": "die Meinung" },
+              "ex": { "text": "In my opinion, the plan is too expensive.", "tr": { "vi": "Theo ý kiến của tôi, kế hoạch quá tốn kém.", "de": "Meiner Meinung nach ist der Plan zu teuer." } } },
+            { "lemma": "summarise", "pos": "verb", "ipa": "[ˈsʌməraɪz]", "forms": { "past": "summarised" },
+              "tr": { "en": "to give the main points briefly", "vi": "tóm tắt", "de": "zusammenfassen" },
+              "ex": { "text": "Let me summarise what we decided.", "tr": { "vi": "Để tôi tóm tắt những gì chúng ta đã quyết định.", "de": "Lass mich zusammenfassen, was wir beschlossen haben." } } }
+          ],
+          "exercises": [
+            { "kind": "gap", "skill": "writing", "prompt": "gap", "text": "That's a good ___.",
+              "options": ["point", "opinion", "agenda"], "answer": 0 },
+            { "kind": "gap", "skill": "writing", "prompt": "gap", "text": "In my ___, the plan is too expensive.",
+              "options": ["opinion", "point", "proposal"], "answer": 0,
+              "note": {
+                "en": "We say \"in my opinion\", not \"in my point\".",
+                "vi": "Ta nói \"in my opinion\", không nói \"in my point\".",
+                "de": "Man sagt „in my opinion“, nicht „in my point“."
+              } },
+            { "kind": "gap", "skill": "writing", "prompt": "gap", "text": "I'm afraid I ___.",
+              "options": ["disagree", "disagreeing", "disagrees"], "answer": 0 },
+            { "kind": "choice", "skill": "reading", "prompt": "meaning", "text": "minutes",
+              "options": [
+                { "en": "the written record of a meeting", "vi": "biên bản cuộc họp", "de": "das Protokoll" },
+                { "en": "the start time of a meeting", "vi": "giờ bắt đầu cuộc họp", "de": "die Anfangszeit eines Meetings" },
+                { "en": "the people at a meeting", "vi": "những người dự họp", "de": "die Teilnehmenden eines Meetings" }
+              ], "answer": 0 },
+            { "kind": "build", "skill": "writing", "prompt": "order",
+              "options": ["we", "break", "suggest", "I", "a", "take", "short", "."], "answer": ["I", "suggest", "we", "take", "a", "short", "break", "."] },
+            { "kind": "choice", "skill": "reading", "prompt": "meaning", "text": "compromise",
+              "options": [
+                { "en": "an agreement where each side gives up something", "vi": "sự thỏa hiệp", "de": "der Kompromiss" },
+                { "en": "a promise you break", "vi": "lời hứa bị phá vỡ", "de": "ein gebrochenes Versprechen" },
+                { "en": "a long argument", "vi": "một cuộc tranh cãi dài", "de": "ein langer Streit" }
+              ], "answer": 0 },
+            { "kind": "listen", "skill": "listening", "prompt": "listen", "text": "The meeting is postponed until Friday.",
+              "options": ["The meeting is postponed until Friday.", "The meeting is posted on Friday.", "The meeting is cancelled on Friday."], "answer": 0 }
+          ]
+        },
+        {
+          "title": "Interchange 1",
+          "kind": "exam",
+          "subtitle": { "en": "Zone 1 test", "vi": "Kiểm tra khu 1", "de": "Test Zone 1" },
+          "description": {
+            "en": "An interchange checks everything from this zone. Pass with 80% to open the next zone and earn a ticket.",
+            "vi": "Trạm đổi tuyến kiểm tra mọi thứ trong khu này. Đạt 80% để mở khu tiếp theo và nhận một vé.",
+            "de": "Ein Umsteigebahnhof prüft alles aus dieser Zone. Mit 80 % öffnest du die nächste Zone und bekommst ein Ticket."
+          },
+          "minutes": 15,
+          "exercises": [
+            { "kind": "gap", "skill": "writing", "prompt": "gap", "text": "Could you ___ me the invitation?",
+              "options": ["forward", "reply", "attach"], "answer": 0 },
+            { "kind": "gap", "skill": "writing", "prompt": "gap", "text": "Please ___ in this form.",
+              "options": ["fill", "hand", "point"], "answer": 0 },
+            { "kind": "listen", "skill": "listening", "prompt": "listen", "text": "I'll follow up with an email.",
+              "options": ["I'll follow up with an email.", "I'll fill in the email.", "I'll forward the email."], "answer": 0 }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Travel",
+      "stations": [
+        {
+          "title": "At the airport",
+          "subtitle": { "en": "Check-in and security", "vi": "Làm thủ tục và kiểm tra an ninh", "de": "Check-in und Sicherheitskontrolle" },
+          "description": {
+            "en": "Check in for a flight, get through security, find your gate and understand the announcements.",
+            "vi": "Làm thủ tục cho chuyến bay, qua cửa an ninh, tìm cửa ra máy bay và hiểu các thông báo.",
+            "de": "Check für einen Flug ein, komm durch die Sicherheitskontrolle, finde dein Gate und versteh die Durchsagen."
+          },
+          "minutes": 6,
+          "drill": "listening",
+          "words": [
+            { "lemma": "check in", "pos": "phrasal verb", "ipa": "[ˌtʃek ˈɪn]", "forms": { "past": "checked in" },
+              "tr": { "en": "to show your ticket and leave your bags at the airport", "vi": "làm thủ tục (lên máy bay)", "de": "einchecken" },
+              "ex": { "text": "You can check in online.", "tr": { "vi": "Bạn có thể làm thủ tục trực tuyến.", "de": "Du kannst online einchecken." } } },
+            { "lemma": "boarding pass", "pos": "noun", "ipa": "[ˈbɔːdɪŋ pɑːs]", "forms": { "plural": "boarding passes" },
+              "tr": { "en": "the card that lets you get on the plane", "vi": "thẻ lên máy bay", "de": "die Bordkarte" },
+              "ex": { "text": "Have your boarding pass ready.", "tr": { "vi": "Hãy chuẩn bị sẵn thẻ lên máy bay.", "de": "Halten Sie Ihre Bordkarte bereit." } } },
+            { "lemma": "gate", "pos": "noun", "ipa": "[ɡeɪt]", "forms": { "plural": "gates" },
+              "tr": { "en": "the place where you get on the plane", "vi": "cửa ra máy bay", "de": "das Gate, der Flugsteig" },
+              "ex": { "text": "Your flight leaves from gate 12.", "tr": { "vi": "Chuyến bay của bạn khởi hành từ cửa số 12.", "de": "Ihr Flug geht von Gate 12." } } },
+            { "lemma": "luggage", "pos": "noun", "ipa": "[ˈlʌɡɪdʒ]",
+              "tr": { "en": "the bags you take when you travel", "vi": "hành lý", "de": "das Gepäck" },
+              "ex": { "text": "Don't leave your luggage unattended.", "tr": { "vi": "Đừng để hành lý không có người trông.", "de": "Lassen Sie Ihr Gepäck nicht unbeaufsichtigt." } } },
+            { "lemma": "hand luggage", "pos": "noun", "ipa": "[ˈhænd ˌlʌɡɪdʒ]",
+              "tr": { "en": "a small bag you take on the plane", "vi": "hành lý xách tay", "de": "das Handgepäck" },
+              "ex": { "text": "Liquids in hand luggage must be under 100 ml.", "tr": { "vi": "Chất lỏng trong hành lý xách tay phải dưới 100 ml.", "de": "Flüssigkeiten im Handgepäck müssen unter 100 ml sein." } } },
+            { "lemma": "departure", "pos": "noun", "ipa": "[dɪˈpɑːtʃə]", "forms": { "plural": "departures" },
+              "tr": { "en": "the act of leaving a place", "vi": "sự khởi hành", "de": "der Abflug, die Abfahrt" },
+              "ex": { "text": "Check the departure board.", "tr": { "vi": "Hãy xem bảng giờ khởi hành.", "de": "Schau auf die Abflugtafel." } } },
+            { "lemma": "arrival", "pos": "noun", "ipa": "[əˈraɪvl̩]", "forms": { "plural": "arrivals" },
+              "tr": { "en": "the act of reaching a place", "vi": "sự đến nơi", "de": "die Ankunft" },
+              "ex": { "text": "Our arrival time is six p.m.", "tr": { "vi": "Giờ đến của chúng ta là 6 giờ chiều.", "de": "Unsere Ankunftszeit ist 18 Uhr." } } },
+            { "lemma": "delayed", "pos": "adjective", "ipa": "[dɪˈleɪd]",
+              "tr": { "en": "later than planned", "vi": "bị trễ, bị hoãn", "de": "verspätet" },
+              "ex": { "text": "Our flight is delayed by an hour.", "tr": { "vi": "Chuyến bay của chúng ta bị trễ một tiếng.", "de": "Unser Flug hat eine Stunde Verspätung." } } },
+            { "lemma": "passport", "pos": "noun", "ipa": "[ˈpɑːspɔːt]", "forms": { "plural": "passports" },
+              "tr": { "en": "the document you need to travel abroad", "vi": "hộ chiếu", "de": "der Reisepass" },
+              "ex": { "text": "May I see your passport, please?", "tr": { "vi": "Cho tôi xem hộ chiếu của bạn được không?", "de": "Darf ich bitte Ihren Reisepass sehen?" } } },
+            { "lemma": "security", "pos": "noun", "ipa": "[sɪˈkjʊərəti]",
+              "tr": { "en": "the place where bags and passengers are checked", "vi": "khu kiểm tra an ninh", "de": "die Sicherheitskontrolle" },
+              "ex": { "text": "The queue at security was long.", "tr": { "vi": "Hàng chờ kiểm tra an ninh rất dài.", "de": "Die Schlange an der Sicherheitskontrolle war lang." } } },
+            { "lemma": "board", "pos": "verb", "ipa": "[bɔːd]", "forms": { "past": "boarded" },
+              "tr": { "en": "to get on a plane, train or ship", "vi": "lên (máy bay, tàu)", "de": "einsteigen, an Bord gehen" },
+              "ex": { "text": "We will start boarding in ten minutes.", "tr": { "vi": "Chúng tôi sẽ bắt đầu cho hành khách lên máy bay sau mười phút.", "de": "Wir beginnen in zehn Minuten mit dem Einsteigen." } } },
+            { "lemma": "aisle seat", "pos": "noun", "ipa": "[ˈaɪl siːt]", "forms": { "plural": "aisle seats" },
+              "tr": { "en": "a seat next to the passage in a plane", "vi": "ghế cạnh lối đi", "de": "der Gangplatz" },
+              "ex": { "text": "I'd like an aisle seat, please.", "tr": { "vi": "Tôi muốn một ghế cạnh lối đi.", "de": "Ich hätte gern einen Gangplatz." } } },
+            { "lemma": "customs", "pos": "noun", "ipa": "[ˈkʌstəmz]",
+              "tr": { "en": "the place where goods brought into a country are checked", "vi": "hải quan", "de": "der Zoll" },
+              "ex": { "text": "We went through customs quickly.", "tr": { "vi": "Chúng tôi qua hải quan rất nhanh.", "de": "Wir sind schnell durch den Zoll gekommen." } } }
+          ],
+          "exercises": [
+            { "kind": "choice", "skill": "reading", "prompt": "meaning", "text": "aisle seat",
+              "options": [
+                { "en": "a seat next to the passage", "vi": "ghế cạnh lối đi", "de": "der Gangplatz" },
+                { "en": "a seat next to the window", "vi": "ghế cạnh cửa sổ", "de": "der Fensterplatz" },
+                { "en": "a seat in first class", "vi": "ghế hạng nhất", "de": "ein Platz in der ersten Klasse" }
+              ], "answer": 0 },
+            { "kind": "gap", "skill": "writing", "prompt": "gap", "text": "Have your boarding ___ ready.",
+              "options": ["pass", "gate", "seat"], "answer": 0 },
+            { "kind": "gap", "skill": "writing", "prompt": "gap", "text": "Our flight is ___ by an hour.",
+              "options": ["delayed", "departed", "boarded"], "answer": 0 },
+            { "kind": "gap", "skill": "writing", "prompt": "gap", "text": "You can check ___ online.",
+              "options": ["in", "on", "at"], "answer": 0 },
+            { "kind": "listen", "skill": "listening", "prompt": "listen", "text": "Your flight leaves from gate 12.",
+              "options": ["Your flight leaves from gate 12.", "Your flight leaves from gate 20.", "Your flight leaves at 12."], "answer": 0 },
+            { "kind": "build", "skill": "writing", "prompt": "order",
+              "options": ["passport", "I", "May", "your", "see", "please", ",", "?"], "answer": ["May", "I", "see", "your", "passport", ",", "please", "?"] },
+            { "kind": "choice", "skill": "reading", "prompt": "meaning", "text": "customs",
+              "options": [
+                { "en": "the place where goods brought into a country are checked", "vi": "hải quan", "de": "der Zoll" },
+                { "en": "the place where you collect your bags", "vi": "nơi lấy hành lý", "de": "die Gepäckausgabe" },
+                { "en": "the traditions of a country", "vi": "phong tục của một nước", "de": "die Bräuche eines Landes" }
+              ], "answer": 0,
+              "note": {
+                "en": "\"Customs\" at the airport is always plural; \"a custom\" is a tradition.",
+                "vi": "\"Customs\" ở sân bay luôn ở dạng số nhiều; \"a custom\" là một phong tục.",
+                "de": "„Customs“ am Flughafen steht immer im Plural; „a custom“ ist ein Brauch."
+              } }
+          ]
+        },
+        {
+          "title": "Giving directions",
+          "subtitle": { "en": "Prepositions of place", "vi": "Giới từ chỉ nơi chốn", "de": "Präpositionen des Ortes" },
+          "description": {
+            "en": "Ask the way and give clear directions: turn left, go straight on, and say where places are. Ends with a short speaking drill.",
+            "vi": "Hỏi đường và chỉ đường rõ ràng: rẽ trái, đi thẳng, và nói các địa điểm nằm ở đâu. Kết thúc bằng một bài luyện nói ngắn.",
+            "de": "Frag nach dem Weg und beschreib ihn klar: links abbiegen, geradeaus gehen und sagen, wo etwas liegt. Am Ende gibt es eine kurze Sprechübung."
+          },
+          "minutes": 7,
+          "drill": "speaking",
+          "words": [
+            { "lemma": "opposite", "pos": "preposition", "ipa": "[ˈɒpəzɪt]",
+              "tr": { "en": "facing something, on the other side", "vi": "đối diện", "de": "gegenüber" },
+              "ex": { "text": "The bank is opposite the station.", "tr": { "vi": "Ngân hàng ở đối diện nhà ga.", "de": "Die Bank ist gegenüber vom Bahnhof." } } },
+            { "lemma": "next to", "pos": "preposition", "ipa": "[ˈnekst tuː]",
+              "tr": { "en": "beside", "vi": "bên cạnh", "de": "neben" },
+              "ex": { "text": "The café is next to the cinema.", "tr": { "vi": "Quán cà phê ở bên cạnh rạp chiếu phim.", "de": "Das Café ist neben dem Kino." } } },
+            { "lemma": "between", "pos": "preposition", "ipa": "[bɪˈtwiːn]",
+              "tr": { "en": "in the space that separates two things", "vi": "ở giữa", "de": "zwischen" },
+              "ex": { "text": "The shop is between the bank and the post office.", "tr": { "vi": "Cửa hàng nằm giữa ngân hàng và bưu điện.", "de": "Der Laden liegt zwischen der Bank und der Post." } } },
+            { "lemma": "behind", "pos": "preposition", "ipa": "[bɪˈhaɪnd]",
+              "tr": { "en": "at the back of", "vi": "phía sau", "de": "hinter" },
+              "ex": { "text": "The car park is behind the hotel.", "tr": { "vi": "Bãi đỗ xe ở phía sau khách sạn.", "de": "Der Parkplatz ist hinter dem Hotel." } } },
+            { "lemma": "in front of", "pos": "preposition", "ipa": "[ɪn ˈfrʌnt əv]",
+              "tr": { "en": "facing the front of", "vi": "phía trước", "de": "vor" },
+              "ex": { "text": "I'll wait in front of the museum.", "tr": { "vi": "Tôi sẽ đợi trước bảo tàng.", "de": "Ich warte vor dem Museum." } } },
+            { "lemma": "around the corner", "pos": "phrase", "ipa": "[əˌraʊnd ðə ˈkɔːnə]",
+              "tr": { "en": "very near, just past the corner", "vi": "ngay góc phố", "de": "um die Ecke" },
+              "ex": { "text": "There's a pharmacy around the corner.", "tr": { "vi": "Có một hiệu thuốc ngay góc phố.", "de": "Um die Ecke ist eine Apotheke." } } },
+            { "lemma": "straight on", "pos": "adverb", "ipa": "[ˌstreɪt ˈɒn]",
+              "tr": { "en": "forward without turning", "vi": "đi thẳng", "de": "geradeaus" },
+              "ex": { "text": "Go straight on for two hundred metres.", "tr": { "vi": "Đi thẳng thêm hai trăm mét.", "de": "Gehen Sie zweihundert Meter geradeaus." } } },
+            { "lemma": "turn", "pos": "verb", "ipa": "[tɜːn]", "forms": { "past": "turned" },
+              "tr": { "en": "to change direction", "vi": "rẽ", "de": "abbiegen" },
+              "ex": { "text": "Turn left at the traffic lights.", "tr": { "vi": "Rẽ trái ở chỗ đèn giao thông.", "de": "Biegen Sie an der Ampel links ab." } } },
+            { "lemma": "crossroads", "pos": "noun", "ipa": "[ˈkrɒsrəʊdz]",
+              "tr": { "en": "a place where two roads cross", "vi": "ngã tư", "de": "die Kreuzung" },
+              "ex": { "text": "Turn right at the crossroads.", "tr": { "vi": "Rẽ phải ở ngã tư.", "de": "Biegen Sie an der Kreuzung rechts ab." } } },
+            { "lemma": "roundabout", "pos": "noun", "ipa": "[ˈraʊndəbaʊt]", "forms": { "plural": "roundabouts" },
+              "tr": { "en": "a circular place where roads meet", "vi": "vòng xuyến", "de": "der Kreisverkehr" },
+              "ex": { "text": "Take the second exit at the roundabout.", "tr": { "vi": "Đi theo lối ra thứ hai ở vòng xuyến.", "de": "Nehmen Sie im Kreisverkehr die zweite Ausfahrt." } } },
+            { "lemma": "along", "pos": "preposition", "ipa": "[əˈlɒŋ]",
+              "tr": { "en": "following the length of", "vi": "dọc theo", "de": "entlang" },
+              "ex": { "text": "Walk along the river to the bridge.", "tr": { "vi": "Đi bộ dọc theo bờ sông đến cây cầu.", "de": "Geh am Fluss entlang bis zur Brücke." } } }
+          ],
+          "exercises": [
+            { "kind": "gap", "skill": "writing", "prompt": "gap", "text": "The bank is ___ the station.",
+              "hint": {
+                "en": "on the other side of the street from the station",
+                "vi": "ở phía bên kia đường so với nhà ga",
+                "de": "auf der anderen Straßenseite vom Bahnhof"
+              },
+              "options": ["opposite", "along", "between"], "answer": 0 },
+            { "kind": "gap", "skill": "writing", "prompt": "gap", "text": "Turn left ___ the traffic lights.",
+              "options": ["at", "on", "in"], "answer": 0 },
+            { "kind": "gap", "skill": "writing", "prompt": "gap", "text": "I'll wait in front ___ the museum.",
+              "options": ["of", "to", "from"], "answer": 0 },
+            { "kind": "choice", "skill": "reading", "prompt": "meaning", "text": "roundabout",
+              "options": [
+                { "en": "a circular place where roads meet", "vi": "vòng xuyến", "de": "der Kreisverkehr" },
+                { "en": "a place where two roads cross", "vi": "ngã tư", "de": "die Kreuzung" },
+                { "en": "a long way round", "vi": "một đường vòng xa", "de": "ein Umweg" }
+              ], "answer": 0 },
+            { "kind": "build", "skill": "writing", "prompt": "order",
+              "options": ["two", "Go", "on", "for", "metres", "straight", "hundred", "."], "answer": ["Go", "straight", "on", "for", "two", "hundred", "metres", "."] },
+            { "kind": "listen", "skill": "listening", "prompt": "listen", "text": "Take the second exit at the roundabout.",
+              "options": ["Take the second exit at the roundabout.", "Take the second exit after the roundabout.", "Take the second street at the crossroads."], "answer": 0 },
+            { "kind": "gap", "skill": "writing", "prompt": "gap", "text": "The shop is ___ the bank and the post office.",
+              "options": ["between", "among", "behind"], "answer": 0,
+              "note": {
+                "en": "between two things; among more than two.",
+                "vi": "between dùng cho hai vật; among dùng cho nhiều hơn hai.",
+                "de": "between = zwischen zwei Dingen; among = zwischen mehreren."
+              } }
+          ]
+        },
+        {
+          "title": "Interchange 2",
+          "kind": "exam",
+          "subtitle": { "en": "Zone 2 test", "vi": "Kiểm tra khu 2", "de": "Test Zone 2" },
+          "description": {
+            "en": "An interchange checks everything from this zone. Pass with 80% to open the next zone and earn a ticket.",
+            "vi": "Trạm đổi tuyến kiểm tra mọi thứ trong khu này. Đạt 80% để mở khu tiếp theo và nhận một vé.",
+            "de": "Ein Umsteigebahnhof prüft alles aus dieser Zone. Mit 80 % öffnest du die nächste Zone und bekommst ein Ticket."
+          },
+          "minutes": 15,
+          "exercises": [
+            { "kind": "gap", "skill": "writing", "prompt": "gap", "text": "We will start ___ in ten minutes.",
+              "options": ["boarding", "checking", "landing"], "answer": 0 },
+            { "kind": "gap", "skill": "writing", "prompt": "gap", "text": "Walk ___ the river to the bridge.",
+              "options": ["along", "between", "opposite"], "answer": 0 },
+            { "kind": "choice", "skill": "reading", "prompt": "meaning", "text": "hand luggage",
+              "options": [
+                { "en": "a small bag you take on the plane", "vi": "hành lý xách tay", "de": "das Handgepäck" },
+                { "en": "luggage that has been lost", "vi": "hành lý bị thất lạc", "de": "verlorenes Gepäck" },
+                { "en": "a bag you check in", "vi": "hành lý ký gửi", "de": "aufgegebenes Gepäck" }
+              ], "answer": 0 },
+            { "kind": "gap", "skill": "writing", "prompt": "gap", "text": "The car park is ___ the hotel.",
+              "hint": { "en": "at the back of the hotel", "vi": "ở phía sau khách sạn", "de": "hinter dem Hotel" },
+              "options": ["behind", "in front of", "opposite"], "answer": 0 },
+            { "kind": "listen", "skill": "listening", "prompt": "listen", "text": "Our arrival time is six p.m.",
+              "options": ["Our arrival time is six p.m.", "Our departure time is six p.m.", "Our arrival time is seven p.m."], "answer": 0 },
+            { "kind": "build", "skill": "writing", "prompt": "order",
+              "options": ["an", "I'd", "seat", "like", "aisle", ",", "please", "."], "answer": ["I'd", "like", "an", "aisle", "seat", ",", "please", "."] },
+            { "kind": "choice", "skill": "reading", "prompt": "meaning", "text": "crossroads",
+              "options": [
+                { "en": "a place where two roads cross", "vi": "ngã tư", "de": "die Kreuzung" },
+                { "en": "a bridge over a road", "vi": "cầu vượt", "de": "eine Brücke über eine Straße" },
+                { "en": "a road with no way out", "vi": "đường cụt", "de": "eine Sackgasse" }
+              ], "answer": 0 },
+            { "kind": "gap", "skill": "writing", "prompt": "gap", "text": "There's a pharmacy around the ___.",
+              "options": ["corner", "roundabout", "crossroads"], "answer": 0 }
+          ]
+        }
+      ]
+    }
+  ]
+}

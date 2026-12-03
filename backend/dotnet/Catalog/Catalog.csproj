@@ -10,6 +10,15 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Course content, loaded by Seed/CatalogSeeder.cs (resource names Catalog.Seed.<file>). -->
+    <EmbeddedResource Include="Seed\*.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Glossodos.Catalog.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\aspire\Glossodos.ServiceDefaults\Glossodos.ServiceDefaults.csproj" />
   </ItemGroup>
 

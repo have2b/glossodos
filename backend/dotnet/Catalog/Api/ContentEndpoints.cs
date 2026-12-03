@@ -199,7 +199,7 @@ public sealed record StationResponse(
     string? Drill,
     IReadOnlyList<StationWordResponse> Words);
 
-public sealed record WordExampleResponse(string Text, string Translation);
+public sealed record WordExampleResponse(string Text, string? Translation);
 
 public sealed record WordResponse(
     string Id,
@@ -218,10 +218,12 @@ public sealed record WordResponse(
         var translation = w.Translations.FirstOrDefault(t => t.UiLanguage == language)
             ?? w.Translations.FirstOrDefault(t => t.UiLanguage == "en");
         var example = w.Examples.FirstOrDefault();
+        // An example in the learner's own language (English for an English speaker) has no translation.
+        var exampleTranslation = example?.Translations.Pick(language) is { } t && t != example.Text ? t : null;
         return new(
             w.Id, w.Language, w.Lemma, w.Article, w.PartOfSpeech, w.Ipa, w.AudioUrl, w.Forms,
             translation?.Text,
-            example is null ? null : new WordExampleResponse(example.Text, example.Translations.Pick(language)));
+            example is null ? null : new WordExampleResponse(example.Text, exampleTranslation));
     }
 }
 

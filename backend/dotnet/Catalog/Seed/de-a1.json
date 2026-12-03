@@ -1,0 +1,757 @@
+{
+  "language": { "code": "de", "nativeName": "Deutsch" },
+  "course": { "id": "de-a1", "cefrLevel": "A1", "tag": "A1", "color": "orange", "title": "Deutsch" },
+  "zones": [
+    {
+      "title": "Erste Schritte",
+      "stations": [
+        {
+          "title": "Hallo!",
+          "subtitle": { "en": "Greetings", "vi": "Chào hỏi", "de": "Begrüßungen" },
+          "description": {
+            "en": "Say hello and goodbye at any time of day, and thank people politely. Ends with a short speaking drill.",
+            "vi": "Chào hỏi và tạm biệt vào bất kỳ lúc nào trong ngày, và cảm ơn một cách lịch sự. Kết thúc bằng một bài luyện nói ngắn.",
+            "de": "Begrüße und verabschiede dich zu jeder Tageszeit und bedanke dich höflich. Am Ende gibt es eine kurze Sprechübung."
+          },
+          "minutes": 5,
+          "drill": "speaking",
+          "words": [
+            { "lemma": "hallo", "pos": "interjection", "ipa": "[haˈloː]", "tr": { "en": "hello", "vi": "xin chào" },
+              "ex": { "text": "Hallo, wie geht's?", "tr": { "en": "Hello, how are you?", "vi": "Xin chào, bạn khỏe không?" } } },
+            { "lemma": "tschüss", "pos": "interjection", "ipa": "[tʃʏs]", "tr": { "en": "bye", "vi": "tạm biệt" },
+              "ex": { "text": "Tschüss, bis morgen!", "tr": { "en": "Bye, see you tomorrow!", "vi": "Tạm biệt, hẹn gặp lại ngày mai!" } } },
+            { "lemma": "danke", "pos": "interjection", "ipa": "[ˈdaŋkə]", "tr": { "en": "thank you, thanks", "vi": "cảm ơn" },
+              "ex": { "text": "Danke für den Kaffee.", "tr": { "en": "Thanks for the coffee.", "vi": "Cảm ơn vì ly cà phê." } } },
+            { "lemma": "bitte", "pos": "adverb", "ipa": "[ˈbɪtə]", "tr": { "en": "please; you're welcome", "vi": "làm ơn; không có gì" },
+              "ex": { "text": "Ein Wasser, bitte.", "tr": { "en": "A water, please.", "vi": "Cho một ly nước, làm ơn." } } },
+            { "lemma": "ja", "pos": "particle", "ipa": "[jaː]", "tr": { "en": "yes", "vi": "vâng, có" },
+              "ex": { "text": "Ja, gern!", "tr": { "en": "Yes, gladly!", "vi": "Vâng, rất sẵn lòng!" } } },
+            { "lemma": "nein", "pos": "particle", "ipa": "[naɪ̯n]", "tr": { "en": "no", "vi": "không" },
+              "ex": { "text": "Nein, danke.", "tr": { "en": "No, thank you.", "vi": "Không, cảm ơn." } } },
+            { "lemma": "Morgen", "article": "der", "pos": "noun", "ipa": "[ˈmɔʁɡn̩]", "forms": { "plural": "die Morgen" },
+              "tr": { "en": "the morning", "vi": "buổi sáng" },
+              "ex": { "text": "Guten Morgen, Frau Weber!", "tr": { "en": "Good morning, Ms Weber!", "vi": "Chào buổi sáng, bà Weber!" } } },
+            { "lemma": "Abend", "article": "der", "pos": "noun", "ipa": "[ˈaːbn̩t]", "forms": { "plural": "die Abende" },
+              "tr": { "en": "the evening", "vi": "buổi tối" },
+              "ex": { "text": "Guten Abend und willkommen!", "tr": { "en": "Good evening and welcome!", "vi": "Chào buổi tối và chào mừng!" } } }
+          ],
+          "exercises": [
+            { "kind": "choice", "skill": "reading", "prompt": "translate", "meaning": { "en": "thank you", "vi": "cảm ơn" },
+              "options": ["danke", "bitte", "hallo", "tschüss"], "answer": 0 },
+            { "kind": "choice", "skill": "reading", "prompt": "translate", "meaning": { "en": "bye", "vi": "tạm biệt" },
+              "options": ["tschüss", "hallo", "nein", "danke"], "answer": 0 },
+            { "kind": "gap", "skill": "writing", "prompt": "gap", "text": "Guten ___, Frau Weber!",
+              "hint": { "en": "Good morning, Ms Weber!", "vi": "Chào buổi sáng, bà Weber!" },
+              "options": ["Morgen", "Abend", "Nacht"], "answer": 0 },
+            { "kind": "article", "skill": "writing", "prompt": "article", "text": "___ Abend",
+              "hint": { "en": "the evening", "vi": "buổi tối" }, "options": ["der", "die", "das"], "answer": 0,
+              "note": {
+                "en": "Times of day are masculine: der Morgen, der Abend (but die Nacht).",
+                "vi": "Các buổi trong ngày là giống đực: der Morgen, der Abend (nhưng die Nacht).",
+                "de": "Tageszeiten sind maskulin: der Morgen, der Abend (aber die Nacht)."
+              } },
+            { "kind": "build", "skill": "writing", "prompt": "build", "meaning": { "en": "Good evening and welcome!", "vi": "Chào buổi tối và chào mừng!" },
+              "options": ["willkommen", "Abend", "Guten", "und", "!"], "answer": ["Guten", "Abend", "und", "willkommen", "!"] },
+            { "kind": "listen", "skill": "listening", "prompt": "listen", "text": "Hallo, wie geht's?",
+              "options": [
+                { "en": "Hello, how are you?", "vi": "Xin chào, bạn khỏe không?" },
+                { "en": "Hello, where are you?", "vi": "Xin chào, bạn đang ở đâu?" },
+                { "en": "Bye, see you soon!", "vi": "Tạm biệt, hẹn sớm gặp lại!" }
+              ], "answer": 0 },
+            { "kind": "choice", "skill": "reading", "prompt": "meaning", "text": "bitte",
+              "options": [
+                { "en": "please", "vi": "làm ơn" },
+                { "en": "thank you", "vi": "cảm ơn" },
+                { "en": "no", "vi": "không" }
+              ], "answer": 0 }
+          ]
+        },
+        {
+          "title": "Ich heiße…",
+          "subtitle": { "en": "Introducing yourself", "vi": "Giới thiệu bản thân", "de": "Sich vorstellen" },
+          "description": {
+            "en": "Say your name, where you come from and where you live, and ask others the same. Ends with a short speaking drill.",
+            "vi": "Nói tên của bạn, bạn đến từ đâu và sống ở đâu, và hỏi lại người khác. Kết thúc bằng một bài luyện nói ngắn.",
+            "de": "Sag deinen Namen, woher du kommst und wo du wohnst, und frag andere dasselbe. Am Ende gibt es eine kurze Sprechübung."
+          },
+          "minutes": 6,
+          "drill": "speaking",
+          "words": [
+            { "lemma": "heißen", "pos": "verb", "ipa": "[ˈhaɪ̯sn̩]", "forms": { "past": "hieß, hat geheißen" },
+              "tr": { "en": "to be called", "vi": "tên là" },
+              "ex": { "text": "Ich heiße Linh.", "tr": { "en": "My name is Linh.", "vi": "Tôi tên là Linh." } } },
+            { "lemma": "Name", "article": "der", "pos": "noun", "ipa": "[ˈnaːmə]", "forms": { "plural": "die Namen" },
+              "tr": { "en": "the name", "vi": "tên" },
+              "ex": { "text": "Wie ist Ihr Name?", "tr": { "en": "What is your name?", "vi": "Tên của ông/bà là gì?" } } },
+            { "lemma": "kommen", "pos": "verb", "ipa": "[ˈkɔmən]", "forms": { "past": "kam, ist gekommen" },
+              "tr": { "en": "to come", "vi": "đến" },
+              "ex": { "text": "Ich komme aus Vietnam.", "tr": { "en": "I come from Vietnam.", "vi": "Tôi đến từ Việt Nam." } } },
+            { "lemma": "wohnen", "pos": "verb", "ipa": "[ˈvoːnən]", "forms": { "past": "wohnte, hat gewohnt" },
+              "tr": { "en": "to live (somewhere)", "vi": "sống, ở" },
+              "ex": { "text": "Wir wohnen in Hamburg.", "tr": { "en": "We live in Hamburg.", "vi": "Chúng tôi sống ở Hamburg." } } },
+            { "lemma": "sprechen", "pos": "verb", "ipa": "[ˈʃpʁɛçn̩]", "forms": { "past": "sprach, hat gesprochen" },
+              "tr": { "en": "to speak", "vi": "nói" },
+              "ex": { "text": "Sprechen Sie Englisch?", "tr": { "en": "Do you speak English?", "vi": "Ông/bà có nói tiếng Anh không?" } } },
+            { "lemma": "Sprache", "article": "die", "pos": "noun", "ipa": "[ˈʃpʁaːxə]", "forms": { "plural": "die Sprachen" },
+              "tr": { "en": "the language", "vi": "ngôn ngữ" },
+              "ex": { "text": "Deutsch ist eine schöne Sprache.", "tr": { "en": "German is a beautiful language.", "vi": "Tiếng Đức là một ngôn ngữ đẹp." } } },
+            { "lemma": "Land", "article": "das", "pos": "noun", "ipa": "[lant]", "forms": { "plural": "die Länder" },
+              "tr": { "en": "the country", "vi": "đất nước" },
+              "ex": { "text": "Aus welchem Land kommst du?", "tr": { "en": "Which country are you from?", "vi": "Bạn đến từ nước nào?" } } },
+            { "lemma": "Stadt", "article": "die", "pos": "noun", "ipa": "[ʃtat]", "forms": { "plural": "die Städte" },
+              "tr": { "en": "the city, the town", "vi": "thành phố" },
+              "ex": { "text": "Berlin ist eine große Stadt.", "tr": { "en": "Berlin is a big city.", "vi": "Berlin là một thành phố lớn." } } },
+            { "lemma": "Herr", "article": "der", "pos": "noun", "ipa": "[hɛʁ]", "forms": { "plural": "die Herren" },
+              "tr": { "en": "Mr; the gentleman", "vi": "ông; quý ông" },
+              "ex": { "text": "Guten Tag, Herr Müller!", "tr": { "en": "Good afternoon, Mr Müller!", "vi": "Chào ông Müller!" } } },
+            { "lemma": "Frau", "article": "die", "pos": "noun", "ipa": "[fʁaʊ̯]", "forms": { "plural": "die Frauen" },
+              "tr": { "en": "Ms; the woman", "vi": "bà; người phụ nữ" },
+              "ex": { "text": "Frau Schmidt wohnt in Köln.", "tr": { "en": "Ms Schmidt lives in Cologne.", "vi": "Bà Schmidt sống ở Köln." } } }
+          ],
+          "exercises": [
+            { "kind": "gap", "skill": "writing", "prompt": "gap", "text": "Ich ___ Linh.",
+              "hint": { "en": "My name is Linh.", "vi": "Tôi tên là Linh." }, "options": ["heiße", "heißt", "heißen"], "answer": 0,
+              "note": { "en": "ich heiße, du heißt, er/sie heißt", "vi": "ich heiße, du heißt, er/sie heißt", "de": "ich heiße, du heißt, er/sie heißt" } },
+            { "kind": "gap", "skill": "writing", "prompt": "gap", "text": "Ich komme ___ Vietnam.",
+              "hint": { "en": "I come from Vietnam.", "vi": "Tôi đến từ Việt Nam." }, "options": ["aus", "in", "nach"], "answer": 0,
+              "note": {
+                "en": "kommen aus + country: where you are from.",
+                "vi": "kommen aus + tên nước: bạn đến từ đâu.",
+                "de": "kommen aus + Land: woher man kommt."
+              } },
+            { "kind": "choice", "skill": "reading", "prompt": "translate", "meaning": { "en": "the language", "vi": "ngôn ngữ" },
+              "options": ["die Sprache", "das Land", "die Stadt", "der Name"], "answer": 0 },
+            { "kind": "article", "skill": "writing", "prompt": "article", "text": "___ Land",
+              "hint": { "en": "the country", "vi": "đất nước" }, "options": ["der", "die", "das"], "answer": 2,
+              "note": { "en": "das Land, die Länder", "vi": "das Land, die Länder", "de": "das Land, die Länder" } },
+            { "kind": "build", "skill": "writing", "prompt": "build", "meaning": { "en": "Where do you live?", "vi": "Bạn sống ở đâu?" },
+              "options": ["du", "Wo", "wohnst", "?"], "answer": ["Wo", "wohnst", "du", "?"],
+              "note": {
+                "en": "In a question with a question word, the verb comes second.",
+                "vi": "Trong câu hỏi có từ để hỏi, động từ đứng ở vị trí thứ hai.",
+                "de": "In W-Fragen steht das Verb an zweiter Stelle."
+              } },
+            { "kind": "listen", "skill": "listening", "prompt": "listen", "text": "Wir wohnen in Hamburg.",
+              "options": [
+                { "en": "We live in Hamburg.", "vi": "Chúng tôi sống ở Hamburg." },
+                { "en": "We are going to Hamburg.", "vi": "Chúng tôi sắp đi Hamburg." },
+                { "en": "We come from Hamburg.", "vi": "Chúng tôi đến từ Hamburg." }
+              ], "answer": 0 },
+            { "kind": "choice", "skill": "reading", "prompt": "meaning", "text": "sprechen",
+              "options": [
+                { "en": "to speak", "vi": "nói" },
+                { "en": "to live", "vi": "sống" },
+                { "en": "to come", "vi": "đến" }
+              ], "answer": 0 }
+          ]
+        },
+        {
+          "title": "Zahlen",
+          "subtitle": { "en": "Numbers 0–100", "vi": "Số đếm 0–100", "de": "Zahlen von 0 bis 100" },
+          "description": {
+            "en": "Count from zero to a hundred, give your phone number and understand prices and times when you hear them.",
+            "vi": "Đếm từ không đến một trăm, đọc số điện thoại của bạn và nghe hiểu giá cả, giờ giấc.",
+            "de": "Zähl von null bis hundert, nenn deine Telefonnummer und versteh Preise und Uhrzeiten, wenn du sie hörst."
+          },
+          "minutes": 7,
+          "words": [
+            { "lemma": "null", "pos": "numeral", "ipa": "[nʊl]", "tr": { "en": "zero", "vi": "số không" },
+              "ex": { "text": "Meine Nummer beginnt mit null.", "tr": { "en": "My number starts with zero.", "vi": "Số của tôi bắt đầu bằng số không." } } },
+            { "lemma": "eins", "pos": "numeral", "ipa": "[aɪ̯ns]", "tr": { "en": "one", "vi": "một" },
+              "ex": { "text": "Eins, zwei, drei – los!", "tr": { "en": "One, two, three – go!", "vi": "Một, hai, ba – bắt đầu!" } } },
+            { "lemma": "zwei", "pos": "numeral", "ipa": "[tsvaɪ̯]", "tr": { "en": "two", "vi": "hai" },
+              "ex": { "text": "Zwei Kaffee, bitte.", "tr": { "en": "Two coffees, please.", "vi": "Cho hai ly cà phê." } } },
+            { "lemma": "drei", "pos": "numeral", "ipa": "[dʁaɪ̯]", "tr": { "en": "three", "vi": "ba" },
+              "ex": { "text": "Ich habe drei Brüder.", "tr": { "en": "I have three brothers.", "vi": "Tôi có ba anh em trai." } } },
+            { "lemma": "vier", "pos": "numeral", "ipa": "[fiːɐ̯]", "tr": { "en": "four", "vi": "bốn" },
+              "ex": { "text": "Der Zug fährt von Gleis vier.", "tr": { "en": "The train leaves from platform four.", "vi": "Tàu chạy từ đường ray số bốn." } } },
+            { "lemma": "fünf", "pos": "numeral", "ipa": "[fʏnf]", "tr": { "en": "five", "vi": "năm" },
+              "ex": { "text": "Es ist fünf Uhr.", "tr": { "en": "It is five o'clock.", "vi": "Bây giờ là năm giờ." } } },
+            { "lemma": "zehn", "pos": "numeral", "ipa": "[tseːn]", "tr": { "en": "ten", "vi": "mười" },
+              "ex": { "text": "Der Kurs hat zehn Lektionen.", "tr": { "en": "The course has ten lessons.", "vi": "Khóa học có mười bài." } } },
+            { "lemma": "zwölf", "pos": "numeral", "ipa": "[tsvœlf]", "tr": { "en": "twelve", "vi": "mười hai" },
+              "ex": { "text": "Um zwölf Uhr essen wir.", "tr": { "en": "We eat at twelve o'clock.", "vi": "Chúng tôi ăn lúc mười hai giờ." } } },
+            { "lemma": "zwanzig", "pos": "numeral", "ipa": "[ˈtsvantsɪç]", "tr": { "en": "twenty", "vi": "hai mươi" },
+              "ex": { "text": "Das kostet zwanzig Euro.", "tr": { "en": "That costs twenty euros.", "vi": "Cái đó giá hai mươi euro." } } },
+            { "lemma": "dreißig", "pos": "numeral", "ipa": "[ˈdʁaɪ̯sɪç]", "tr": { "en": "thirty", "vi": "ba mươi" },
+              "ex": { "text": "Er ist dreißig Jahre alt.", "tr": { "en": "He is thirty years old.", "vi": "Anh ấy ba mươi tuổi." } } },
+            { "lemma": "hundert", "pos": "numeral", "ipa": "[ˈhʊndɐt]", "tr": { "en": "a hundred", "vi": "một trăm" },
+              "ex": { "text": "Hundert Meter, dann links.", "tr": { "en": "A hundred metres, then left.", "vi": "Một trăm mét, rồi rẽ trái." } } },
+            { "lemma": "Zahl", "article": "die", "pos": "noun", "ipa": "[tsaːl]", "forms": { "plural": "die Zahlen" },
+              "tr": { "en": "the number", "vi": "con số" },
+              "ex": { "text": "Sieben ist meine Lieblingszahl.", "tr": { "en": "Seven is my favourite number.", "vi": "Bảy là con số yêu thích của tôi." } } },
+            { "lemma": "zählen", "pos": "verb", "ipa": "[ˈtsɛːlən]", "forms": { "past": "zählte, hat gezählt" },
+              "tr": { "en": "to count", "vi": "đếm" },
+              "ex": { "text": "Kannst du bis hundert zählen?", "tr": { "en": "Can you count to a hundred?", "vi": "Bạn có thể đếm đến một trăm không?" } } },
+            { "lemma": "Telefonnummer", "article": "die", "pos": "noun", "ipa": "[teleˈfoːnˌnʊmɐ]", "forms": { "plural": "die Telefonnummern", "builtFrom": "das Telefon + die Nummer" },
+              "tr": { "en": "the phone number", "vi": "số điện thoại" },
+              "ex": { "text": "Wie ist deine Telefonnummer?", "tr": { "en": "What is your phone number?", "vi": "Số điện thoại của bạn là gì?" } } }
+          ],
+          "exercises": [
+            { "kind": "choice", "skill": "reading", "prompt": "translate", "meaning": { "en": "twelve", "vi": "mười hai" },
+              "options": ["zwölf", "zwanzig", "zehn", "zwei"], "answer": 0 },
+            { "kind": "choice", "skill": "reading", "prompt": "meaning", "text": "dreißig",
+              "options": [
+                { "en": "thirty", "vi": "ba mươi" },
+                { "en": "thirteen", "vi": "mười ba" },
+                { "en": "three", "vi": "ba" }
+              ], "answer": 0 },
+            { "kind": "listen", "skill": "listening", "prompt": "listen", "text": "Das kostet zwanzig Euro.",
+              "options": [
+                { "en": "That costs twenty euros.", "vi": "Cái đó giá hai mươi euro." },
+                { "en": "That costs twelve euros.", "vi": "Cái đó giá mười hai euro." },
+                { "en": "That costs two euros.", "vi": "Cái đó giá hai euro." }
+              ], "answer": 0 },
+            { "kind": "gap", "skill": "writing", "prompt": "gap", "text": "Eins, zwei, ___, vier.",
+              "hint": { "en": "One, two, three, four.", "vi": "Một, hai, ba, bốn." }, "options": ["drei", "fünf", "zehn"], "answer": 0 },
+            { "kind": "article", "skill": "writing", "prompt": "article", "text": "___ Zahl",
+              "hint": { "en": "the number", "vi": "con số" }, "options": ["der", "die", "das"], "answer": 1 },
+            { "kind": "build", "skill": "writing", "prompt": "build", "meaning": { "en": "What is your phone number?", "vi": "Số điện thoại của bạn là gì?" },
+              "options": ["deine", "Wie", "Telefonnummer", "ist", "?"], "answer": ["Wie", "ist", "deine", "Telefonnummer", "?"],
+              "note": {
+                "en": "German asks „Wie ist …?“ (how), not „Was ist …?“, for names and numbers.",
+                "vi": "Tiếng Đức hỏi tên và số bằng „Wie ist …?“ (như thế nào), không dùng „Was ist …?“.",
+                "de": "Nach Namen und Nummern fragt man mit „Wie ist …?“, nicht mit „Was ist …?“."
+              } },
+            { "kind": "choice", "skill": "reading", "prompt": "translate", "meaning": { "en": "to count", "vi": "đếm" },
+              "options": ["zählen", "zahlen", "erzählen"], "answer": 0,
+              "note": {
+                "en": "zählen (to count) has an umlaut; zahlen means to pay.",
+                "vi": "zählen (đếm) có dấu umlaut; zahlen nghĩa là trả tiền.",
+                "de": "zählen hat einen Umlaut; zahlen bedeutet bezahlen."
+              } }
+          ]
+        },
+        {
+          "title": "Prüfung 1",
+          "kind": "exam",
+          "subtitle": { "en": "Zone 1 test", "vi": "Kiểm tra khu 1", "de": "Test Zone 1" },
+          "description": {
+            "en": "An interchange checks everything from this zone. Pass with 80% to open the next zone and earn a ticket.",
+            "vi": "Trạm đổi tuyến kiểm tra mọi thứ trong khu này. Đạt 80% để mở khu tiếp theo và nhận một vé.",
+            "de": "Ein Umsteigebahnhof prüft alles aus dieser Zone. Mit 80 % öffnest du die nächste Zone und bekommst ein Ticket."
+          },
+          "minutes": 12,
+          "exercises": [
+            { "kind": "gap", "skill": "writing", "prompt": "gap", "text": "___ Abend!",
+              "hint": { "en": "Good evening!", "vi": "Chào buổi tối!" }, "options": ["Guten", "Gute", "Gutes"], "answer": 0,
+              "note": {
+                "en": "der Abend → Guten Abend (accusative).",
+                "vi": "der Abend → Guten Abend (cách đối cách).",
+                "de": "der Abend → Guten Abend (Akkusativ)."
+              } },
+            { "kind": "gap", "skill": "writing", "prompt": "gap", "text": "Woher ___ du?",
+              "hint": { "en": "Where are you from?", "vi": "Bạn từ đâu đến?" }, "options": ["kommst", "komme", "kommt"], "answer": 0 },
+            { "kind": "listen", "skill": "listening", "prompt": "listen", "text": "Ich heiße Anna und wohne in Berlin.",
+              "options": [
+                { "en": "My name is Anna and I live in Berlin.", "vi": "Tôi tên Anna và tôi sống ở Berlin." },
+                { "en": "Anna lives with me in Berlin.", "vi": "Anna sống cùng tôi ở Berlin." },
+                { "en": "My name is Anna and I come from Berlin.", "vi": "Tôi tên Anna và tôi đến từ Berlin." }
+              ], "answer": 0 },
+            { "kind": "build", "skill": "writing", "prompt": "build", "meaning": { "en": "I speak German and English.", "vi": "Tôi nói tiếng Đức và tiếng Anh." },
+              "options": ["Englisch", "spreche", "und", "Ich", "Deutsch", "."], "answer": ["Ich", "spreche", "Deutsch", "und", "Englisch", "."] }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Unterwegs",
+      "stations": [
+        {
+          "title": "Im Café",
+          "subtitle": { "en": "Ordering a drink", "vi": "Gọi đồ uống", "de": "Getränke bestellen" },
+          "description": {
+            "en": "Order a coffee or tea, ask for milk and sugar, and pay the bill. Ends with a short speaking drill.",
+            "vi": "Gọi cà phê hoặc trà, xin thêm sữa và đường, rồi thanh toán. Kết thúc bằng một bài luyện nói ngắn.",
+            "de": "Bestell einen Kaffee oder Tee, frag nach Milch und Zucker und bezahl die Rechnung. Am Ende gibt es eine kurze Sprechübung."
+          },
+          "minutes": 6,
+          "drill": "speaking",
+          "words": [
+            { "lemma": "Kaffee", "article": "der", "pos": "noun", "ipa": "[ˈkafe]", "forms": { "plural": "die Kaffees" },
+              "tr": { "en": "the coffee", "vi": "cà phê" },
+              "ex": { "text": "Einen Kaffee mit Milch, bitte.", "tr": { "en": "A coffee with milk, please.", "vi": "Cho một ly cà phê sữa." } } },
+            { "lemma": "Tee", "article": "der", "pos": "noun", "ipa": "[teː]", "forms": { "plural": "die Tees" },
+              "tr": { "en": "the tea", "vi": "trà" },
+              "ex": { "text": "Trinkst du lieber Tee?", "tr": { "en": "Do you prefer tea?", "vi": "Bạn thích uống trà hơn à?" } } },
+            { "lemma": "Wasser", "article": "das", "pos": "noun", "ipa": "[ˈvasɐ]",
+              "tr": { "en": "the water", "vi": "nước" },
+              "ex": { "text": "Ein Glas Wasser, bitte.", "tr": { "en": "A glass of water, please.", "vi": "Cho một cốc nước." } } },
+            { "lemma": "Milch", "article": "die", "pos": "noun", "ipa": "[mɪlç]",
+              "tr": { "en": "the milk", "vi": "sữa" },
+              "ex": { "text": "Ohne Milch, bitte.", "tr": { "en": "Without milk, please.", "vi": "Không sữa, làm ơn." } } },
+            { "lemma": "Zucker", "article": "der", "pos": "noun", "ipa": "[ˈtsʊkɐ]",
+              "tr": { "en": "the sugar", "vi": "đường" },
+              "ex": { "text": "Nimmst du Zucker?", "tr": { "en": "Do you take sugar?", "vi": "Bạn có dùng đường không?" } } },
+            { "lemma": "Kuchen", "article": "der", "pos": "noun", "ipa": "[ˈkuːxn̩]", "forms": { "plural": "die Kuchen" },
+              "tr": { "en": "the cake", "vi": "bánh ngọt" },
+              "ex": { "text": "Der Kuchen ist sehr lecker.", "tr": { "en": "The cake is very tasty.", "vi": "Bánh ngọt rất ngon." } } },
+            { "lemma": "Rechnung", "article": "die", "pos": "noun", "ipa": "[ˈʁɛçnʊŋ]", "forms": { "plural": "die Rechnungen" },
+              "tr": { "en": "the bill", "vi": "hóa đơn" },
+              "ex": { "text": "Die Rechnung, bitte!", "tr": { "en": "The bill, please!", "vi": "Cho tôi hóa đơn!" } } },
+            { "lemma": "bestellen", "pos": "verb", "ipa": "[bəˈʃtɛlən]", "forms": { "past": "bestellte, hat bestellt" },
+              "tr": { "en": "to order", "vi": "gọi (món), đặt" },
+              "ex": { "text": "Ich möchte bestellen.", "tr": { "en": "I would like to order.", "vi": "Tôi muốn gọi món." } } },
+            { "lemma": "trinken", "pos": "verb", "ipa": "[ˈtʁɪŋkn̩]", "forms": { "past": "trank, hat getrunken" },
+              "tr": { "en": "to drink", "vi": "uống" },
+              "ex": { "text": "Was trinkst du?", "tr": { "en": "What are you drinking?", "vi": "Bạn uống gì?" } } },
+            { "lemma": "möchten", "pos": "verb", "ipa": "[ˈmœçtn̩]",
+              "tr": { "en": "would like", "vi": "muốn (lịch sự)" },
+              "ex": { "text": "Ich möchte einen Tee.", "tr": { "en": "I would like a tea.", "vi": "Tôi muốn một ly trà." } } },
+            { "lemma": "zahlen", "pos": "verb", "ipa": "[ˈtsaːlən]", "forms": { "past": "zahlte, hat gezahlt" },
+              "tr": { "en": "to pay", "vi": "trả tiền" },
+              "ex": { "text": "Wir möchten zahlen, bitte.", "tr": { "en": "We would like to pay, please.", "vi": "Chúng tôi muốn thanh toán." } } }
+          ],
+          "exercises": [
+            { "kind": "choice", "skill": "reading", "prompt": "translate", "meaning": { "en": "the bill", "vi": "hóa đơn" },
+              "options": ["die Rechnung", "der Kuchen", "die Milch", "der Zucker"], "answer": 0 },
+            { "kind": "gap", "skill": "writing", "prompt": "gap", "text": "Ich ___ einen Tee.",
+              "hint": { "en": "I would like a tea.", "vi": "Tôi muốn một ly trà." }, "options": ["möchte", "möchtest", "möchten"], "answer": 0,
+              "note": { "en": "ich möchte, du möchtest, wir möchten", "vi": "ich möchte, du möchtest, wir möchten", "de": "ich möchte, du möchtest, wir möchten" } },
+            { "kind": "article", "skill": "writing", "prompt": "article", "text": "___ Wasser",
+              "hint": { "en": "the water", "vi": "nước" }, "options": ["der", "die", "das"], "answer": 2 },
+            { "kind": "article", "skill": "writing", "prompt": "article", "text": "___ Rechnung",
+              "hint": { "en": "the bill", "vi": "hóa đơn" }, "options": ["der", "die", "das"], "answer": 1,
+              "note": {
+                "en": "Nouns ending in -ung are always feminine.",
+                "vi": "Danh từ kết thúc bằng -ung luôn là giống cái.",
+                "de": "Nomen auf -ung sind immer feminin."
+              } },
+            { "kind": "build", "skill": "writing", "prompt": "build", "meaning": { "en": "A coffee with milk, please.", "vi": "Cho một ly cà phê sữa." },
+              "options": ["Milch", "bitte", "Einen", ",", "mit", "Kaffee", "."], "answer": ["Einen", "Kaffee", "mit", "Milch", ",", "bitte", "."] },
+            { "kind": "listen", "skill": "listening", "prompt": "listen", "text": "Die Rechnung, bitte!",
+              "options": [
+                { "en": "The bill, please!", "vi": "Cho tôi hóa đơn!" },
+                { "en": "The menu, please!", "vi": "Cho tôi thực đơn!" },
+                { "en": "A cake, please!", "vi": "Cho tôi một cái bánh!" }
+              ], "answer": 0 },
+            { "kind": "choice", "skill": "reading", "prompt": "meaning", "text": "trinken",
+              "options": [
+                { "en": "to drink", "vi": "uống" },
+                { "en": "to pay", "vi": "trả tiền" },
+                { "en": "to order", "vi": "gọi món" }
+              ], "answer": 0 }
+          ]
+        },
+        {
+          "title": "Am Bahnhof",
+          "subtitle": { "en": "At the train station", "vi": "Ở nhà ga", "de": "Fahrkarten, Gleise, Züge" },
+          "description": {
+            "en": "Buy a ticket, find your platform and ask when the next train leaves. Ends with a short speaking drill.",
+            "vi": "Mua vé, tìm đúng đường ray và hỏi khi nào chuyến tàu tiếp theo khởi hành. Kết thúc bằng một bài luyện nói ngắn.",
+            "de": "Kauf eine Fahrkarte, finde dein Gleis und frag, wann der nächste Zug fährt. Am Ende gibt es eine kurze Sprechübung."
+          },
+          "minutes": 6,
+          "drill": "speaking",
+          "words": [
+            { "lemma": "Fahrkarte", "article": "die", "pos": "noun", "ipa": "[ˈfaːɐ̯ˌkaʁtə]", "forms": { "plural": "die Fahrkarten", "builtFrom": "fahren + die Karte" },
+              "tr": { "en": "the ticket", "vi": "vé (tàu, xe)" },
+              "ex": { "text": "Eine Fahrkarte nach Berlin, bitte.", "tr": { "en": "A ticket to Berlin, please.", "vi": "Cho một vé đi Berlin." } } },
+            { "lemma": "Gleis", "article": "das", "pos": "noun", "ipa": "[ɡlaɪ̯s]", "forms": { "plural": "die Gleise" },
+              "tr": { "en": "the platform, the track", "vi": "đường ray, sân ga" },
+              "ex": { "text": "Der ICE kommt auf Gleis 4 an.", "tr": { "en": "The ICE arrives on platform 4.", "vi": "Tàu ICE đến ở đường ray số 4." } } },
+            { "lemma": "Zug", "article": "der", "pos": "noun", "ipa": "[tsuːk]", "forms": { "plural": "die Züge" },
+              "tr": { "en": "the train", "vi": "tàu hỏa" },
+              "ex": { "text": "Der Zug ist pünktlich.", "tr": { "en": "The train is on time.", "vi": "Tàu đến đúng giờ." } } },
+            { "lemma": "umsteigen", "pos": "verb", "ipa": "[ˈʊmˌʃtaɪ̯ɡn̩]", "forms": { "past": "stieg um, ist umgestiegen" },
+              "tr": { "en": "to change (trains)", "vi": "đổi tàu, chuyển tuyến" },
+              "ex": { "text": "In Köln müssen wir umsteigen.", "tr": { "en": "We have to change in Cologne.", "vi": "Chúng ta phải đổi tàu ở Köln." } } },
+            { "lemma": "abfahren", "pos": "verb", "ipa": "[ˈapˌfaːʁən]", "forms": { "past": "fuhr ab, ist abgefahren" },
+              "tr": { "en": "to leave, to depart", "vi": "khởi hành" },
+              "ex": { "text": "Wann fährt der Zug ab?", "tr": { "en": "When does the train leave?", "vi": "Khi nào tàu khởi hành?" } } },
+            { "lemma": "Verspätung", "article": "die", "pos": "noun", "ipa": "[fɛɐ̯ˈʃpɛːtʊŋ]", "forms": { "plural": "die Verspätungen" },
+              "tr": { "en": "the delay", "vi": "sự chậm trễ" },
+              "ex": { "text": "Der Zug hat zehn Minuten Verspätung.", "tr": { "en": "The train is ten minutes late.", "vi": "Tàu bị trễ mười phút." } } },
+            { "lemma": "Bahnhof", "article": "der", "pos": "noun", "ipa": "[ˈbaːnˌhoːf]", "forms": { "plural": "die Bahnhöfe" },
+              "tr": { "en": "the train station", "vi": "nhà ga" },
+              "ex": { "text": "Der Zug fährt um acht Uhr vom Bahnhof ab.", "tr": { "en": "The train leaves the station at eight.", "vi": "Tàu rời ga lúc tám giờ." } } },
+            { "lemma": "Fahrplan", "article": "der", "pos": "noun", "ipa": "[ˈfaːɐ̯ˌplaːn]", "forms": { "plural": "die Fahrpläne" },
+              "tr": { "en": "the timetable", "vi": "lịch chạy tàu" },
+              "ex": { "text": "Hast du den Fahrplan gesehen?", "tr": { "en": "Have you seen the timetable?", "vi": "Bạn đã xem lịch chạy tàu chưa?" } } },
+            { "lemma": "Bahnsteig", "article": "der", "pos": "noun", "ipa": "[ˈbaːnˌʃtaɪ̯k]", "forms": { "plural": "die Bahnsteige" },
+              "tr": { "en": "the platform", "vi": "sân ga" },
+              "ex": { "text": "Wir warten auf dem Bahnsteig.", "tr": { "en": "We are waiting on the platform.", "vi": "Chúng tôi đang đợi trên sân ga." } } },
+            { "lemma": "ankommen", "pos": "verb", "ipa": "[ˈanˌkɔmən]", "forms": { "past": "kam an, ist angekommen" },
+              "tr": { "en": "to arrive", "vi": "đến nơi" },
+              "ex": { "text": "Wann kommen wir in München an?", "tr": { "en": "When do we arrive in Munich?", "vi": "Khi nào chúng ta đến München?" } } },
+            { "lemma": "Haltestelle", "article": "die", "pos": "noun", "ipa": "[ˈhaltəˌʃtɛlə]", "forms": { "plural": "die Haltestellen", "builtFrom": "halten + die Stelle" },
+              "tr": { "en": "the stop (bus, tram)", "vi": "trạm dừng (xe buýt, tàu điện)" },
+              "ex": { "text": "Wo ist die nächste Haltestelle?", "tr": { "en": "Where is the nearest stop?", "vi": "Trạm dừng gần nhất ở đâu?" } } },
+            { "lemma": "Abfahrt", "article": "die", "pos": "noun", "ipa": "[ˈapˌfaːɐ̯t]", "forms": { "plural": "die Abfahrten" },
+              "tr": { "en": "the departure", "vi": "sự khởi hành, giờ khởi hành" },
+              "ex": { "text": "Die Abfahrt ist um 9:15 Uhr.", "tr": { "en": "Departure is at 9:15.", "vi": "Giờ khởi hành là 9 giờ 15." } } }
+          ],
+          "exercises": [
+            { "kind": "choice", "skill": "reading", "prompt": "translate", "meaning": { "en": "the ticket", "vi": "vé tàu" },
+              "options": ["die Fahrkarte", "der Fahrplan", "die Haltestelle", "der Bahnsteig"], "answer": 0,
+              "note": {
+                "en": "die Fahrkarte · Fahr (ride) + Karte (card)",
+                "vi": "die Fahrkarte · Fahr (đi xe) + Karte (thẻ)",
+                "de": "die Fahrkarte · fahren + die Karte"
+              } },
+            { "kind": "gap", "skill": "writing", "prompt": "gap", "text": "Ich ___ eine Fahrkarte nach Berlin.",
+              "hint": { "en": "I would like a ticket to Berlin.", "vi": "Tôi muốn một vé đi Berlin." },
+              "options": ["möchte", "möchten", "mag", "magst"], "answer": 0,
+              "note": { "en": "ich möchte, du möchtest, wir möchten", "vi": "ich möchte, du möchtest, wir möchten", "de": "ich möchte, du möchtest, wir möchten" } },
+            { "kind": "build", "skill": "writing", "prompt": "build", "meaning": { "en": "When does the train leave?", "vi": "Khi nào tàu khởi hành?" },
+              "options": ["fährt", "der", "Wann", "ab", "Zug", "?"], "answer": ["Wann", "fährt", "der", "Zug", "ab", "?"],
+              "note": {
+                "en": "abfahren is separable: the \"ab\" goes to the end.",
+                "vi": "abfahren là động từ tách được: \"ab\" đứng ở cuối câu.",
+                "de": "abfahren ist trennbar: „ab“ steht am Satzende."
+              } },
+            { "kind": "article", "skill": "writing", "prompt": "article", "text": "___ Gleis",
+              "hint": { "en": "the platform", "vi": "đường ray" }, "options": ["der", "die", "das"], "answer": 2,
+              "note": { "en": "das Gleis, die Gleise", "vi": "das Gleis, die Gleise", "de": "das Gleis, die Gleise" } },
+            { "kind": "listen", "skill": "listening", "prompt": "listen", "text": "Der Zug hat zehn Minuten Verspätung.",
+              "hint": { "en": "Listen, then choose the meaning.", "vi": "Hãy nghe, rồi chọn nghĩa đúng.", "de": "Hör zu und wähle die Bedeutung." },
+              "options": [
+                { "en": "The train is ten minutes late.", "vi": "Tàu bị trễ mười phút." },
+                { "en": "The train leaves in ten minutes.", "vi": "Tàu khởi hành sau mười phút nữa." },
+                { "en": "The train stops for ten minutes.", "vi": "Tàu dừng lại mười phút." },
+                { "en": "The next train is in ten minutes.", "vi": "Chuyến tàu tiếp theo đến sau mười phút." }
+              ], "answer": 0,
+              "note": {
+                "en": "die Verspätung = the delay",
+                "vi": "die Verspätung = sự chậm trễ",
+                "de": "die Verspätung: Der Zug kommt später als geplant."
+              } },
+            { "kind": "gap", "skill": "writing", "prompt": "gap", "text": "In Köln müssen wir ___.",
+              "hint": { "en": "We have to change in Cologne.", "vi": "Chúng ta phải đổi tàu ở Köln." },
+              "options": ["umsteigen", "abfahren", "ankommen"], "answer": 0,
+              "note": {
+                "en": "After müssen, the whole verb goes to the end: umsteigen.",
+                "vi": "Sau müssen, động từ nguyên mẫu đứng nguyên ở cuối câu: umsteigen.",
+                "de": "Nach müssen steht der Infinitiv am Ende: umsteigen."
+              } },
+            { "kind": "choice", "skill": "reading", "prompt": "meaning", "text": "die Abfahrt",
+              "options": [
+                { "en": "the departure", "vi": "sự khởi hành" },
+                { "en": "the arrival", "vi": "sự đến nơi" },
+                { "en": "the timetable", "vi": "lịch chạy tàu" }
+              ], "answer": 0 }
+          ]
+        },
+        {
+          "title": "Einkaufen",
+          "subtitle": { "en": "Shopping for groceries", "vi": "Đi chợ mua thực phẩm", "de": "Lebensmittel einkaufen" },
+          "description": {
+            "en": "Buy bread, fruit and cheese at the supermarket, ask what things cost and say whether that's cheap or expensive.",
+            "vi": "Mua bánh mì, trái cây và phô mai ở siêu thị, hỏi giá và nói xem món đó rẻ hay đắt.",
+            "de": "Kauf Brot, Obst und Käse im Supermarkt, frag nach Preisen und sag, ob etwas billig oder teuer ist."
+          },
+          "minutes": 7,
+          "words": [
+            { "lemma": "einkaufen", "pos": "verb", "ipa": "[ˈaɪ̯nˌkaʊ̯fn̩]", "forms": { "past": "kaufte ein, hat eingekauft" },
+              "tr": { "en": "to go shopping", "vi": "đi mua sắm" },
+              "ex": { "text": "Ich kaufe am Samstag ein.", "tr": { "en": "I go shopping on Saturday.", "vi": "Tôi đi mua sắm vào thứ Bảy." } } },
+            { "lemma": "Supermarkt", "article": "der", "pos": "noun", "ipa": "[ˈzuːpɐˌmaʁkt]", "forms": { "plural": "die Supermärkte" },
+              "tr": { "en": "the supermarket", "vi": "siêu thị" },
+              "ex": { "text": "Der Supermarkt ist um die Ecke.", "tr": { "en": "The supermarket is around the corner.", "vi": "Siêu thị ở ngay góc phố." } } },
+            { "lemma": "Brot", "article": "das", "pos": "noun", "ipa": "[bʁoːt]", "forms": { "plural": "die Brote" },
+              "tr": { "en": "the bread", "vi": "bánh mì" },
+              "ex": { "text": "Das Brot ist noch warm.", "tr": { "en": "The bread is still warm.", "vi": "Bánh mì vẫn còn ấm." } } },
+            { "lemma": "Apfel", "article": "der", "pos": "noun", "ipa": "[ˈapfl̩]", "forms": { "plural": "die Äpfel" },
+              "tr": { "en": "the apple", "vi": "quả táo" },
+              "ex": { "text": "Ein Kilo Äpfel, bitte.", "tr": { "en": "A kilo of apples, please.", "vi": "Cho một ký táo." } } },
+            { "lemma": "Tomate", "article": "die", "pos": "noun", "ipa": "[toˈmaːtə]", "forms": { "plural": "die Tomaten" },
+              "tr": { "en": "the tomato", "vi": "cà chua" },
+              "ex": { "text": "Die Tomaten sind sehr rot.", "tr": { "en": "The tomatoes are very red.", "vi": "Cà chua rất đỏ." } } },
+            { "lemma": "Käse", "article": "der", "pos": "noun", "ipa": "[ˈkɛːzə]",
+              "tr": { "en": "the cheese", "vi": "phô mai" },
+              "ex": { "text": "Ich esse gern Käse.", "tr": { "en": "I like eating cheese.", "vi": "Tôi thích ăn phô mai." } } },
+            { "lemma": "Ei", "article": "das", "pos": "noun", "ipa": "[aɪ̯]", "forms": { "plural": "die Eier" },
+              "tr": { "en": "the egg", "vi": "quả trứng" },
+              "ex": { "text": "Wir brauchen sechs Eier.", "tr": { "en": "We need six eggs.", "vi": "Chúng ta cần sáu quả trứng." } } },
+            { "lemma": "Fleisch", "article": "das", "pos": "noun", "ipa": "[flaɪ̯ʃ]",
+              "tr": { "en": "the meat", "vi": "thịt" },
+              "ex": { "text": "Er isst kein Fleisch.", "tr": { "en": "He doesn't eat meat.", "vi": "Anh ấy không ăn thịt." } } },
+            { "lemma": "Kilo", "article": "das", "pos": "noun", "ipa": "[ˈkiːlo]", "forms": { "plural": "die Kilos" },
+              "tr": { "en": "the kilo", "vi": "ký, kilôgam" },
+              "ex": { "text": "Ein Kilo Tomaten kostet drei Euro.", "tr": { "en": "A kilo of tomatoes costs three euros.", "vi": "Một ký cà chua giá ba euro." } } },
+            { "lemma": "Preis", "article": "der", "pos": "noun", "ipa": "[pʁaɪ̯s]", "forms": { "plural": "die Preise" },
+              "tr": { "en": "the price", "vi": "giá" },
+              "ex": { "text": "Der Preis ist gut.", "tr": { "en": "The price is good.", "vi": "Giá tốt." } } },
+            { "lemma": "kosten", "pos": "verb", "ipa": "[ˈkɔstn̩]", "forms": { "past": "kostete, hat gekostet" },
+              "tr": { "en": "to cost", "vi": "có giá" },
+              "ex": { "text": "Was kostet das Brot?", "tr": { "en": "How much is the bread?", "vi": "Bánh mì giá bao nhiêu?" } } },
+            { "lemma": "teuer", "pos": "adjective", "ipa": "[ˈtɔɪ̯ɐ]",
+              "tr": { "en": "expensive", "vi": "đắt" },
+              "ex": { "text": "Das ist mir zu teuer.", "tr": { "en": "That's too expensive for me.", "vi": "Cái đó quá đắt với tôi." } } },
+            { "lemma": "billig", "pos": "adjective", "ipa": "[ˈbɪlɪç]",
+              "tr": { "en": "cheap", "vi": "rẻ" },
+              "ex": { "text": "Die Äpfel sind heute billig.", "tr": { "en": "The apples are cheap today.", "vi": "Hôm nay táo rẻ." } } }
+          ],
+          "exercises": [
+            { "kind": "choice", "skill": "reading", "prompt": "translate", "meaning": { "en": "the cheese", "vi": "phô mai" },
+              "options": ["der Käse", "das Brot", "das Ei", "das Fleisch"], "answer": 0 },
+            { "kind": "gap", "skill": "writing", "prompt": "gap", "text": "Was ___ das Brot?",
+              "hint": { "en": "How much is the bread?", "vi": "Bánh mì giá bao nhiêu?" }, "options": ["kostet", "kosten", "koste"], "answer": 0 },
+            { "kind": "article", "skill": "writing", "prompt": "article", "text": "___ Apfel",
+              "hint": { "en": "the apple", "vi": "quả táo" }, "options": ["der", "die", "das"], "answer": 0,
+              "note": { "en": "der Apfel, die Äpfel", "vi": "der Apfel, die Äpfel", "de": "der Apfel, die Äpfel" } },
+            { "kind": "article", "skill": "writing", "prompt": "article", "text": "___ Ei",
+              "hint": { "en": "the egg", "vi": "quả trứng" }, "options": ["der", "die", "das"], "answer": 2 },
+            { "kind": "choice", "skill": "reading", "prompt": "meaning", "text": "teuer",
+              "options": [
+                { "en": "expensive", "vi": "đắt" },
+                { "en": "cheap", "vi": "rẻ" },
+                { "en": "tasty", "vi": "ngon" }
+              ], "answer": 0 },
+            { "kind": "build", "skill": "writing", "prompt": "build", "meaning": { "en": "I go shopping on Saturday.", "vi": "Tôi đi mua sắm vào thứ Bảy." },
+              "options": ["ein", "Samstag", "Ich", "am", "kaufe", "."], "answer": ["Ich", "kaufe", "am", "Samstag", "ein", "."],
+              "note": {
+                "en": "einkaufen is separable: the \"ein\" goes to the end.",
+                "vi": "einkaufen là động từ tách được: \"ein\" đứng ở cuối câu.",
+                "de": "einkaufen ist trennbar: „ein“ steht am Satzende."
+              } },
+            { "kind": "listen", "skill": "listening", "prompt": "listen", "text": "Ein Kilo Äpfel, bitte.",
+              "options": [
+                { "en": "A kilo of apples, please.", "vi": "Cho một ký táo." },
+                { "en": "One apple, please.", "vi": "Cho một quả táo." },
+                { "en": "A kilo of eggs, please.", "vi": "Cho một ký trứng." }
+              ], "answer": 0 }
+          ]
+        },
+        {
+          "title": "Prüfung 2",
+          "kind": "exam",
+          "subtitle": { "en": "Zone 2 test", "vi": "Kiểm tra khu 2", "de": "Test Zone 2" },
+          "description": {
+            "en": "An interchange checks everything from this zone. Pass with 80% to open the next zone and earn a ticket.",
+            "vi": "Trạm đổi tuyến kiểm tra mọi thứ trong khu này. Đạt 80% để mở khu tiếp theo và nhận một vé.",
+            "de": "Ein Umsteigebahnhof prüft alles aus dieser Zone. Mit 80 % öffnest du die nächste Zone und bekommst ein Ticket."
+          },
+          "minutes": 14,
+          "exercises": [
+            { "kind": "gap", "skill": "writing", "prompt": "gap", "text": "Wann ___ der Zug in Berlin an?",
+              "hint": { "en": "When does the train arrive in Berlin?", "vi": "Khi nào tàu đến Berlin?" },
+              "options": ["kommt", "kommen", "ankommt"], "answer": 0,
+              "note": {
+                "en": "ankommen is separable: kommt … an.",
+                "vi": "ankommen là động từ tách được: kommt … an.",
+                "de": "ankommen ist trennbar: kommt … an."
+              } },
+            { "kind": "choice", "skill": "reading", "prompt": "translate", "meaning": { "en": "the price", "vi": "giá" },
+              "options": ["der Preis", "die Rechnung", "das Kilo", "der Fahrplan"], "answer": 0 },
+            { "kind": "listen", "skill": "listening", "prompt": "listen", "text": "Wir möchten zahlen, bitte.",
+              "options": [
+                { "en": "We would like to pay, please.", "vi": "Chúng tôi muốn thanh toán." },
+                { "en": "We would like to order, please.", "vi": "Chúng tôi muốn gọi món." },
+                { "en": "We would like to count, please.", "vi": "Chúng tôi muốn đếm." }
+              ], "answer": 0 },
+            { "kind": "article", "skill": "writing", "prompt": "article", "text": "___ Haltestelle",
+              "hint": { "en": "the stop", "vi": "trạm dừng" }, "options": ["der", "die", "das"], "answer": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Zu Hause",
+      "stations": [
+        {
+          "title": "Meine Wohnung",
+          "subtitle": { "en": "Rooms and furniture", "vi": "Phòng và đồ nội thất", "de": "Zimmer und Möbel" },
+          "description": {
+            "en": "Name the rooms of your flat and the furniture in them, and say where things are.",
+            "vi": "Gọi tên các phòng trong căn hộ và đồ nội thất trong đó, và nói đồ vật nằm ở đâu.",
+            "de": "Benenne die Zimmer deiner Wohnung und die Möbel darin und sag, wo etwas steht."
+          },
+          "minutes": 7,
+          "words": [
+            { "lemma": "Wohnung", "article": "die", "pos": "noun", "ipa": "[ˈvoːnʊŋ]", "forms": { "plural": "die Wohnungen" },
+              "tr": { "en": "the flat, the apartment", "vi": "căn hộ" },
+              "ex": { "text": "Meine Wohnung hat drei Zimmer.", "tr": { "en": "My flat has three rooms.", "vi": "Căn hộ của tôi có ba phòng." } } },
+            { "lemma": "Zimmer", "article": "das", "pos": "noun", "ipa": "[ˈtsɪmɐ]", "forms": { "plural": "die Zimmer" },
+              "tr": { "en": "the room", "vi": "căn phòng" },
+              "ex": { "text": "Das Zimmer ist hell.", "tr": { "en": "The room is bright.", "vi": "Căn phòng sáng sủa." } } },
+            { "lemma": "Küche", "article": "die", "pos": "noun", "ipa": "[ˈkʏçə]", "forms": { "plural": "die Küchen" },
+              "tr": { "en": "the kitchen", "vi": "nhà bếp" },
+              "ex": { "text": "Wir kochen in der Küche.", "tr": { "en": "We cook in the kitchen.", "vi": "Chúng tôi nấu ăn trong bếp." } } },
+            { "lemma": "Bad", "article": "das", "pos": "noun", "ipa": "[baːt]", "forms": { "plural": "die Bäder" },
+              "tr": { "en": "the bathroom", "vi": "phòng tắm" },
+              "ex": { "text": "Das Bad ist klein.", "tr": { "en": "The bathroom is small.", "vi": "Phòng tắm nhỏ." } } },
+            { "lemma": "Schlafzimmer", "article": "das", "pos": "noun", "ipa": "[ˈʃlaːfˌtsɪmɐ]", "forms": { "plural": "die Schlafzimmer", "builtFrom": "schlafen + das Zimmer" },
+              "tr": { "en": "the bedroom", "vi": "phòng ngủ" },
+              "ex": { "text": "Das Schlafzimmer ist ruhig.", "tr": { "en": "The bedroom is quiet.", "vi": "Phòng ngủ yên tĩnh." } } },
+            { "lemma": "Wohnzimmer", "article": "das", "pos": "noun", "ipa": "[ˈvoːnˌtsɪmɐ]", "forms": { "plural": "die Wohnzimmer", "builtFrom": "wohnen + das Zimmer" },
+              "tr": { "en": "the living room", "vi": "phòng khách" },
+              "ex": { "text": "Im Wohnzimmer steht ein Sofa.", "tr": { "en": "There is a sofa in the living room.", "vi": "Trong phòng khách có một chiếc ghế sofa." } } },
+            { "lemma": "Tisch", "article": "der", "pos": "noun", "ipa": "[tɪʃ]", "forms": { "plural": "die Tische" },
+              "tr": { "en": "the table", "vi": "cái bàn" },
+              "ex": { "text": "Das Buch liegt auf dem Tisch.", "tr": { "en": "The book is on the table.", "vi": "Quyển sách nằm trên bàn." } } },
+            { "lemma": "Stuhl", "article": "der", "pos": "noun", "ipa": "[ʃtuːl]", "forms": { "plural": "die Stühle" },
+              "tr": { "en": "the chair", "vi": "cái ghế" },
+              "ex": { "text": "Wir brauchen noch zwei Stühle.", "tr": { "en": "We need two more chairs.", "vi": "Chúng ta cần thêm hai cái ghế." } } },
+            { "lemma": "Bett", "article": "das", "pos": "noun", "ipa": "[bɛt]", "forms": { "plural": "die Betten" },
+              "tr": { "en": "the bed", "vi": "cái giường" },
+              "ex": { "text": "Das Bett ist sehr bequem.", "tr": { "en": "The bed is very comfortable.", "vi": "Cái giường rất êm." } } },
+            { "lemma": "Schrank", "article": "der", "pos": "noun", "ipa": "[ʃʁaŋk]", "forms": { "plural": "die Schränke" },
+              "tr": { "en": "the cupboard, the wardrobe", "vi": "cái tủ" },
+              "ex": { "text": "Die Teller sind im Schrank.", "tr": { "en": "The plates are in the cupboard.", "vi": "Đĩa ở trong tủ." } } },
+            { "lemma": "Sofa", "article": "das", "pos": "noun", "ipa": "[ˈzoːfa]", "forms": { "plural": "die Sofas" },
+              "tr": { "en": "the sofa", "vi": "ghế sofa" },
+              "ex": { "text": "Die Katze schläft auf dem Sofa.", "tr": { "en": "The cat is sleeping on the sofa.", "vi": "Con mèo đang ngủ trên ghế sofa." } } },
+            { "lemma": "Lampe", "article": "die", "pos": "noun", "ipa": "[ˈlampə]", "forms": { "plural": "die Lampen" },
+              "tr": { "en": "the lamp", "vi": "cái đèn" },
+              "ex": { "text": "Die Lampe ist neu.", "tr": { "en": "The lamp is new.", "vi": "Cái đèn còn mới." } } },
+            { "lemma": "Fenster", "article": "das", "pos": "noun", "ipa": "[ˈfɛnstɐ]", "forms": { "plural": "die Fenster" },
+              "tr": { "en": "the window", "vi": "cửa sổ" },
+              "ex": { "text": "Mach bitte das Fenster auf.", "tr": { "en": "Please open the window.", "vi": "Làm ơn mở cửa sổ ra." } } },
+            { "lemma": "Tür", "article": "die", "pos": "noun", "ipa": "[tyːɐ̯]", "forms": { "plural": "die Türen" },
+              "tr": { "en": "the door", "vi": "cửa ra vào" },
+              "ex": { "text": "Die Tür ist zu.", "tr": { "en": "The door is closed.", "vi": "Cửa đang đóng." } } },
+            { "lemma": "Balkon", "article": "der", "pos": "noun", "ipa": "[balˈkoːn]", "forms": { "plural": "die Balkone" },
+              "tr": { "en": "the balcony", "vi": "ban công" },
+              "ex": { "text": "Wir frühstücken auf dem Balkon.", "tr": { "en": "We have breakfast on the balcony.", "vi": "Chúng tôi ăn sáng ở ban công." } } }
+          ],
+          "exercises": [
+            { "kind": "choice", "skill": "reading", "prompt": "translate", "meaning": { "en": "the kitchen", "vi": "nhà bếp" },
+              "options": ["die Küche", "das Bad", "das Zimmer", "der Balkon"], "answer": 0 },
+            { "kind": "article", "skill": "writing", "prompt": "article", "text": "___ Zimmer",
+              "hint": { "en": "the room", "vi": "căn phòng" }, "options": ["der", "die", "das"], "answer": 2 },
+            { "kind": "article", "skill": "writing", "prompt": "article", "text": "___ Wohnzimmer",
+              "hint": { "en": "the living room", "vi": "phòng khách" }, "options": ["der", "die", "das"], "answer": 2,
+              "note": {
+                "en": "A compound noun takes the article of its last part: das Zimmer → das Wohnzimmer.",
+                "vi": "Danh từ ghép lấy mạo từ của thành phần cuối: das Zimmer → das Wohnzimmer.",
+                "de": "Komposita haben den Artikel des letzten Wortes: das Zimmer → das Wohnzimmer."
+              } },
+            { "kind": "article", "skill": "writing", "prompt": "article", "text": "___ Tür",
+              "hint": { "en": "the door", "vi": "cửa ra vào" }, "options": ["der", "die", "das"], "answer": 1 },
+            { "kind": "gap", "skill": "writing", "prompt": "gap", "text": "Das Buch liegt auf dem ___.",
+              "hint": { "en": "The book is on the table.", "vi": "Quyển sách nằm trên bàn." }, "options": ["Tisch", "Fenster", "Bad"], "answer": 0 },
+            { "kind": "build", "skill": "writing", "prompt": "build", "meaning": { "en": "My flat has three rooms.", "vi": "Căn hộ của tôi có ba phòng." },
+              "options": ["drei", "Meine", "Zimmer", "hat", "Wohnung", "."], "answer": ["Meine", "Wohnung", "hat", "drei", "Zimmer", "."] },
+            { "kind": "listen", "skill": "listening", "prompt": "listen", "text": "Im Wohnzimmer steht ein Sofa.",
+              "options": [
+                { "en": "There is a sofa in the living room.", "vi": "Trong phòng khách có một chiếc ghế sofa." },
+                { "en": "There is a bed in the bedroom.", "vi": "Trong phòng ngủ có một cái giường." },
+                { "en": "There is a table in the kitchen.", "vi": "Trong bếp có một cái bàn." }
+              ], "answer": 0 }
+          ]
+        },
+        {
+          "title": "Der Alltag",
+          "subtitle": { "en": "Daily routine, separable verbs", "vi": "Sinh hoạt hằng ngày, động từ tách được", "de": "Tagesablauf, trennbare Verben" },
+          "description": {
+            "en": "Talk about your day from getting up to falling asleep, and learn where the separable part of a verb goes. Ends with a short speaking drill.",
+            "vi": "Kể về một ngày của bạn từ lúc thức dậy đến khi đi ngủ, và học xem phần tách được của động từ đứng ở đâu. Kết thúc bằng một bài luyện nói ngắn.",
+            "de": "Erzähl von deinem Tag vom Aufstehen bis zum Einschlafen und lerne, wo der trennbare Teil eines Verbs steht. Am Ende gibt es eine kurze Sprechübung."
+          },
+          "minutes": 8,
+          "drill": "speaking",
+          "words": [
+            { "lemma": "aufstehen", "pos": "verb", "ipa": "[ˈaʊ̯fˌʃteːən]", "forms": { "past": "stand auf, ist aufgestanden" },
+              "tr": { "en": "to get up", "vi": "thức dậy" },
+              "ex": { "text": "Ich stehe um sieben Uhr auf.", "tr": { "en": "I get up at seven.", "vi": "Tôi thức dậy lúc bảy giờ." } } },
+            { "lemma": "frühstücken", "pos": "verb", "ipa": "[ˈfʁyːˌʃtʏkn̩]", "forms": { "past": "frühstückte, hat gefrühstückt" },
+              "tr": { "en": "to have breakfast", "vi": "ăn sáng" },
+              "ex": { "text": "Wir frühstücken zusammen.", "tr": { "en": "We have breakfast together.", "vi": "Chúng tôi ăn sáng cùng nhau." } } },
+            { "lemma": "anfangen", "pos": "verb", "ipa": "[ˈanˌfaŋən]", "forms": { "past": "fing an, hat angefangen" },
+              "tr": { "en": "to begin, to start", "vi": "bắt đầu" },
+              "ex": { "text": "Der Kurs fängt um neun Uhr an.", "tr": { "en": "The course starts at nine.", "vi": "Khóa học bắt đầu lúc chín giờ." } } },
+            { "lemma": "anrufen", "pos": "verb", "ipa": "[ˈanˌʁuːfn̩]", "forms": { "past": "rief an, hat angerufen" },
+              "tr": { "en": "to call (on the phone)", "vi": "gọi điện" },
+              "ex": { "text": "Ich rufe dich heute Abend an.", "tr": { "en": "I'll call you this evening.", "vi": "Tối nay tôi sẽ gọi cho bạn." } } },
+            { "lemma": "aufräumen", "pos": "verb", "ipa": "[ˈaʊ̯fˌʁɔɪ̯mən]", "forms": { "past": "räumte auf, hat aufgeräumt" },
+              "tr": { "en": "to tidy up", "vi": "dọn dẹp" },
+              "ex": { "text": "Am Sonntag räume ich die Wohnung auf.", "tr": { "en": "On Sunday I tidy up the flat.", "vi": "Chủ nhật tôi dọn dẹp căn hộ." } } },
+            { "lemma": "fernsehen", "pos": "verb", "ipa": "[ˈfɛʁnˌzeːən]", "forms": { "past": "sah fern, hat ferngesehen" },
+              "tr": { "en": "to watch TV", "vi": "xem tivi" },
+              "ex": { "text": "Abends sehen wir fern.", "tr": { "en": "We watch TV in the evening.", "vi": "Buổi tối chúng tôi xem tivi." } } },
+            { "lemma": "einschlafen", "pos": "verb", "ipa": "[ˈaɪ̯nˌʃlaːfn̩]", "forms": { "past": "schlief ein, ist eingeschlafen" },
+              "tr": { "en": "to fall asleep", "vi": "ngủ thiếp đi" },
+              "ex": { "text": "Das Baby schläft schnell ein.", "tr": { "en": "The baby falls asleep quickly.", "vi": "Em bé ngủ thiếp đi rất nhanh." } } },
+            { "lemma": "arbeiten", "pos": "verb", "ipa": "[ˈaʁbaɪ̯tn̩]", "forms": { "past": "arbeitete, hat gearbeitet" },
+              "tr": { "en": "to work", "vi": "làm việc" },
+              "ex": { "text": "Sie arbeitet in einem Büro.", "tr": { "en": "She works in an office.", "vi": "Cô ấy làm việc trong một văn phòng." } } },
+            { "lemma": "kochen", "pos": "verb", "ipa": "[ˈkɔxn̩]", "forms": { "past": "kochte, hat gekocht" },
+              "tr": { "en": "to cook", "vi": "nấu ăn" },
+              "ex": { "text": "Heute koche ich Suppe.", "tr": { "en": "Today I'm cooking soup.", "vi": "Hôm nay tôi nấu súp." } } },
+            { "lemma": "Arbeit", "article": "die", "pos": "noun", "ipa": "[ˈaʁbaɪ̯t]", "forms": { "plural": "die Arbeiten" },
+              "tr": { "en": "the work, the job", "vi": "công việc" },
+              "ex": { "text": "Nach der Arbeit gehe ich einkaufen.", "tr": { "en": "After work I go shopping.", "vi": "Sau giờ làm tôi đi mua sắm." } } },
+            { "lemma": "Feierabend", "article": "der", "pos": "noun", "ipa": "[ˈfaɪ̯ɐˌʔaːbn̩t]", "forms": { "plural": "die Feierabende", "builtFrom": "feiern + der Abend" },
+              "tr": { "en": "the end of the working day", "vi": "giờ tan làm" },
+              "ex": { "text": "Endlich Feierabend!", "tr": { "en": "Finally done for the day!", "vi": "Cuối cùng cũng tan làm!" } } },
+            { "lemma": "Frühstück", "article": "das", "pos": "noun", "ipa": "[ˈfʁyːˌʃtʏk]", "forms": { "plural": "die Frühstücke" },
+              "tr": { "en": "the breakfast", "vi": "bữa sáng" },
+              "ex": { "text": "Das Frühstück ist fertig.", "tr": { "en": "Breakfast is ready.", "vi": "Bữa sáng đã sẵn sàng." } } }
+          ],
+          "exercises": [
+            { "kind": "gap", "skill": "writing", "prompt": "gap", "text": "Ich stehe um sieben Uhr ___.",
+              "hint": { "en": "I get up at seven.", "vi": "Tôi thức dậy lúc bảy giờ." }, "options": ["auf", "an", "ein"], "answer": 0,
+              "note": {
+                "en": "Separable verbs split: the prefix goes to the end of the sentence.",
+                "vi": "Động từ tách được bị tách ra: tiền tố đứng ở cuối câu.",
+                "de": "Trennbare Verben: Das Präfix steht am Satzende."
+              } },
+            { "kind": "build", "skill": "writing", "prompt": "build", "meaning": { "en": "The course starts at nine.", "vi": "Khóa học bắt đầu lúc chín giờ." },
+              "options": ["an", "Uhr", "Der", "um", "fängt", "Kurs", "neun", "."], "answer": ["Der", "Kurs", "fängt", "um", "neun", "Uhr", "an", "."] },
+            { "kind": "choice", "skill": "reading", "prompt": "translate", "meaning": { "en": "to fall asleep", "vi": "ngủ thiếp đi" },
+              "options": ["einschlafen", "aufstehen", "fernsehen", "aufräumen"], "answer": 0 },
+            { "kind": "choice", "skill": "reading", "prompt": "meaning", "text": "der Feierabend",
+              "options": [
+                { "en": "the end of the working day", "vi": "giờ tan làm" },
+                { "en": "a public holiday", "vi": "ngày lễ" },
+                { "en": "the weekend", "vi": "cuối tuần" }
+              ], "answer": 0 },
+            { "kind": "article", "skill": "writing", "prompt": "article", "text": "___ Frühstück",
+              "hint": { "en": "the breakfast", "vi": "bữa sáng" }, "options": ["der", "die", "das"], "answer": 2 },
+            { "kind": "gap", "skill": "writing", "prompt": "gap", "text": "Abends ___ wir fern.",
+              "hint": { "en": "We watch TV in the evening.", "vi": "Buổi tối chúng tôi xem tivi." }, "options": ["sehen", "sieht", "seht"], "answer": 0,
+              "note": {
+                "en": "When a time word comes first, the verb still comes second: Abends sehen wir …",
+                "vi": "Khi trạng từ chỉ thời gian đứng đầu câu, động từ vẫn ở vị trí thứ hai: Abends sehen wir …",
+                "de": "Auch nach einer Zeitangabe am Satzanfang steht das Verb an zweiter Stelle."
+              } },
+            { "kind": "listen", "skill": "listening", "prompt": "listen", "text": "Ich rufe dich heute Abend an.",
+              "options": [
+                { "en": "I'll call you this evening.", "vi": "Tối nay tôi sẽ gọi cho bạn." },
+                { "en": "I'll visit you this evening.", "vi": "Tối nay tôi sẽ đến thăm bạn." },
+                { "en": "I called you yesterday evening.", "vi": "Tối qua tôi đã gọi cho bạn." }
+              ], "answer": 0 }
+          ]
+        },
+        {
+          "title": "Prüfung 3",
+          "kind": "exam",
+          "subtitle": { "en": "Zone 3 test", "vi": "Kiểm tra khu 3", "de": "Test Zone 3" },
+          "description": {
+            "en": "An interchange checks everything from this zone. Pass with 80% to open the next zone and earn a ticket.",
+            "vi": "Trạm đổi tuyến kiểm tra mọi thứ trong khu này. Đạt 80% để mở khu tiếp theo và nhận một vé.",
+            "de": "Ein Umsteigebahnhof prüft alles aus dieser Zone. Mit 80 % öffnest du die nächste Zone und bekommst ein Ticket."
+          },
+          "minutes": 14,
+          "exercises": [
+            { "kind": "gap", "skill": "writing", "prompt": "gap", "text": "Wann ___ du morgen auf?",
+              "hint": { "en": "When are you getting up tomorrow?", "vi": "Ngày mai bạn dậy lúc mấy giờ?" }, "options": ["stehst", "steht", "stehe"], "answer": 0 },
+            { "kind": "article", "skill": "writing", "prompt": "article", "text": "___ Schlafzimmer",
+              "hint": { "en": "the bedroom", "vi": "phòng ngủ" }, "options": ["der", "die", "das"], "answer": 2 },
+            { "kind": "article", "skill": "writing", "prompt": "article", "text": "___ Küche",
+              "hint": { "en": "the kitchen", "vi": "nhà bếp" }, "options": ["der", "die", "das"], "answer": 1 },
+            { "kind": "article", "skill": "writing", "prompt": "article", "text": "___ Schrank",
+              "hint": { "en": "the cupboard", "vi": "cái tủ" }, "options": ["der", "die", "das"], "answer": 0 },
+            { "kind": "choice", "skill": "reading", "prompt": "translate", "meaning": { "en": "to tidy up", "vi": "dọn dẹp" },
+              "options": ["aufräumen", "anrufen", "anfangen", "aufstehen"], "answer": 0 },
+            { "kind": "build", "skill": "writing", "prompt": "build", "meaning": { "en": "On Sunday I tidy up the flat.", "vi": "Chủ nhật tôi dọn dẹp căn hộ." },
+              "options": ["auf", "Wohnung", "Am", "räume", "die", "Sonntag", "ich", "."], "answer": ["Am", "Sonntag", "räume", "ich", "die", "Wohnung", "auf", "."] },
+            { "kind": "listen", "skill": "listening", "prompt": "listen", "text": "Wir frühstücken auf dem Balkon.",
+              "options": [
+                { "en": "We have breakfast on the balcony.", "vi": "Chúng tôi ăn sáng ở ban công." },
+                { "en": "We have breakfast in the kitchen.", "vi": "Chúng tôi ăn sáng trong bếp." },
+                { "en": "We have dinner on the balcony.", "vi": "Chúng tôi ăn tối ở ban công." }
+              ], "answer": 0 },
+            { "kind": "choice", "skill": "reading", "prompt": "meaning", "text": "das Fenster",
+              "options": [
+                { "en": "the window", "vi": "cửa sổ" },
+                { "en": "the door", "vi": "cửa ra vào" },
+                { "en": "the lamp", "vi": "cái đèn" }
+              ], "answer": 0 }
+          ]
+        }
+      ]
+    }
+  ]
+}
