@@ -1,0 +1,71 @@
+using Learner.Lines;
+
+namespace Glossodos.Learner.Tests;
+
+public sealed class StationStatesTests
+{
+    // Two zones: three lessons and an exam, then two lessons and an exam.
+    private static readonly CourseOutline Line = new("de-a1",
+    [
+        new("a", "z1", 1, "lesson", 1),
+        new("b", "z1", 1, "lesson", 2),
+        new("c", "z1", 1, "lesson", 3),
+        new("exam-1", "z1", 1, "exam", 4),
+        new("d", "z2", 2, "lesson", 5),
+        new("e", "z2", 2, "lesson", 6),
+        new("exam-2", "z2", 2, "exam", 7),
+    ]);
+
+    private static string States(LineStates line) => string.Join(" ", line.Stations.Select(s => s.State[0]));
+
+    [Fact]
+    public void ANewLearnerIsAtTheFirstStation()
+    {
+        var line = StationStates.Compute(Line, "a", completed: false);
+        Assert.Equal("n l l l l l l", States(line));
+        Assert.Equal("a", line.CurrentStationId);
+        Assert.Equal(new LineSummary(0, 7, 0, 2, 7), line.Summary);
+    }
+
+    [Fact]
+    public void StationsBeforeTheCurrentOneAreDoneAndExamsCountAsInterchanges()
+    {
+        var line = StationStates.Compute(Line, "e", completed: false);
+        Assert.Equal("d d d d d n l", States(line));
+        Assert.Equal(new LineSummary(5, 7, 1, 2, 2), line.Summary);
+    }
+
+    [Fact]
+    public void TheLastStationCanBeNow()
+    {
+        var line = StationStates.Compute(Line, "exam-2", completed: false);
+        Assert.Equal("d d d d d d n", States(line));
+        Assert.Equal(new LineSummary(6, 7, 1, 2, 1), line.Summary);
+    }
+
+    [Fact]
+    public void ACompletedLineIsAllDone()
+    {
+        var line = StationStates.Compute(Line, "exam-2", completed: true);
+        Assert.Equal("d d d d d d d", States(line));
+        Assert.Null(line.CurrentStationId);
+        Assert.Equal(new LineSummary(7, 7, 2, 2, 0), line.Summary);
+    }
+
+    [Fact]
+    public void AStationThatLeftTheLineRestartsAtTheFirst()
+    {
+        var line = StationStates.Compute(Line, "gone", completed: false);
+        Assert.Equal("a", line.CurrentStationId);
+        Assert.Equal(0, line.Summary.StationsDone);
+    }
+
+    [Theory]
+    [InlineData("b", true, "done")]
+    [InlineData("c", true, "now")]
+    [InlineData("exam-1", false, AccessReason.Locked)]
+    [InlineData("exam-2", false, AccessReason.Locked)]
+    [InlineData("elsewhere", false, AccessReason.NotOnLine)]
+    public void OnlyDoneAndNowStationsCanBeStarted(string station, bool allowed, string reason) =>
+        Assert.Equal(new StationAccess(allowed, reason), StationStates.Access(Line, "c", completed: false, station));
+}

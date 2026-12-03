@@ -3,6 +3,7 @@ using Glossodos.Messaging;
 using Learner.Data;
 using Learner.Events;
 using Learner.Events.Identity;
+using Learner.Lines;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -17,6 +18,10 @@ builder.Services.AddEventConsumer<LearnerDbContext>("identity", "learner")
     .Handle<AccountDeleted, AccountDeletedHandler>();
 builder.AddJwtAuthentication();
 builder.Services.AddOpenApi();
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddMemoryCache();
+// Line outlines and station facts from catalog's internal endpoints (shared secret).
+builder.Services.AddHttpClient<CatalogClient>(c => c.BaseAddress = new Uri("https+http://catalog/")).AddInternalSecret();
 
 var app = builder.Build();
 
@@ -43,6 +48,8 @@ app.MapGet("/me", async (ClaimsPrincipal user, LearnerDbContext db, Cancellation
         ? Results.Ok(new LearnerResponse(learner.UserId, learner.PassNumber, learner.DisplayName, learner.NativeLanguage, learner.UiLanguage, learner.CreatedAt))
         : Results.NotFound())
     .RequireAuthorization();
+
+app.MapEnrollmentEndpoints();
 
 // Development-only test endpoint: publishes a learner.ping event through the outbox.
 if (app.Environment.IsDevelopment())

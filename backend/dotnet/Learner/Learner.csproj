@@ -11,6 +11,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="Glossodos.Learner.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\aspire\Glossodos.ServiceDefaults\Glossodos.ServiceDefaults.csproj" />
     <ProjectReference Include="..\Glossodos.Messaging\Glossodos.Messaging.csproj" />
   </ItemGroup>

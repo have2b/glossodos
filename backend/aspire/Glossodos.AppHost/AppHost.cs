@@ -50,6 +50,8 @@ var catalog = builder.AddDotnetProject("catalog", "../../dotnet/Catalog")
 var learner = builder.AddDotnetProject("learner", "../../dotnet/Learner")
     .WithReference(learnerDb).WaitFor(learnerDb)
     .WithReference(nats).WaitFor(nats)
+    // Line outlines (station order) for enrollments and station states.
+    .WithReference(catalog).WaitFor(catalog)
     .WithEnvironment("Auth__Issuer", issuer).WaitFor(identity)
     .WithEnvironment("Internal__Secret", internalSecret)
     .WithHttpHealthCheck("/health");

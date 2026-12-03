@@ -36,10 +36,15 @@ public sealed class UserRegisteredHandler(LearnerDbContext db) : IEventHandler<U
             """).ToListAsync(ct)).Single();
 }
 
+/// <summary>Removes everything learner keeps about the user: profile, enrollments and station progress.</summary>
 public sealed class AccountDeletedHandler(LearnerDbContext db) : IEventHandler<AccountDeleted>
 {
-    public async Task HandleAsync(AccountDeleted data, EventEnvelope envelope, CancellationToken ct) =>
+    public async Task HandleAsync(AccountDeleted data, EventEnvelope envelope, CancellationToken ct)
+    {
+        await db.StationProgress.Where(p => p.UserId == data.UserId).ExecuteDeleteAsync(ct);
+        await db.Enrollments.Where(e => e.UserId == data.UserId).ExecuteDeleteAsync(ct);
         await db.Learners.Where(l => l.UserId == data.UserId).ExecuteDeleteAsync(ct);
+    }
 }
 
 public static class PassNumber
