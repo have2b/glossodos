@@ -4,6 +4,7 @@
     <Project Path="aspire/Glossodos.ServiceDefaults/Glossodos.ServiceDefaults.csproj" />
   </Folder>
   <Folder Name="/dotnet/">
+    <Project Path="dotnet/Catalog/Catalog.csproj" />
     <Project Path="dotnet/Gateway/Gateway.csproj" />
     <Project Path="dotnet/Glossodos.Messaging/Glossodos.Messaging.csproj" />
     <Project Path="dotnet/Identity/Identity.csproj" />

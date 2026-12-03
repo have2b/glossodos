@@ -8,6 +8,7 @@ var identityDb = pg.AddDatabase("identitydb", databaseName: "identity");
 var gatewayDb = pg.AddDatabase("gatewaydb", databaseName: "gateway");
 var learnerDb = pg.AddDatabase("learnerdb", databaseName: "learner");
 var progressDb = pg.AddDatabase("progressdb", databaseName: "progress");
+var catalogDb = pg.AddDatabase("catalogdb", databaseName: "catalog");
 
 // Catches every email identity sends (password reset); open its UI from the dashboard.
 var mailpit = builder.AddContainer("mailpit", "axllent/mailpit", "v1.34")
@@ -39,6 +40,13 @@ var identity = builder.AddDotnetProject("identity", "../../dotnet/Identity")
 var issuer = identity.GetEndpoint("http");
 identity.WithEnvironment("Identity__Issuer", issuer);
 
+// Course content; seeds Deutsch A1 and English B1 on startup in development.
+var catalog = builder.AddDotnetProject("catalog", "../../dotnet/Catalog")
+    .WithReference(catalogDb).WaitFor(catalogDb)
+    .WithEnvironment("Auth__Issuer", issuer).WaitFor(identity)
+    .WithEnvironment("Internal__Secret", internalSecret)
+    .WithHttpHealthCheck("/health");
+
 var learner = builder.AddDotnetProject("learner", "../../dotnet/Learner")
     .WithReference(learnerDb).WaitFor(learnerDb)
     .WithReference(nats).WaitFor(nats)
@@ -67,6 +75,7 @@ var gateway = builder.AddDotnetProject("gateway", "../../dotnet/Gateway")
     .WithReference(gatewayDb).WaitFor(gatewayDb)
     .WithReference(identity).WaitFor(identity)
     .WithEnvironment("Auth__GatewayClientSecret", gatewayClientSecret)
+    .WithReference(catalog).WaitFor(catalog)
     .WithReference(learner).WaitFor(learner)
     // Executables can't be referenced directly; referencing the endpoint injects services__progress__http__0.
     .WithReference(progress.GetEndpoint("http")).WaitFor(progress)
