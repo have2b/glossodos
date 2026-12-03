@@ -1,7 +1,10 @@
-use std::time::Duration;
+use std::{sync::Arc, time::Duration};
 
 use axum::{Json, Router, extract::State, routing::get};
-use common::{config, db, events, http};
+use common::{
+    auth::{self, AuthUser},
+    config, db, events, http,
+};
 use serde::Deserialize;
 use sqlx::{PgPool, migrate::Migrator};
 
@@ -22,6 +25,7 @@ async fn main() -> anyhow::Result<()> {
     db::migrate(&pool, &MIGRATOR).await?;
     let nats = common::nats::connect(&config::nats_url("nats")?, &cfg.service_name).await?;
     let js = async_nats::jetstream::new(nats.clone());
+    let validator = Arc::new(auth::JwtValidator::new(auth::AuthConfig::from_env()?)?);
 
     // Progress publishes nothing yet, but its relay is ready for phase 5's events.
     tokio::spawn(events::run_outbox_relay(
@@ -32,10 +36,14 @@ async fn main() -> anyhow::Result<()> {
     ));
     tokio::spawn(consume_learner_events(pool.clone(), js));
 
+    // Every route needs a signed-in user (the extractor answers 401); health endpoints are added
+    // by `with_defaults`, outside this router.
     let app = Router::new()
-        .route("/", get(|| async { "Hello from progress" }))
+        .route("/", get(|_: AuthUser| async { "Hello from progress" }))
+        .route("/me", get(me))
         .route("/pings/count", get(pings_count))
-        .with_state(pool.clone());
+        .with_state(pool.clone())
+        .layer(auth::layer(validator));
     let app = http::with_defaults(
         app,
         http::Health {
@@ -81,7 +89,15 @@ async fn consume_learner_events(pool: PgPool, js: async_nats::jetstream::Context
     }
 }
 
-async fn pings_count(State(pool): State<PgPool>) -> Result<Json<serde_json::Value>, http::Problem> {
+/// Who the gateway says is calling (proves the forwarded token is accepted).
+async fn me(user: AuthUser) -> Json<serde_json::Value> {
+    Json(serde_json::json!({ "userId": user.id, "locale": user.locale }))
+}
+
+async fn pings_count(
+    _: AuthUser,
+    State(pool): State<PgPool>,
+) -> Result<Json<serde_json::Value>, http::Problem> {
     let count: i64 = sqlx::query_scalar("SELECT count(*) FROM pings_received")
         .fetch_one(&pool)
         .await?;
