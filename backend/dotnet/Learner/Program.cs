@@ -1,6 +1,8 @@
+using System.Security.Claims;
 using Glossodos.Messaging;
 using Learner.Data;
 using Learner.Events;
+using Learner.Events.Identity;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -10,6 +12,10 @@ builder.AddNpgsqlDbContext<LearnerDbContext>("learnerdb");
 builder.AddNatsClient("nats", configureOptions: NatsCredentials.Apply);
 builder.AddNatsJetStream();
 builder.Services.AddMessaging<LearnerDbContext>("learner");
+builder.Services.AddEventConsumer<LearnerDbContext>("identity", "learner")
+    .Handle<UserRegistered, UserRegisteredHandler>()
+    .Handle<AccountDeleted, AccountDeletedHandler>();
+builder.AddJwtAuthentication();
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
@@ -22,10 +28,21 @@ if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("Databas
     await scope.ServiceProvider.GetRequiredService<LearnerDbContext>().Database.MigrateAsync();
 }
 
+app.UseAuthentication();
+app.UseAuthorization();
+
 app.MapDefaultEndpoints();
 app.MapOpenApi();
 
-app.MapGet("/", () => "Hello from Learner");
+app.MapGet("/", () => "Hello from Learner").RequireAuthorization();
+
+// The signed-in learner. 404 until identity.user-registered has been handled (usually milliseconds).
+app.MapGet("/me", async (ClaimsPrincipal user, LearnerDbContext db, CancellationToken ct) =>
+    Guid.TryParse(user.FindFirstValue("sub"), out var id)
+        && await db.Learners.AsNoTracking().FirstOrDefaultAsync(l => l.UserId == id, ct) is { } learner
+        ? Results.Ok(new LearnerResponse(learner.UserId, learner.PassNumber, learner.DisplayName, learner.NativeLanguage, learner.UiLanguage, learner.CreatedAt))
+        : Results.NotFound())
+    .RequireAuthorization();
 
 // Development-only test endpoint: publishes a learner.ping event through the outbox.
 if (app.Environment.IsDevelopment())
@@ -41,3 +58,5 @@ if (app.Environment.IsDevelopment())
 await app.RunAsync();
 
 internal sealed record PingRequest(string? Message);
+
+internal sealed record LearnerResponse(Guid UserId, string PassNumber, string DisplayName, string NativeLanguage, string UiLanguage, DateTimeOffset Since);
