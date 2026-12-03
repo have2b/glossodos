@@ -8,7 +8,7 @@ using System.Text.RegularExpressions;
 namespace Glossodos.Integration.Tests;
 
 /// <summary>
-/// The whole backend from the AppHost (Postgres, NATS, Mailpit, identity, learner, progress, gateway),
+/// The whole backend from the AppHost (Postgres, NATS, Mailpit, identity, catalog, learner, progress, gateway),
 /// started once for all tests. Docker required. The Angular app is left out (tests talk to the gateway),
 /// and the data volumes too, so every run starts empty and never touches the dev database.
 /// </summary>
@@ -42,10 +42,29 @@ public sealed class AppFixture : IAsyncLifetime
 
         App = await builder.BuildAsync(cts.Token);
         await App.StartAsync(cts.Token);
-        foreach (var name in new[] { "identity", "learner", "progress", "gateway" })
+        foreach (var name in new[] { "identity", "catalog", "learner", "progress", "gateway" })
         {
             await App.ResourceNotifications.WaitForResourceHealthyAsync(name, cts.Token);
         }
+
+        InternalSecret = await builder.Resources.OfType<ParameterResource>()
+            .Single(p => p.Name == "internal-secret")
+            .GetValueAsync(cts.Token) ?? "";
+    }
+
+    /// <summary>The shared secret services send to each other's <c>/internal</c> endpoints.</summary>
+    public string InternalSecret { get; private set; } = "";
+
+    /// <summary>A client straight to a service's own HTTP endpoint (bypassing the gateway), optionally with the internal secret.</summary>
+    public HttpClient Direct(string service, bool withSecret = false)
+    {
+        var http = new HttpClient { BaseAddress = App.GetEndpoint(service, "http") };
+        if (withSecret)
+        {
+            http.DefaultRequestHeaders.Add("X-Glossodos-Internal", InternalSecret);
+        }
+
+        return http;
     }
 
     public async ValueTask DisposeAsync()
@@ -107,6 +126,14 @@ public sealed partial class Browser : IDisposable
     public string? SessionCookie => Cookies.GetCookies(_http.BaseAddress!)["__Host-glossodos"]?.Value;
 
     public Task<HttpResponseMessage> GetAsync(string path) => _http.GetAsync(path, TestContext.Current.CancellationToken);
+
+    /// <summary>A GET in a UI language, like the Angular build for that locale.</summary>
+    public Task<HttpResponseMessage> GetAsync(string path, string language)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Get, path);
+        request.Headers.AcceptLanguage.ParseAdd(language);
+        return _http.SendAsync(request, TestContext.Current.CancellationToken);
+    }
 
     public Task<HttpResponseMessage> SendAsync(HttpMethod method, string path, object? body = null, bool csrf = true)
     {
