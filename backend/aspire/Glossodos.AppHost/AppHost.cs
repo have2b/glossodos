@@ -4,13 +4,41 @@ var builder = DistributedApplication.CreateBuilder(args);
 var pg = builder.AddPostgres("pg").WithDataVolume().WithPgAdmin();
 var nats = builder.AddNats("nats").WithJetStream().WithDataVolume();
 
+var identityDb = pg.AddDatabase("identitydb", databaseName: "identity");
+var gatewayDb = pg.AddDatabase("gatewaydb", databaseName: "gateway");
 var learnerDb = pg.AddDatabase("learnerdb", databaseName: "learner");
 var progressDb = pg.AddDatabase("progressdb", databaseName: "progress");
 
+// Catches every email identity sends (password reset); open its UI from the dashboard.
+var mailpit = builder.AddContainer("mailpit", "axllent/mailpit", "v1.34")
+    .WithEndpoint(targetPort: 1025, name: "smtp", scheme: "tcp")
+    .WithHttpEndpoint(targetPort: 8025, name: "http");
+
+// Shared by identity (OpenIddict client secret) and the gateway. Generated once, kept in user secrets.
+var gatewayClientSecret = builder.AddParameter(
+    "gateway-client-secret", new GenerateParameterDefault { MinLength = 32, Special = false }, secret: true, persist: true);
+
+// The origin the browser uses (the Angular dev server): passkeys' relying party and links in emails.
+const string PublicOrigin = "http://localhost:3000";
+
 // .NET services
+var identity = builder.AddDotnetProject("identity", "../../dotnet/Identity")
+    .WithReference(identityDb).WaitFor(identityDb)
+    .WithReference(nats).WaitFor(nats)
+    .WaitFor(mailpit)
+    .WithEnvironment("Identity__PublicOrigin", PublicOrigin)
+    .WithEnvironment("Identity__GatewayClientSecret", gatewayClientSecret)
+    .WithEnvironment("Email__Smtp__Host", mailpit.GetEndpoint("smtp").Property(EndpointProperty.Host))
+    .WithEnvironment("Email__Smtp__Port", mailpit.GetEndpoint("smtp").Property(EndpointProperty.Port))
+    .WithHttpHealthCheck("/health");
+// Tokens name identity's own URL as issuer; services fetch its discovery document and keys from there.
+var issuer = identity.GetEndpoint("http");
+identity.WithEnvironment("Identity__Issuer", issuer);
+
 var learner = builder.AddDotnetProject("learner", "../../dotnet/Learner")
     .WithReference(learnerDb).WaitFor(learnerDb)
     .WithReference(nats).WaitFor(nats)
+    .WithEnvironment("Auth__Issuer", issuer).WaitFor(identity)
     .WithHttpHealthCheck("/health");
 
 // Rust services: plain `cargo run` (the CommunityToolkit Rust hosting lags behind Aspire's version).
@@ -27,9 +55,13 @@ var progress = builder.AddExecutable("progress", "cargo", "../../rust", "run", "
         return Task.CompletedTask;
     })
     .WithReference(progressDb).WaitFor(progressDb)
-    .WithReference(nats).WaitFor(nats);
+    .WithReference(nats).WaitFor(nats)
+    .WithEnvironment("Auth__Issuer", issuer).WaitFor(identity);
 
 var gateway = builder.AddDotnetProject("gateway", "../../dotnet/Gateway")
+    .WithReference(gatewayDb).WaitFor(gatewayDb)
+    .WithReference(identity).WaitFor(identity)
+    .WithEnvironment("Auth__GatewayClientSecret", gatewayClientSecret)
     .WithReference(learner).WaitFor(learner)
     // Executables can't be referenced directly; referencing the endpoint injects services__progress__http__0.
     .WithReference(progress.GetEndpoint("http")).WaitFor(progress)
