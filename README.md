@@ -92,7 +92,7 @@ Brevo. Each image builds from `backend/`: `docker build -f dotnet/Learner/Docker
 | Service | Environment variables |
 |---|---|
 | web (`frontend/`) | `NG_ALLOWED_HOSTS=<web host>`, `GATEWAY_URL=https://<gateway host>` (SSR proxies `/api`) |
-| identity | `ConnectionStrings__identitydb` (as for learner, `Database=identity`), `Database__MigrateOnStartup=true`, `ConnectionStrings__nats`, `NATS_CREDS_FILE`, `Identity__Issuer=https://<identity host>`, `Identity__PublicOrigin=https://<web host>`, `Identity__GatewayClientSecret` (secret), `Identity__SigningKeyFile=/etc/secrets/signing.pem`, `Identity__EncryptionKeyFile=/etc/secrets/encryption.pem`, `Email__Provider=brevo`, `Email__Brevo__ApiKey` (secret), `Email__From` (a verified Brevo sender) |
+| identity | `ConnectionStrings__identitydb` (as for learner, `Database=identity`), `Database__MigrateOnStartup=true`, `ConnectionStrings__nats`, `NATS_CREDS_FILE`, `Identity__Issuer=https://<identity host>`, `Identity__PublicOrigin=https://<web host>`, `Identity__GatewayClientSecret` (secret), `Identity__SigningKeyFile=/etc/secrets/signing.pem`, `Identity__EncryptionKeyFile=/etc/secrets/encryption.pem`, `Email__Provider=brevo`, `Email__Brevo__ApiKey` (secret), `Email__From` (a verified Brevo sender), `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true` (otherwise the discovery document behind Render's TLS proxy points at `http://…/jwks`, which the .NET services refuse) |
 | gateway | `services__identity__https__0`, `services__learner__https__0`, `services__progress__https__0` (`https://<host>` each), `ConnectionStrings__gatewaydb` (`Database=gateway`), `Database__MigrateOnStartup=true`, `Auth__GatewayClientSecret` (same value as identity's) |
 | learner | `ConnectionStrings__learnerdb=Host=<neon host>;Database=learner;Username=…;Password=…;SSL Mode=Require;GSS Encryption Mode=Disable`, `Database__MigrateOnStartup=true`, `ConnectionStrings__nats=tls://connect.ngs.global`, `NATS_CREDS_FILE=/etc/secrets/nats.creds`, `Auth__Issuer=https://<identity host>` |
 | progress | `DATABASE_URL=postgresql://…@<neon host>/progress?sslmode=require` (migrates on startup), `ConnectionStrings__nats`, `NATS_CREDS_FILE` as for learner, `Auth__Issuer` as for learner |
@@ -100,7 +100,8 @@ Brevo. Each image builds from `backend/`: `docker build -f dotnet/Learner/Docker
 `NATS_CREDS_FILE` points at the Synadia `.creds` file, added as a Render secret file named `nats.creds`.
 The signing and encryption keys are RSA private keys in PEM (`openssl genpkey -algorithm RSA -pkeyopt
 rsa_keygen_bits:2048`), added to identity as secret files. Learner and progress refuse to start without
-`Auth__Issuer`.
+`Auth__Issuer`. Brevo only accepts API calls from authorized IPs unless that check is deactivated for API
+keys (Settings → Security → Authorized IPs); Render's outbound addresses are shared, so deactivate it.
 
 Telemetry (traces, metrics, logs) goes to Grafana Cloud over OTLP/HTTP. Without these variables a service only logs
 to the console. Set them on identity, learner, progress and gateway:
