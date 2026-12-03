@@ -1,8 +1,11 @@
 import { Routes } from '@angular/router';
+import { authGuard, guestGuard } from './core/auth/auth.guards';
 
 // Titles show in the browser tab and the top bar (see PageTitleStrategy).
 const titles = {
   auth: $localize`:@@route.title.auth:Sign in`,
+  forgot: $localize`:@@route.title.forgot:Forgot password`,
+  reset: $localize`:@@route.title.reset:New password`,
   home: $localize`:@@route.title.home:Home`,
   lines: $localize`:@@route.title.lines:Lines`,
   review: $localize`:@@route.title.review:Review`,
@@ -19,11 +22,29 @@ export const routes: Routes = [
   {
     path: 'auth',
     title: titles.auth,
+    canActivate: [guestGuard],
     loadComponent: () =>
       import('./features/authentication/authentication').then((m) => m.Authentication),
   },
   {
+    path: 'auth/forgot',
+    title: titles.forgot,
+    loadComponent: () =>
+      import('./features/authentication/forgot-password/forgot-password').then(
+        (m) => m.ForgotPassword,
+      ),
+  },
+  {
+    path: 'auth/reset',
+    title: titles.reset,
+    loadComponent: () =>
+      import('./features/authentication/reset-password/reset-password').then(
+        (m) => m.ResetPassword,
+      ),
+  },
+  {
     path: '',
+    canMatch: [authGuard],
     loadComponent: () => import('./layout/app-shell/app-shell').then((m) => m.AppShell),
     children: [
       {

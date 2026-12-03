@@ -1,7 +1,10 @@
 import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { Router, provideRouter } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
+import { AuthService } from '../auth/auth.service';
+import { provideFakeAuth } from '../auth/testing';
 import { ApiError } from './api-error';
 import { apiInterceptor } from './api.interceptor';
 
@@ -12,6 +15,8 @@ describe('apiInterceptor', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
+        provideRouter([]),
+        provideFakeAuth(),
         provideHttpClient(withInterceptors([apiInterceptor])),
         provideHttpClientTesting(),
       ],
@@ -102,5 +107,38 @@ describe('apiInterceptor', () => {
     );
 
     expect(error).not.toBeInstanceOf(ApiError);
+  });
+
+  it('adds the CSRF header to state-changing API requests only', async () => {
+    const post = firstValueFrom(http.post('/api/auth/logout', {}));
+    const postReq = backend.expectOne('/api/auth/logout');
+    expect(postReq.request.headers.get('X-Glossodos-CSRF')).toBe('1');
+    postReq.flush(null);
+    await post;
+
+    await call('/api/home', (req) => {
+      expect(req.request.headers.has('X-Glossodos-CSRF')).toBe(false);
+      req.flush({});
+    });
+  });
+
+  it('on 401 from a service, ends the session and goes to sign-in with a return URL', async () => {
+    const router = TestBed.inject(Router);
+    vi.spyOn(router, 'url', 'get').mockReturnValue('/lines/a1');
+    const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+
+    await call('/api/learner/me', (req) => req.flush(null, { status: 401, statusText: 'x' }));
+
+    expect(TestBed.inject(AuthService).status()).toBe('signed-out');
+    expect(navigate).toHaveBeenCalledWith(['/auth'], { queryParams: { returnUrl: '/lines/a1' } });
+  });
+
+  it('leaves 401 from /api/auth alone (it means "not signed in", not "session ended")', async () => {
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate');
+
+    await call('/api/auth/me', (req) => req.flush(null, { status: 401, statusText: 'x' }));
+
+    expect(TestBed.inject(AuthService).status()).toBe('signed-in');
+    expect(navigate).not.toHaveBeenCalled();
   });
 });

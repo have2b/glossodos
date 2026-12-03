@@ -37,7 +37,7 @@ export class ApiError extends Error {
     message: string,
     readonly code: string | null = null,
     readonly fieldErrors: Readonly<Record<string, string[]>> = {},
-    /** From the Retry-After header on 429, in seconds. */
+    /** From the Retry-After header (429, and 403 locked-out), in seconds. */
     readonly retryAfter: number | null = null,
   ) {
     super(message);
@@ -53,7 +53,7 @@ export function toApiError(response: HttpErrorResponse): ApiError {
     problem?.detail || problem?.title || fallbackMessage(kind),
     problem?.code ?? null,
     problem?.errors ?? {},
-    kind === 'rate-limited' ? retryAfter(response.headers.get('Retry-After')) : null,
+    retryAfter(response.headers.get('Retry-After')),
   );
 }
 

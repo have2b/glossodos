@@ -5,6 +5,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { App } from './app';
 import { routes } from './app.routes';
 import { PageTitleStrategy } from './core/title/page-title.strategy';
+import { provideFakeAuth } from './core/auth/testing';
 
 describe('App routing', () => {
   let harness: RouterTestingHarness;
@@ -14,6 +15,7 @@ describe('App routing', () => {
       providers: [
         provideRouter(routes),
         { provide: TitleStrategy, useExisting: PageTitleStrategy },
+        provideFakeAuth(),
       ],
     });
     harness = await RouterTestingHarness.create();
@@ -35,13 +37,6 @@ describe('App routing', () => {
     expect(url()).toBe('/home');
   });
 
-  it('renders the authentication page outside the shell', async () => {
-    await harness.navigateByUrl('/auth');
-    const root = harness.routeNativeElement as HTMLElement;
-    expect(root.querySelector('#auth')).toBeTruthy();
-    expect(harness.fixture.nativeElement.querySelector('app-shell')).toBeNull();
-  });
-
   it.each([
     ['/home', 'app-home-page', 'Home'],
     ['/lines', 'app-lines-page', 'Lines'],
@@ -60,5 +55,24 @@ describe('App routing', () => {
     expect(el.querySelector('h1')?.textContent?.trim()).toBe(title);
     expect(TestBed.inject(PageTitleStrategy).pageTitle()).toBe(title);
     expect(TestBed.inject(Title).getTitle()).toBe(`${title} · Glossodos`);
+  });
+});
+
+describe('App routing, signed out', () => {
+  it('renders the authentication page outside the shell', async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter(routes),
+        { provide: TitleStrategy, useExisting: PageTitleStrategy },
+        provideFakeAuth(null),
+      ],
+    });
+    const harness = await RouterTestingHarness.create();
+
+    await harness.navigateByUrl('/auth');
+
+    const root = harness.routeNativeElement as HTMLElement;
+    expect(root.querySelector('#auth')).toBeTruthy();
+    expect(harness.fixture.nativeElement.querySelector('app-shell')).toBeNull();
   });
 });

@@ -32,7 +32,7 @@
         >Password</label
       >
       <a
-        href="#"
+        routerLink="/auth/forgot"
         class="hidden text-xs text-link underline lg:inline"
         i18n="@@signIn.forgotPassword"
         >Forgot password?</a
@@ -75,7 +75,10 @@
         }
       </p>
     }
-    <a href="#" class="mt-2 block text-right text-sm text-link underline lg:hidden">
+    <a
+      routerLink="/auth/forgot"
+      class="mt-2 block text-right text-sm text-link underline lg:hidden"
+    >
       <span i18n="@@signIn.forgotPassword">Forgot password?</span>
     </a>
   </div>
@@ -84,6 +87,10 @@
     <input type="checkbox" formControlName="remember" class="accent-ink size-4.5" />
     <span i18n="@@signIn.remember">Keep me signed in on this device</span>
   </label>
+
+  @if (error(); as message) {
+    <p role="alert" class="rounded-lg bg-bad-soft px-3 py-2 text-sm text-bad">{{ message }}</p>
+  }
 
   <button appButton type="submit" [disabled]="submitting()">
     @if (submitting()) {

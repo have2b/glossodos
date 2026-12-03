@@ -38,6 +38,10 @@
       <p class="mt-1 text-xs text-bad">
         @if (errors['required']) {
           <ng-container i18n="@@form.email.required">Email is required.</ng-container>
+        } @else if (errors['taken']) {
+          <ng-container i18n="@@auth.error.emailTaken"
+            >This email already has an account. Sign in instead.</ng-container
+          >
         } @else {
           <ng-container i18n="@@form.email.invalid">Enter a valid email address.</ng-container>
         }
@@ -98,6 +102,10 @@
       </p>
     }
   </div>
+
+  @if (error(); as message) {
+    <p role="alert" class="rounded-lg bg-bad-soft px-3 py-2 text-sm text-bad">{{ message }}</p>
+  }
 
   <button appButton type="submit" [disabled]="submitting()">
     @if (submitting()) {

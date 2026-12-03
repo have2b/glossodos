@@ -4,6 +4,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from '../../app.routes';
 import { PageTitleStrategy } from '../../core/title/page-title.strategy';
 import { initials } from './shell-data.service';
+import { provideFakeAuth } from '../../core/auth/testing';
 
 describe('AppShell', () => {
   let harness: RouterTestingHarness;
@@ -26,6 +27,7 @@ describe('AppShell', () => {
       providers: [
         provideRouter(routes),
         { provide: TitleStrategy, useExisting: PageTitleStrategy },
+        provideFakeAuth(),
       ],
     });
     harness = await RouterTestingHarness.create();
@@ -67,7 +69,7 @@ describe('AppShell', () => {
     expect(el.querySelector('app-top-bar header')?.textContent).toContain('Progress');
   });
 
-  it('shows the fixture data', async () => {
+  it('shows the signed-in user and the fixture data', async () => {
     await open('/home');
     const side = el.querySelector('app-side-nav')!.textContent!;
     const top = el.querySelector('app-top-bar')!.textContent!;
