@@ -18,6 +18,10 @@ var mailpit = builder.AddContainer("mailpit", "axllent/mailpit", "v1.34")
 var gatewayClientSecret = builder.AddParameter(
     "gateway-client-secret", new GenerateParameterDefault { MinLength = 32, Special = false }, secret: true, persist: true);
 
+// Shared by services that call each other's /internal endpoints (X-Glossodos-Internal header).
+var internalSecret = builder.AddParameter(
+    "internal-secret", new GenerateParameterDefault { MinLength = 32, Special = false }, secret: true, persist: true);
+
 // The origin the browser uses (the Angular dev server): passkeys' relying party and links in emails.
 const string PublicOrigin = "http://localhost:3000";
 
@@ -39,6 +43,7 @@ var learner = builder.AddDotnetProject("learner", "../../dotnet/Learner")
     .WithReference(learnerDb).WaitFor(learnerDb)
     .WithReference(nats).WaitFor(nats)
     .WithEnvironment("Auth__Issuer", issuer).WaitFor(identity)
+    .WithEnvironment("Internal__Secret", internalSecret)
     .WithHttpHealthCheck("/health");
 
 // Rust services: plain `cargo run` (the CommunityToolkit Rust hosting lags behind Aspire's version).

@@ -1,3 +1,4 @@
+using Gateway;
 using Gateway.Auth;
 using Gateway.Data;
 using Microsoft.AspNetCore.DataProtection;
@@ -76,6 +77,7 @@ if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("Databas
 }
 
 app.MapDefaultEndpoints();
+app.UseInternalPathBlock();
 app.UseCsrfHeaderCheck();
 app.UseAuthentication();
 app.UseRateLimiter();
