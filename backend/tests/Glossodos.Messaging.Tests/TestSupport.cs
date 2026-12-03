@@ -11,7 +11,16 @@ internal sealed record TestEvent(string Message) : IIntegrationEvent
 
 internal sealed class TestDbContext(DbContextOptions<TestDbContext> options) : DbContext(options)
 {
+    public DbSet<ReceivedTest> Received => Set<ReceivedTest>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder) => modelBuilder.ApplyMessaging();
+}
+
+/// <summary>A row a test handler writes, to check it commits (or not) with the inbox mark.</summary>
+internal sealed class ReceivedTest
+{
+    public Guid Id { get; set; }
+    public required string Message { get; set; }
 }
 
 /// <summary>Records publishes; can be told to fail or to answer "duplicate".</summary>

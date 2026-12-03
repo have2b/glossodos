@@ -31,8 +31,6 @@ public sealed partial class OutboxRelay<TDbContext>(
     ILogger<OutboxRelay<TDbContext>> logger) : BackgroundService
     where TDbContext : DbContext
 {
-    public static readonly ActivitySource ActivitySource = new("Glossodos.Messaging");
-
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         var settings = options.Value;
@@ -95,7 +93,7 @@ public sealed partial class OutboxRelay<TDbContext>(
         foreach (var message in batch)
         {
             ActivityContext.TryParse(message.Traceparent, null, out var parent);
-            using var activity = ActivitySource.StartActivity($"{message.Subject} publish", ActivityKind.Producer, parent);
+            using var activity = MessagingTelemetry.ActivitySource.StartActivity($"{message.Subject} publish", ActivityKind.Producer, parent);
             activity?.SetTag("messaging.system", "nats");
             activity?.SetTag("messaging.operation.type", "publish");
             activity?.SetTag("messaging.destination.name", message.Subject);

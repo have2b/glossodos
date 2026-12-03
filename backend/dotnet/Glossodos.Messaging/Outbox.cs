@@ -40,7 +40,7 @@ public static class Inbox
     {
         ArgumentNullException.ThrowIfNull(db);
         var inserted = await db.Database.ExecuteSqlAsync(
-            $"INSERT INTO inbox_messages (event_id, type, processed_at) VALUES ({eventId}, {type}, now()) ON CONFLICT DO NOTHING",
+            $"INSERT INTO inbox_messages (event_id, type, processed_at) VALUES ({eventId}, {type}, {DateTimeOffset.UtcNow}) ON CONFLICT DO NOTHING",
             ct);
         return inserted == 1;
     }
