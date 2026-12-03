@@ -10,6 +10,7 @@
     <Project Path="dotnet/Learner/Learner.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/Glossodos.Integration.Tests/Glossodos.Integration.Tests.csproj" />
     <Project Path="tests/Glossodos.Messaging.Tests/Glossodos.Messaging.Tests.csproj" />
   </Folder>
 </Solution>

@@ -30,8 +30,18 @@ dir = "{{config_root}}/frontend"
 run = "bun run test -- --watch=false"
 
 [tasks."test:dotnet"]
-description = ".NET tests"
-run = "dotnet test --solution backend/Glossodos.slnx"
+description = ".NET unit tests (integration tests: test:integration)"
+# Exit code 8 = "zero tests ran", from the integration test project once its tests are filtered out.
+run = 'dotnet test --solution backend/Glossodos.slnx -- --filter-not-trait "Category=Integration" --ignore-exit-code 8'
+
+[tasks."test:integration"]
+description = "End-to-end backend tests: starts the AppHost (without the web app) in Docker"
+# Build first, with few parallel jobs: compiling Rust and .NET while the stack starts can exhaust WSL's memory.
+run = [
+  "cd backend/rust && cargo build --bin progress --jobs 4",
+  "dotnet build backend/Glossodos.slnx -m:4",
+  "dotnet test --project backend/tests/Glossodos.Integration.Tests --no-build",
+]
 
 [tasks."test:rust"]
 description = "Rust tests (database tests too when DATABASE_URL is set)"

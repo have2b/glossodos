@@ -103,11 +103,59 @@ jobs:
       - name: Build
         run: dotnet build backend/Glossodos.slnx
 
+      # Unit tests only; the integration tests run in their own job (they need Docker and Rust).
+      # Exit code 8 = "zero tests ran" (the integration project, filtered out).
       - name: Test
-        run: dotnet test --solution backend/Glossodos.slnx --no-build
+        run: dotnet test --solution backend/Glossodos.slnx --no-build -- --filter-not-trait "Category=Integration" --ignore-exit-code 8
 
       - name: Format
         run: dotnet format backend/Glossodos.slnx --verify-no-changes --no-restore
+
+  # The whole backend from the AppHost (Postgres, NATS, Mailpit, identity, learner, progress,
+  # gateway) in Docker, with end-to-end auth tests through the gateway.
+  backend-integration:
+    name: Backend (integration)
+    needs: changes
+    if: needs.changes.outputs.dotnet == 'true' || needs.changes.outputs.rust == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CARGO_TERM_COLOR: always
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.100.1
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: backend/rust
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('backend/Directory.Packages.props', 'backend/**/*.csproj') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      # The AppHost starts progress with `cargo run`; building first keeps that out of the test timeout.
+      - name: Build progress
+        working-directory: backend/rust
+        run: cargo build --bin progress --locked
+
+      - name: Build
+        run: dotnet build backend/Glossodos.slnx
+
+      # The gateway's HTTPS endpoint uses the development certificate (tests don't need it trusted).
+      - name: Development certificate
+        run: dotnet dev-certs https
+
+      - name: Integration tests
+        run: dotnet test --project backend/tests/Glossodos.Integration.Tests --no-build
 
   backend-rust:
     name: Backend (Rust)
