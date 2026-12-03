@@ -1,6 +1,7 @@
 using Gateway;
 using Gateway.Auth;
 using Gateway.Data;
+using Gateway.Lines;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Http.Resilience;
@@ -28,19 +29,10 @@ builder.Services.AddSessionCookie();
 builder.Services.AddAuthorization();
 builder.Services.AddAuthRateLimits();
 
-var identityClient = builder.Services.AddHttpClient<IdentityClient>(c => c.BaseAddress = new Uri("https+http://identity/"));
-#pragma warning disable EXTEXP0001 // the documented way to replace the default handler from ConfigureHttpClientDefaults
-identityClient.RemoveAllResilienceHandlers();
-#pragma warning restore EXTEXP0001
-identityClient.AddStandardResilienceHandler(o =>
-    {
-        // Sign-in and sign-up aren't idempotent; only retry reads.
-        o.Retry.DisableForUnsafeHttpMethods();
-        // Render's free plan sleeps: waking identity can take most of a minute.
-        o.AttemptTimeout.Timeout = TimeSpan.FromSeconds(60);
-        o.CircuitBreaker.SamplingDuration = TimeSpan.FromSeconds(120);
-        o.TotalRequestTimeout.Timeout = TimeSpan.FromSeconds(90);
-    });
+// Clients for the gateway's own calls to services (the BFF auth endpoints and aggregates).
+PatientResilience(builder.Services.AddHttpClient<IdentityClient>(c => c.BaseAddress = new Uri("https+http://identity/")));
+PatientResilience(builder.Services.AddHttpClient<CatalogApi>(c => c.BaseAddress = new Uri("https+http://catalog/")));
+PatientResilience(builder.Services.AddHttpClient<LearnerApi>(c => c.BaseAddress = new Uri("https+http://learner/")));
 
 // Routes live in appsettings.json ("ReverseProxy"); cluster addresses like https+http://learner are
 // resolved by Aspire service discovery. Services see paths without the /api/<service> prefix.
@@ -94,8 +86,25 @@ app.MapGet("/api/openapi", () => new[]
 }).WithName("ListOpenApiDocuments");
 
 app.MapAuthEndpoints();
+app.MapLinesEndpoints();
 app.MapReverseProxy();
 
 await app.RunAsync();
+
+static void PatientResilience(IHttpClientBuilder client)
+{
+#pragma warning disable EXTEXP0001 // the documented way to replace the default handler from ConfigureHttpClientDefaults
+    client.RemoveAllResilienceHandlers();
+#pragma warning restore EXTEXP0001
+    client.AddStandardResilienceHandler(o =>
+    {
+        // Sign-in and sign-up aren't idempotent; only retry reads.
+        o.Retry.DisableForUnsafeHttpMethods();
+        // Render's free plan sleeps: waking a service can take most of a minute.
+        o.AttemptTimeout.Timeout = TimeSpan.FromSeconds(60);
+        o.CircuitBreaker.SamplingDuration = TimeSpan.FromSeconds(120);
+        o.TotalRequestTimeout.Timeout = TimeSpan.FromSeconds(90);
+    });
+}
 
 internal sealed record OpenApiLink(string Service, string Url);
