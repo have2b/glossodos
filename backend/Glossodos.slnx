@@ -6,6 +6,7 @@
   <Folder Name="/dotnet/">
     <Project Path="dotnet/Gateway/Gateway.csproj" />
     <Project Path="dotnet/Glossodos.Messaging/Glossodos.Messaging.csproj" />
+    <Project Path="dotnet/Identity/Identity.csproj" />
     <Project Path="dotnet/Learner/Learner.csproj" />
   </Folder>
   <Folder Name="/tests/">

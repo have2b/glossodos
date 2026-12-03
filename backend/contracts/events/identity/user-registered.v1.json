@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://glossodos/contracts/events/identity/user-registered.v1.json",
+  "title": "identity.user-registered v1",
+  "description": "A new account exists. Learner creates the learner row and pass number. Subject: glossodos.identity.user-registered.v1. This schema describes the envelope's `data`; the envelope's userId is the same user.",
+  "type": "object",
+  "required": ["userId", "displayName", "nativeLanguage", "uiLanguage", "createdAt"],
+  "additionalProperties": false,
+  "properties": {
+    "userId": { "type": "string", "format": "uuid" },
+    "displayName": { "type": "string", "maxLength": 100 },
+    "nativeLanguage": { "type": "string", "enum": ["vi", "en", "de"] },
+    "uiLanguage": { "type": "string", "enum": ["vi", "en", "de"] },
+    "createdAt": { "type": "string", "format": "date-time" }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://glossodos/contracts/events/identity/account-deleted.v1.json",
+  "title": "identity.account-deleted v1",
+  "description": "The account is gone. Every service deletes that user's data. Subject: glossodos.identity.account-deleted.v1. This schema describes the envelope's `data`.",
+  "type": "object",
+  "required": ["userId"],
+  "additionalProperties": false,
+  "properties": {
+    "userId": { "type": "string", "format": "uuid" }
+  }
+}
