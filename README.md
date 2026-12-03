@@ -80,6 +80,19 @@ session advisory locks), NATS JetStream on Synadia Cloud. Each image builds from
 
 `NATS_CREDS_FILE` points at the Synadia `.creds` file, added as a Render secret file named `nats.creds`.
 
+Telemetry (traces, metrics, logs) goes to Grafana Cloud over OTLP/HTTP. Without these variables a service only logs
+to the console. Set them on learner, progress and gateway:
+
+| Variable | Value |
+|---|---|
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | The stack's OTLP endpoint, e.g. `https://otlp-gateway-prod-<region>.grafana.net/otlp` |
+| `OTEL_EXPORTER_OTLP_PROTOCOL` | `http/protobuf` (Grafana Cloud doesn't take gRPC; locally Aspire uses gRPC) |
+| `OTEL_EXPORTER_OTLP_HEADERS` | `Authorization=Basic%20<base64 of instanceId:token>` (secret) |
+| `OTEL_SERVICE_NAME` | `learner`, `progress` or `gateway` |
+| `OTEL_RESOURCE_ATTRIBUTES` | `deployment.environment.name=production` |
+
+`service.version` is set from `RENDER_GIT_COMMIT`, which Render provides.
+
 ## Conventions
 
 - Events: envelope `{ id, type, version, occurredAt, userId, traceparent, data }` on subject

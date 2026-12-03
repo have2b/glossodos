@@ -6,8 +6,13 @@
 //! The dev certificate is trusted through `OTEL_EXPORTER_OTLP_CERTIFICATE` (the standard OTel
 //! variable for a CA file), which the AppHost points at Aspire's certificate bundle. The Rust
 //! OTLP exporter doesn't read that variable itself, so [`tls_config`] does.
+//!
+//! In production the same variables point at Grafana Cloud, whose OTLP gateway only takes
+//! OTLP/HTTP: `OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf` switches to the HTTP exporter, which
+//! appends `/v1/traces` and `/v1/logs` to the endpoint and reads the headers itself.
+//! `service.version` is the deployed commit (`RENDER_GIT_COMMIT`) when it's set.
 
-use opentelemetry::{global, trace::TracerProvider as _};
+use opentelemetry::{KeyValue, global, trace::TracerProvider as _};
 use opentelemetry_appender_tracing::layer::OpenTelemetryTracingBridge;
 use opentelemetry_otlp::{
     LogExporter, SpanExporter, WithExportConfig, WithTonicConfig,
@@ -37,9 +42,12 @@ impl Drop for Telemetry {
     }
 }
 
-/// Installs the global `tracing` subscriber: console output (filtered by `RUST_LOG`, default
+/// Call this first in `main`. Installs the global `tracing` subscriber: console output (filtered by `RUST_LOG`, default
 /// `info`) plus OTLP traces and logs when `OTEL_EXPORTER_OTLP_ENDPOINT` is set.
 pub fn init(default_service_name: &str) -> anyhow::Result<Telemetry> {
+    // `ring` as the process-wide rustls provider: reqwest (OTLP/HTTP) needs one installed, and
+    // async-nats picks it up too. Err only means it's already installed.
+    let _ = rustls::crypto::ring::default_provider().install_default();
     global::set_text_map_propagator(TraceContextPropagator::new());
 
     let console = tracing_subscriber::fmt::layer()
@@ -57,31 +65,37 @@ pub fn init(default_service_name: &str) -> anyhow::Result<Telemetry> {
     };
 
     let resource = resource(default_service_name);
-    let tls = if endpoint.starts_with("https://") {
-        Some(tls_config()?)
+    let (span_exporter, log_exporter) = if uses_http() {
+        (
+            SpanExporter::builder().with_http().build()?,
+            LogExporter::builder().with_http().build()?,
+        )
     } else {
-        None
+        let tls = if endpoint.starts_with("https://") {
+            Some(tls_config()?)
+        } else {
+            None
+        };
+        let mut spans = SpanExporter::builder()
+            .with_tonic()
+            .with_endpoint(&endpoint);
+        let mut logs = LogExporter::builder().with_tonic().with_endpoint(&endpoint);
+        if let Some(tls) = tls {
+            spans = spans.with_tls_config(tls.clone());
+            logs = logs.with_tls_config(tls);
+        }
+        (spans.build()?, logs.build()?)
     };
 
-    let mut span_exporter = SpanExporter::builder()
-        .with_tonic()
-        .with_endpoint(&endpoint);
-    if let Some(tls) = &tls {
-        span_exporter = span_exporter.with_tls_config(tls.clone());
-    }
     let tracer_provider = SdkTracerProvider::builder()
         .with_resource(resource.clone())
-        .with_batch_exporter(span_exporter.build()?)
+        .with_batch_exporter(span_exporter)
         .build();
     global::set_tracer_provider(tracer_provider.clone());
 
-    let mut log_exporter = LogExporter::builder().with_tonic().with_endpoint(&endpoint);
-    if let Some(tls) = tls {
-        log_exporter = log_exporter.with_tls_config(tls);
-    }
     let logger_provider = SdkLoggerProvider::builder()
         .with_resource(resource)
-        .with_batch_exporter(log_exporter.build()?)
+        .with_batch_exporter(log_exporter)
         .build();
 
     let tracer = tracer_provider.tracer(default_service_name.to_owned());
@@ -106,6 +120,11 @@ pub fn init(default_service_name: &str) -> anyhow::Result<Telemetry> {
     })
 }
 
+/// `OTEL_EXPORTER_OTLP_PROTOCOL` is `http/protobuf` (Grafana Cloud). gRPC otherwise (Aspire).
+fn uses_http() -> bool {
+    std::env::var("OTEL_EXPORTER_OTLP_PROTOCOL").is_ok_and(|p| p.trim() == "http/protobuf")
+}
+
 /// System roots, plus the CA file in `OTEL_EXPORTER_OTLP_CERTIFICATE` if set.
 fn tls_config() -> anyhow::Result<ClientTlsConfig> {
     let config = ClientTlsConfig::new().with_native_roots();
@@ -125,12 +144,15 @@ fn tls_config() -> anyhow::Result<ClientTlsConfig> {
 
 fn resource(default_service_name: &str) -> Resource {
     // Resource::builder() already reads OTEL_SERVICE_NAME and OTEL_RESOURCE_ATTRIBUTES.
-    let builder = Resource::builder();
-    if std::env::var("OTEL_SERVICE_NAME").is_ok_and(|n| !n.is_empty()) {
-        builder.build()
-    } else {
-        builder
-            .with_service_name(default_service_name.to_owned())
-            .build()
+    let mut builder = Resource::builder();
+    if !std::env::var("OTEL_SERVICE_NAME").is_ok_and(|n| !n.is_empty()) {
+        builder = builder.with_service_name(default_service_name.to_owned());
     }
+    if let Some(commit) = std::env::var("RENDER_GIT_COMMIT")
+        .ok()
+        .filter(|c| !c.is_empty())
+    {
+        builder = builder.with_attribute(KeyValue::new("service.version", commit));
+    }
+    builder.build()
 }

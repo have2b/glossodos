@@ -6,6 +6,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.ServiceDiscovery;
 using OpenTelemetry;
 using OpenTelemetry.Metrics;
+using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
 
 namespace Microsoft.Extensions.Hosting;
@@ -56,6 +57,16 @@ public static class Extensions
         });
 
         builder.Services.AddOpenTelemetry()
+            // service.version = the deployed commit; Render sets RENDER_GIT_COMMIT. Name and the other
+            // attributes come from OTEL_SERVICE_NAME / OTEL_RESOURCE_ATTRIBUTES.
+            .ConfigureResource(resource =>
+            {
+                var commit = builder.Configuration["RENDER_GIT_COMMIT"];
+                if (!string.IsNullOrEmpty(commit))
+                {
+                    resource.AddAttributes([new("service.version", commit)]);
+                }
+            })
             .WithMetrics(metrics =>
             {
                 metrics.AddAspNetCoreInstrumentation()
