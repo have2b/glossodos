@@ -5,8 +5,8 @@ import { TabBar } from './tab-bar/tab-bar';
 import { TopBar } from './top-bar/top-bar';
 
 /**
- * Layout for the signed-in pages, matching the sample:
- * - below 640px: one column, navy top bar, tab bar at the bottom
+ * Layout for the signed-in pages, Render-dashboard style:
+ * - below 640px: one column, top bar, tab bar at the bottom
  * - 640–1023px: 76px icon rail + column
  * - 1024px and up: 248px sidebar + column
  * Only <main> scrolls; the bars stay in place.
@@ -24,7 +24,7 @@ import { TopBar } from './top-bar/top-bar';
         <!-- view-transition-name: route changes animate only this (see withPageTransitions). -->
         <main class="min-h-0 flex-1 overflow-x-hidden overflow-y-auto [view-transition-name:page]">
           <div
-            class="mx-auto max-w-295 px-4 pt-4 pb-7 sm:px-6 sm:pt-5 sm:pb-10 lg:px-9 lg:pt-6 lg:pb-12"
+            class="mx-auto max-w-300 px-4 pt-5 pb-8 sm:px-6 sm:pt-6 sm:pb-10 lg:px-8 lg:pt-8 lg:pb-12"
           >
             <router-outlet />
           </div>

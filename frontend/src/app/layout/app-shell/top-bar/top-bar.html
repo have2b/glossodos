@@ -1,36 +1,40 @@
 <header
-  class="bg-rail text-rail-ink sm:bg-bg sm:text-ink sm:border-line flex items-center gap-2.5 px-4 py-2.5 sm:border-b sm:px-6 sm:py-3.5 lg:px-9 lg:py-4"
+  class="bg-bg border-line flex h-14 items-center gap-2.5 border-b px-4 sm:px-6 lg:px-8"
 >
   <a
     routerLink="/home"
-    class="flex items-center gap-2 text-[17px] font-bold tracking-[-0.01em] sm:hidden"
+    class="flex items-center gap-2 text-[15px] font-semibold tracking-[-0.01em] sm:hidden"
   >
-    <img src="logo.svg" alt="" class="size-9" />
+    <img src="logo.svg" alt="" class="size-7" />
     Glossodos
   </a>
 
-  <span class="font-display hidden text-xl font-extrabold tracking-[-0.02em] sm:block lg:text-2xl">
-    {{ title() }}
-  </span>
+  <!-- Breadcrumb like a dashboard header: app / page. -->
+  <p class="hidden min-w-0 items-center gap-2 text-sm sm:flex">
+    <span class="text-muted">Glossodos</span>
+    <span class="text-faint" aria-hidden="true">/</span>
+    <span class="truncate font-semibold">{{ title() }}</span>
+  </p>
 
   <div class="ml-auto flex items-center gap-2">
     <app-language-switcher appearance="surface" class="hidden sm:block" />
+    <div class="hidden sm:flex">
+      <app-theme-switcher />
+    </div>
 
-    <span
-      class="bg-accent-soft text-accent-ink border border-accent-ink/25 inline-flex items-center gap-1.25 rounded-full px-2.5 py-1.25 text-[13px] font-bold"
-    >
-      <svg lucideFlame [size]="15" class="text-accent fill-current"></svg>
-      <span aria-hidden="true">{{ data().streakDays }}</span>
+    <app-pill tone="accent">
+      <svg lucideFlame [size]="13" class="fill-current"></svg>
+      <span aria-hidden="true" class="font-semibold tabular-nums">{{ data().streakDays }}</span>
       <span class="sr-only" i18n="@@shell.streak">{data().streakDays, plural,
         =1 {1-day streak}
         other {{{ data().streakDays }}-day streak}
       }</span>
-    </span>
+    </app-pill>
 
     <a
       routerLink="/profile"
       [attr.aria-label]="profileLabel"
-      class="bg-logo-light grid size-8.5 place-items-center rounded-full border-2 border-white/20 text-[13px] font-bold text-white sm:hidden"
+      class="bg-logo-light grid size-7 place-items-center rounded-full text-xs font-semibold text-white sm:hidden"
     >
       {{ initials() }}
     </a>

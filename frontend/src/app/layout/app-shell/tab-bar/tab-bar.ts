@@ -19,15 +19,15 @@ import { NAV_ITEMS } from '../nav-items';
           [routerLink]="item.path"
           routerLinkActive
           ariaCurrentWhenActive="page"
-          class="group text-muted aria-[current=page]:text-ink relative flex min-w-0 flex-col items-center gap-0.75 px-0.5 pt-2 pb-2.25 text-[10px] font-semibold transition-colors min-[360px]:text-[11px]"
+          class="group text-muted aria-[current=page]:text-accent-ink relative flex min-w-0 flex-col items-center gap-0.75 px-0.5 pt-2 pb-2.25 text-[10px] font-semibold transition-colors min-[360px]:text-[11px]"
         >
-          <!-- Orange marker on the current tab; grows in from the middle. -->
+          <!-- Violet marker on the current tab; grows in from the middle. -->
           <span
             class="bg-accent absolute inset-x-[30%] -top-px h-0.75 scale-x-0 rounded-b-xs transition-transform duration-200 ease-out group-aria-[current=page]:scale-x-100"
           ></span>
           <svg
             [lucideIcon]="item.icon"
-            [size]="22"
+            [size]="20"
             class="transition-transform duration-200 group-active:scale-90"
           ></svg>
           <!-- German "Wiederholen" / "Fortschritt" are long: never let a label push the grid. -->

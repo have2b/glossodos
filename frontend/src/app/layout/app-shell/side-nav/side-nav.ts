@@ -5,7 +5,9 @@ import { NAV_ITEMS } from '../nav-items';
 import { ShellDataService } from '../shell-data.service';
 
 /**
- * Navy side navigation. Icons only from 640px (rail), icons and labels from 1024px (sidebar).
+ * Side navigation in the page's gray family, set off by a border (Render-like): compact 32px
+ * items, the current one on a slightly darker gray. Icons only from 640px (rail), icons and
+ * labels from 1024px (sidebar).
  * Hidden on phones, where the tab bar takes over.
  */
 @Component({
