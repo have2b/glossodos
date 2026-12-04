@@ -39,16 +39,20 @@ public static class InternalApi
 
         var s = row.Station;
         var outline = await Outlines.ForCourseAsync(db, row.CourseId, ct) ?? [];
+        var wordIds = await db.StationWords.AsNoTracking()
+            .Where(w => w.StationId == s.Id).OrderBy(w => w.Ordinal).Select(w => w.WordId).ToListAsync(ct);
         return TypedResults.Ok(new InternalStation(
             s.Id,
             row.CourseId,
             s.ZoneId,
             s.Kind,
+            s.Title,
             outline.FirstOrDefault(o => o.Id == s.Id)?.Number ?? 0,
             s.Minutes,
             s.Xp,
             s.PassMark,
-            await Outlines.QuestionsAsync(db, s, ct)));
+            await Outlines.QuestionsAsync(db, s, ct),
+            wordIds));
     }
 
     private static async Task<IResult> GetStationExercisesAsync(string id, HttpRequest request, CatalogDb db, CancellationToken ct)
@@ -79,8 +83,22 @@ public static class InternalApi
 
 public sealed record OutlineResponse(string CourseId, IReadOnlyList<OutlineStop> Stations);
 
+/// <summary>
+/// A station for other services. <paramref name="Title"/> is in the target language ("Am Bahnhof");
+/// <paramref name="WordIds"/> are the words it introduces, in order (practice reports them as new words).
+/// </summary>
 public sealed record InternalStation(
-    string Id, string CourseId, string ZoneId, string Kind, int Number, int Minutes, int Xp, decimal? PassMark, int Questions);
+    string Id,
+    string CourseId,
+    string ZoneId,
+    string Kind,
+    string Title,
+    int Number,
+    int Minutes,
+    int Xp,
+    decimal? PassMark,
+    int Questions,
+    IReadOnlyList<string> WordIds);
 
 /// <summary>An exercise with its answer, text resolved for the UI language.</summary>
 public sealed record InternalExercise(
