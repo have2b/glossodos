@@ -26,6 +26,92 @@
   --radius-lg: 8px;
   --radius-xl: 10px;
   --radius-2xl: 12px;
+
+  /*
+   * Motion. Short and calm: things rise a few pixels and fade in, leave faster than they came.
+   * Use the animate-* utilities (also as animate.enter / animate.leave values); the global
+   * reduced-motion rule below turns all of them off.
+   */
+  --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-fade-in: fade-in 200ms var(--ease-out-soft) both;
+  --animate-fade-out: fade-out 140ms ease-in both;
+  --animate-rise-in: rise-in 260ms var(--ease-out-soft) both;
+  --animate-sink-out: sink-out 160ms ease-in both;
+  --animate-scale-in: scale-in 240ms var(--ease-out-soft) both;
+  --animate-slide-in: slide-in 280ms var(--ease-out-soft) both;
+  --animate-slide-out: slide-out 180ms ease-in both;
+  --animate-pop: pop 360ms var(--ease-out-soft);
+  --animate-shake: shake 380ms ease-in-out;
+  --animate-ping-soft: ping-soft 2.4s var(--ease-out-soft) infinite;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes rise-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+  @keyframes sink-out {
+    to {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+  @keyframes scale-in {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+  }
+  /* A question arriving from the right, the previous one leaving to the left. */
+  @keyframes slide-in {
+    from {
+      opacity: 0;
+      transform: translateX(24px);
+    }
+  }
+  @keyframes slide-out {
+    to {
+      opacity: 0;
+      transform: translateX(-24px);
+    }
+  }
+  @keyframes pop {
+    40% {
+      transform: scale(1.06);
+    }
+  }
+  @keyframes shake {
+    20%,
+    60% {
+      transform: translateX(-5px);
+    }
+    40%,
+    80% {
+      transform: translateX(5px);
+    }
+  }
+  /* A soft ring around "you are here". */
+  @keyframes ping-soft {
+    0% {
+      opacity: 0.55;
+      transform: scale(1);
+    }
+    70%,
+    100% {
+      opacity: 0;
+      transform: scale(2.2);
+    }
+  }
 }
 
 /*
@@ -210,5 +296,56 @@
     font-weight: 600;
     color: var(--muted);
     background: var(--card);
+  }
+
+  /* Children rise in one after another: <ul class="stagger">…</ul>. */
+  .stagger > * {
+    animation: var(--animate-rise-in);
+  }
+  .stagger > :nth-child(2) {
+    animation-delay: 40ms;
+  }
+  .stagger > :nth-child(3) {
+    animation-delay: 80ms;
+  }
+  .stagger > :nth-child(4) {
+    animation-delay: 120ms;
+  }
+  .stagger > :nth-child(n + 5) {
+    animation-delay: 160ms;
+  }
+}
+
+/*
+ * Route changes (withViewTransitions): only the page content moves. The shell is in the root
+ * snapshot, which is the same before and after, so its cross-fade can't be seen.
+ */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 160ms;
+}
+::view-transition-old(page) {
+  animation: var(--animate-fade-out);
+}
+::view-transition-new(page) {
+  animation: var(--animate-rise-in);
+}
+
+/* People who ask for less motion get none: no keyframes, no transitions, no route transitions. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after,
+  ::backdrop {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }

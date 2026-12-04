@@ -14,7 +14,7 @@
         routerLinkActive
         ariaCurrentWhenActive="page"
         [title]="item.label"
-        class="text-rail-muted relative flex items-center gap-2.5 rounded-lg p-3 text-sm font-medium transition-colors before:absolute before:inset-y-2 before:left-0 before:w-0.5 before:rounded-full before:bg-transparent hover:bg-white/5 hover:text-white aria-[current=page]:bg-white/8 aria-[current=page]:font-semibold aria-[current=page]:text-white aria-[current=page]:before:bg-accent lg:px-3 lg:py-2"
+        class="text-rail-muted relative flex items-center gap-2.5 rounded-lg p-3 text-sm font-medium transition-colors before:absolute before:inset-y-2 before:left-0 before:w-0.5 before:scale-y-0 before:rounded-full before:bg-accent before:transition-transform before:duration-200 hover:bg-white/5 hover:text-white aria-[current=page]:bg-white/8 aria-[current=page]:font-semibold aria-[current=page]:text-white aria-[current=page]:before:scale-y-100 lg:px-3 lg:py-2"
       >
         <svg [lucideIcon]="item.icon" [size]="18"></svg>
         <span class="sr-only lg:not-sr-only">{{ item.label }}</span>

@@ -21,7 +21,8 @@ import { TopBar } from './top-bar/top-bar';
 
       <div class="relative flex min-h-0 min-w-0 flex-col">
         <app-top-bar />
-        <main class="min-h-0 flex-1 overflow-x-hidden overflow-y-auto">
+        <!-- view-transition-name: route changes animate only this (see withPageTransitions). -->
+        <main class="min-h-0 flex-1 overflow-x-hidden overflow-y-auto [view-transition-name:page]">
           <div
             class="mx-auto max-w-295 px-4 pt-4 pb-7 sm:px-6 sm:pt-5 sm:pb-10 lg:px-9 lg:pt-6 lg:pb-12"
           >

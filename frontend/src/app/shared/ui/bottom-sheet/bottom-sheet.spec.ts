@@ -53,7 +53,7 @@ describe('BottomSheet', () => {
     expect(panel.className).toContain('translate-y-[105%]');
     expect(panel.inert).toBe(true);
     expect(panel.getAttribute('role')).toBeNull();
-    expect(scrim.classList).toContain('hidden');
+    expect(scrim.classList).toContain('invisible');
   });
 
   it('opens as a modal dialog, focuses close, and returns focus on close', async () => {
@@ -69,7 +69,7 @@ describe('BottomSheet', () => {
     expect(panel.getAttribute('role')).toBe('dialog');
     expect(panel.getAttribute('aria-modal')).toBe('true');
     expect(panel.getAttribute('aria-label')).toBe('Station details');
-    expect(scrim.classList).not.toContain('hidden');
+    expect(scrim.classList).not.toContain('invisible');
     expect(document.activeElement).toBe(close);
 
     close.click();

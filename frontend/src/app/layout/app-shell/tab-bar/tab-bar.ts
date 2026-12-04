@@ -19,13 +19,17 @@ import { NAV_ITEMS } from '../nav-items';
           [routerLink]="item.path"
           routerLinkActive
           ariaCurrentWhenActive="page"
-          class="group text-muted aria-[current=page]:text-ink relative flex flex-col items-center gap-0.75 px-0.5 pt-2 pb-2.25 text-[11px] font-semibold"
+          class="group text-muted aria-[current=page]:text-ink relative flex flex-col items-center gap-0.75 px-0.5 pt-2 pb-2.25 text-[11px] font-semibold transition-colors"
         >
-          <!-- Orange marker on the current tab -->
+          <!-- Orange marker on the current tab; grows in from the middle. -->
           <span
-            class="bg-accent absolute inset-x-[30%] -top-px hidden h-0.75 rounded-b-[3px] group-aria-[current=page]:block"
+            class="bg-accent absolute inset-x-[30%] -top-px h-0.75 scale-x-0 rounded-b-xs transition-transform duration-200 ease-out group-aria-[current=page]:scale-x-100"
           ></span>
-          <svg [lucideIcon]="item.icon" [size]="22"></svg>
+          <svg
+            [lucideIcon]="item.icon"
+            [size]="22"
+            class="transition-transform duration-200 group-active:scale-90"
+          ></svg>
           {{ item.label }}
         </a>
       }

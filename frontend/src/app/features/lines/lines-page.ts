@@ -113,11 +113,14 @@ const panel = 'rounded-xl border border-line bg-card p-5';
         }
 
         @if (view.summary; as summary) {
-          <app-line-summary class="mb-3.5" [summary]="summary" />
+          <app-line-summary class="stagger mb-3.5" [summary]="summary" />
         }
 
         @if (view.zones.length) {
-          <div class="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
+          <div
+            class="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_360px]"
+            animate.enter="animate-rise-in"
+          >
             <app-route-map
               class="min-w-0"
               [zones]="view.zones"

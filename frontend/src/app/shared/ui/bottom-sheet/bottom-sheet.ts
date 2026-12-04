@@ -35,9 +35,10 @@ const SHEET_QUERY = '(max-width: 1023.98px)';
     '(document:keydown.escape)': 'close()',
   },
   template: `
+    <!-- Fades with the sheet; invisible (not display:none) so the fade-out can play. -->
     <div
-      class="fixed inset-0 z-19 bg-[#0b152666] lg:hidden"
-      [class.hidden]="!open()"
+      class="fixed inset-0 z-19 bg-[#0b152666] transition-[opacity,visibility] duration-250 ease-out lg:hidden"
+      [class]="open() ? 'visible opacity-100' : 'invisible opacity-0'"
       (click)="close()"
       aria-hidden="true"
     ></div>

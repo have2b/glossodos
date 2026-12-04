@@ -50,9 +50,9 @@
 
       <div class="mt-6">
         @if (mode() === 'sign-in') {
-          <app-sign-in-form />
+          <app-sign-in-form class="block" animate.enter="animate-rise-in" />
         } @else {
-          <app-sign-up-form />
+          <app-sign-up-form class="block" animate.enter="animate-rise-in" />
         }
       </div>
 

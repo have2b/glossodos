@@ -69,7 +69,14 @@ interface Row {
             <li class="relative grid grid-cols-[40px_1fr] gap-3">
               <span class="absolute left-4.5 w-1" [class]="row.rail" aria-hidden="true"></span>
               <span class="relative z-1 grid w-10 place-items-center" aria-hidden="true">
-                <i class="block" [class]="row.node"></i>
+                <i class="relative block" [class]="row.node">
+                  @if (s.state === 'now') {
+                    <!-- "You are here" breathes: a soft ring that grows and fades. -->
+                    <span
+                      class="absolute -inset-1 animate-ping-soft rounded-[inherit] bg-accent/50"
+                    ></span>
+                  }
+                </i>
               </span>
               <button
                 type="button"
