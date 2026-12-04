@@ -72,6 +72,8 @@ pub struct StationView {
 #[serde(rename_all = "camelCase")]
 pub struct Question {
     pub n: usize,
+    /// Catalog's exercise id (exams draw from the whole zone, so this says which one it is).
+    pub exercise_id: String,
     /// `choice`, `gap`, `article`, `build` or `listen`.
     pub kind: String,
     pub skill: String,
@@ -216,6 +218,7 @@ fn view(row: &SessionRow, items: &[ItemRow]) -> SessionView {
                 let x = &item.snapshot.0;
                 Question {
                     n,
+                    exercise_id: x.id.clone(),
                     kind: x.kind.clone(),
                     skill: x.skill.clone(),
                     instruction: x.instruction.clone(),

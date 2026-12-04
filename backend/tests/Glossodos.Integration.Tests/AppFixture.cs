@@ -8,7 +8,7 @@ using System.Text.RegularExpressions;
 namespace Glossodos.Integration.Tests;
 
 /// <summary>
-/// The whole backend from the AppHost (Postgres, NATS, Mailpit, identity, catalog, learner, progress, gateway),
+/// The whole backend from the AppHost (Postgres, NATS, Mailpit, identity, catalog, learner, progress, practice, gateway),
 /// started once for all tests. Docker required. The Angular app is left out (tests talk to the gateway),
 /// and the data volumes too, so every run starts empty and never touches the dev database.
 /// </summary>
@@ -42,7 +42,7 @@ public sealed class AppFixture : IAsyncLifetime
 
         App = await builder.BuildAsync(cts.Token);
         await App.StartAsync(cts.Token);
-        foreach (var name in new[] { "identity", "catalog", "learner", "progress", "gateway" })
+        foreach (var name in new[] { "identity", "catalog", "learner", "progress", "practice", "gateway" })
         {
             await App.ResourceNotifications.WaitForResourceHealthyAsync(name, cts.Token);
         }
@@ -135,9 +135,14 @@ public sealed partial class Browser : IDisposable
         return _http.SendAsync(request, TestContext.Current.CancellationToken);
     }
 
-    public Task<HttpResponseMessage> SendAsync(HttpMethod method, string path, object? body = null, bool csrf = true)
+    public Task<HttpResponseMessage> SendAsync(HttpMethod method, string path, object? body = null, bool csrf = true, string? language = null)
     {
         var request = new HttpRequestMessage(method, path);
+        if (language is not null)
+        {
+            request.Headers.AcceptLanguage.ParseAdd(language);
+        }
+
         if (body is not null)
         {
             request.Content = JsonContent.Create(body);
@@ -151,8 +156,8 @@ public sealed partial class Browser : IDisposable
         return _http.SendAsync(request, TestContext.Current.CancellationToken);
     }
 
-    public Task<HttpResponseMessage> PostAsync(string path, object? body = null, bool csrf = true) =>
-        SendAsync(HttpMethod.Post, path, body, csrf);
+    public Task<HttpResponseMessage> PostAsync(string path, object? body = null, bool csrf = true, string? language = null) =>
+        SendAsync(HttpMethod.Post, path, body, csrf, language);
 
     public Task<HttpResponseMessage> RegisterAsync(string email, string password = "correct horse", string name = "Linh Tran") =>
         PostAsync("/api/auth/register", new { email, password, displayName = name, uiLanguage = "vi", nativeLanguage = "vi" });

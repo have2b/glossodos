@@ -75,7 +75,9 @@ var progress = builder.AddExecutable("progress", "cargo", "../../rust", "run", "
     .WithEnvironment("Auth__Issuer", issuer).WaitFor(identity);
 
 // Lessons and exams, graded on the server. Asks learner (may this user start the station?) and catalog
-// (exercises with answers) over their /internal endpoints; WithReference injects services__<name>__*.
+// (exercises with answers) over their /internal endpoints. Only their http endpoints are referenced
+// (services__<name>__http__0): Rust doesn't trust the ASP.NET development certificate. Deployed, the
+// https URLs are set instead.
 var practice = builder.AddExecutable("practice", "cargo", "../../rust", "run", "--bin", "practice")
     .WithHttpEndpoint(env: "PORT")
     .WithHttpHealthCheck("/health")
@@ -88,8 +90,8 @@ var practice = builder.AddExecutable("practice", "cargo", "../../rust", "run", "
     })
     .WithReference(practiceDb).WaitFor(practiceDb)
     .WithReference(nats).WaitFor(nats)
-    .WithReference(catalog).WaitFor(catalog)
-    .WithReference(learner).WaitFor(learner)
+    .WithReference(catalog.GetEndpoint("http")).WaitFor(catalog)
+    .WithReference(learner.GetEndpoint("http")).WaitFor(learner)
     .WithEnvironment("Auth__Issuer", issuer).WaitFor(identity)
     .WithEnvironment("Internal__Secret", internalSecret);
 
