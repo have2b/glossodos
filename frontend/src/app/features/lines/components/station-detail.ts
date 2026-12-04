@@ -6,7 +6,8 @@ import { ArticleWord } from '../../../shared/ui/article-word/article-word';
 import { Button } from '../../../shared/ui/button/button';
 
 const eyebrow = 'text-[11px] font-bold tracking-[0.08em] uppercase';
-const name = 'mt-1.5 text-[30px] leading-none font-black';
+// German compounds ("Fahrkartenautomat") must break rather than overflow the 360px panel.
+const name = 'mt-1.5 text-[30px] leading-none font-black hyphens-auto [overflow-wrap:anywhere]';
 const fact = 'rounded-lg border border-line px-1 py-2.5';
 const factValue = 'block font-display text-lg font-bold tabular-nums';
 const factLabel = 'text-[11px] text-muted';

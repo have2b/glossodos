@@ -4,7 +4,7 @@ import { RouterLink } from '@angular/router';
 import { authErrorMessage } from '../../../core/auth/auth-errors';
 import { AuthService } from '../../../core/auth/auth.service';
 import { Button } from '../../../shared/ui/button/button';
-import { AUTH_INPUT } from '../auth-page-styles';
+import { AUTH_FORM_WRAPPER, AUTH_INPUT } from '../auth-page-styles';
 import { AuthHero } from '../components/auth-hero/auth-hero';
 
 /** `/auth/forgot`: asks for the email and sends a reset link (the answer never says if the account exists). */
@@ -18,6 +18,7 @@ export class ForgotPassword {
   private readonly auth = inject(AuthService);
 
   protected readonly input = AUTH_INPUT;
+  protected readonly wrapper = AUTH_FORM_WRAPPER;
   protected readonly form = inject(NonNullableFormBuilder).group({
     email: ['', [Validators.required, Validators.email]],
   });

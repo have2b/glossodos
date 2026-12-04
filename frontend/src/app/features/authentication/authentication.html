@@ -1,8 +1,13 @@
 <main id="auth" class="bg-bg flex min-h-full flex-col lg:flex-row">
   <app-auth-hero class="lg:flex-1" />
 
-  <section id="auth-form" class="flex flex-1 justify-center px-4 py-6 lg:items-center lg:px-12">
-    <div class="w-full max-w-sm">
+  <section
+    id="auth-form"
+    class="flex flex-1 justify-center px-4 py-6 sm:px-8 sm:py-10 lg:items-center lg:px-12"
+  >
+    <div
+      class="w-full max-w-sm sm:max-w-md sm:rounded-xl sm:border sm:border-line sm:bg-card sm:p-8 lg:max-w-sm lg:border-0 lg:bg-transparent lg:p-0"
+    >
       <!-- Text inside {{ }} can't be marked with i18n, so each variant gets its own @if branch. -->
       @if (mode() === 'sign-in') {
         <h1

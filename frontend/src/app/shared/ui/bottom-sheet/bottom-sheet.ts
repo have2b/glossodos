@@ -44,7 +44,7 @@ const SHEET_QUERY = '(max-width: 1023.98px)';
     ></div>
 
     <aside
-      class="fixed inset-x-0 bottom-0 z-20 px-3 pb-3 transition-transform duration-250 ease-out motion-reduce:transition-none sm:left-auto sm:w-105 lg:sticky lg:top-0 lg:z-auto lg:w-auto lg:translate-y-0 lg:self-start lg:p-0 lg:transition-none"
+      class="fixed inset-x-0 bottom-0 z-20 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] transition-transform duration-250 ease-out motion-reduce:transition-none sm:left-auto sm:w-105 lg:sticky lg:top-0 lg:z-auto lg:w-auto lg:translate-y-0 lg:self-start lg:p-0 lg:transition-none"
       [class]="open() ? '' : 'translate-y-[105%]'"
       [attr.role]="modal() ? 'dialog' : null"
       [attr.aria-modal]="modal() ? 'true' : null"

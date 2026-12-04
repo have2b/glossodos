@@ -26,7 +26,7 @@ function nodeClasses(station: Station): string {
 
 function buttonClasses(station: Station, selected: boolean): string {
   const base =
-    'my-0.75 flex w-full min-w-0 cursor-pointer items-center gap-3 rounded-lg border px-3 py-2.5 text-left transition-colors hover:border-line hover:bg-card';
+    'my-0.75 flex w-full min-w-0 cursor-pointer flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border px-3 py-2.5 text-left transition-colors hover:border-line hover:bg-card';
   if (station.state === 'now') return `${base} border-accent bg-card hover:border-accent`;
   if (selected) return `${base} border-ink bg-card hover:border-ink`;
   return `${base} border-transparent`;
@@ -88,7 +88,8 @@ interface Row {
                 (click)="select.emit(s.id)"
                 (keydown)="onKey($event)"
               >
-                <span class="min-w-0 flex-1">
+                <!-- Below 400px a long state ("Bạn đang ở đây") wraps under the name instead of squeezing it. -->
+                <span class="min-w-[60%] flex-1">
                   <b
                     class="block truncate text-[15px]"
                     [class.text-muted]="s.state === 'locked'"
@@ -114,7 +115,7 @@ interface Row {
                       <app-pill tone="orange" i18n="@@lines.state.now">You are here</app-pill>
                     }
                     @default {
-                      <span class="tabular-nums" i18n="@@lines.minutes">{{ s.minutes }} min</span>
+                      <span class="meta" i18n="@@lines.minutes">{{ s.minutes }} min</span>
                       @if (s.state === 'locked') {
                         <span class="sr-only" i18n="@@lines.state.locked">Locked</span>
                       }

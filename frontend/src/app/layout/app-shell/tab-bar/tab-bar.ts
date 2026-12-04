@@ -19,7 +19,7 @@ import { NAV_ITEMS } from '../nav-items';
           [routerLink]="item.path"
           routerLinkActive
           ariaCurrentWhenActive="page"
-          class="group text-muted aria-[current=page]:text-ink relative flex flex-col items-center gap-0.75 px-0.5 pt-2 pb-2.25 text-[11px] font-semibold transition-colors"
+          class="group text-muted aria-[current=page]:text-ink relative flex min-w-0 flex-col items-center gap-0.75 px-0.5 pt-2 pb-2.25 text-[10px] font-semibold transition-colors min-[360px]:text-[11px]"
         >
           <!-- Orange marker on the current tab; grows in from the middle. -->
           <span
@@ -30,7 +30,8 @@ import { NAV_ITEMS } from '../nav-items';
             [size]="22"
             class="transition-transform duration-200 group-active:scale-90"
           ></svg>
-          {{ item.label }}
+          <!-- German "Wiederholen" / "Fortschritt" are long: never let a label push the grid. -->
+          <span class="max-w-full truncate">{{ item.label }}</span>
         </a>
       }
     </nav>

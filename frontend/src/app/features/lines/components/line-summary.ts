@@ -9,14 +9,16 @@ export function formatTime(seconds: number | null): string {
   return $localize`:@@lines.summary.timeValue:${hours}:HOURS:h ${minutes}:MINUTES:m`;
 }
 
-const tile = 'rounded-xl border border-line bg-card p-3';
-const value = 'block font-display text-[22px] font-extrabold tracking-tight tabular-nums';
-const label = 'text-xs text-muted';
+// min-w-0 and wrapping labels: at 320px a tile is ~90px wide and German labels are long.
+const tile = 'min-w-0 rounded-xl border border-line bg-card p-2.5 min-[360px]:p-3';
+const value =
+  'block font-display text-lg font-extrabold tracking-tight tabular-nums min-[360px]:text-[22px]';
+const label = 'block text-xs leading-tight text-muted [overflow-wrap:anywhere]';
 
 /** How far along the line the learner is: three tiles, a fourth (time) from 1024px. */
 @Component({
   selector: 'app-line-summary',
-  host: { class: 'grid grid-cols-3 gap-2.5 lg:grid-cols-4' },
+  host: { class: 'grid grid-cols-3 gap-2 min-[360px]:gap-2.5 lg:grid-cols-4' },
   template: `
     <div [class]="tile">
       <b [class]="value">{{ summary().stationsDone }} / {{ summary().stations }}</b>
