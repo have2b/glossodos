@@ -21,8 +21,8 @@ const statLabel = 'text-xs text-muted';
     @let r = result();
     @let s = session().station;
     <span
-      class="grid size-19 place-items-center rounded-2xl text-white animate-scale-in"
-      [class]="failed() ? 'bg-ink' : 'bg-accent'"
+      class="grid size-19 place-items-center rounded-2xl animate-scale-in"
+      [class]="failed() ? 'bg-ink text-bg' : 'bg-accent text-on-accent'"
       aria-hidden="true"
     >
       @if (failed()) {

@@ -19,7 +19,7 @@ describe('ProgressBar', () => {
     expect(host.getAttribute('aria-valuenow')).toBe('60');
     expect(host.getAttribute('aria-label')).toBe('Deutsch A1');
     expect(fill.style.width).toBe('60%');
-    expect(fill.classList).toContain('bg-accent');
+    expect(fill.classList).toContain('bg-orange-line');
   });
 
   it.each([

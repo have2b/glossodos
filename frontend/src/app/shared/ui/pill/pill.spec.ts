@@ -4,7 +4,7 @@ import { Pill, PillTone } from './pill';
 describe('Pill', () => {
   it.each<[PillTone, string]>([
     ['neutral', 'bg-soft'],
-    ['orange', 'bg-orange-soft'],
+    ['orange', 'bg-accent-soft'],
     ['good', 'bg-good-soft'],
   ])('%s tone uses %s', (tone, cls) => {
     const fixture = TestBed.createComponent(Pill);

@@ -2,12 +2,8 @@
 
 @import 'tailwindcss';
 
-/* Brand tokens and fonts. */
+/* Brand tokens and fonts. Colors that change with the theme live in the semantic tokens below. */
 @theme {
-  --color-primary: oklch(19.6% 0.038 260.5);
-  --color-secondary: oklch(55.3% 0.174 38.4);
-  --color-accent: oklch(68% 0.19 42);
-  --color-surface: oklch(96.5% 0.006 264);
   --color-logo-light: #6386c2;
   --color-logo-dark: #2f4c7e;
 
@@ -117,6 +113,7 @@
 /*
  * Semantic tokens. Components use these (bg-card, text-ink, border-line …) instead of raw colors,
  * so light and dark mode come for free and no `dark:` variants are needed.
+ * Neutrals are zinc-like grays with almost no tint; the one brand color is the violet accent.
  * Dark mode applies when the OS prefers dark (unless data-theme="light" is set on <html>),
  * or when data-theme="dark" is set.
  */
@@ -124,24 +121,30 @@
   --logo-light: var(--color-logo-light);
   --logo-dark: var(--color-logo-dark);
 
-  --bg: var(--color-surface);
-  --card: #fff;
-  --ink: var(--color-primary);
-  --muted: oklch(55.4% 0.046 257.4); /* slate-500 */
-  --faint: oklch(70.4% 0.04 256.8); /* slate-400 */
-  --line: oklch(90.5% 0.016 254); /* between slate-200 and slate-300: a hairline */
-  --line-strong: oklch(80% 0.028 255); /* hover and selected borders */
-  --soft: oklch(94.5% 0.01 255.5);
-  --rail: var(--color-primary);
-  --rail-ink: #fff;
-  --rail-muted: oklch(70.4% 0.04 256.8);
-  --rail-line: oklch(44.6% 0.043 257.3); /* slate-600 */
-  --btn: var(--color-primary);
+  --bg: oklch(98.5% 0.002 286); /* page */
+  --card: #fff; /* cards, panels, dialogs */
+  --ink: oklch(21% 0.006 286);
+  --muted: oklch(55.2% 0.016 286);
+  --faint: oklch(70.5% 0.015 286);
+  --line: oklch(92% 0.004 286); /* a hairline */
+  --line-strong: oklch(87.1% 0.006 286); /* hover and selected borders */
+  --soft: oklch(96.7% 0.003 286);
+  --rail: oklch(97.5% 0.002 286); /* sidebar: same family as the page, set off by a border */
+  --rail-ink: oklch(21% 0.006 286);
+  --rail-muted: oklch(44.2% 0.017 286);
+  --rail-line: oklch(92% 0.004 286);
+  --rail-hover: oklch(94.5% 0.004 286);
+  --rail-active: oklch(92% 0.006 286); /* current nav item */
+  --btn: oklch(21% 0.006 286); /* primary button: high-contrast ink, like Render's main action */
   --btn-ink: #fff;
-  --link: oklch(54.6% 0.245 262.9); /* blue-600 */
-  --orange-ink: var(--color-secondary);
-  --orange-soft: oklch(95.4% 0.038 60);
+  --accent: oklch(54.1% 0.25 293); /* violet: accent buttons, focus ring, progress, "you are here" */
+  --on-accent: #fff; /* text on bg-accent */
+  --accent-ink: oklch(49.1% 0.24 293); /* violet text, e.g. on accent-soft */
+  --accent-soft: oklch(95.5% 0.025 294.6);
+  --secondary: oklch(43.2% 0.232 292.8); /* deepest heatmap level, past the accent */
+  --link: oklch(49.1% 0.24 293);
   --blue-line: var(--logo-light);
+  --orange-line: oklch(68% 0.19 42); /* a course's orange transit line, not a UI color */
   --good: oklch(62.7% 0.17 149);
   --good-soft: oklch(96.2% 0.044 157);
   --bad: oklch(57.7% 0.215 27.3);
@@ -149,8 +152,9 @@
   --der: oklch(54.6% 0.2 262.9);
   --die: oklch(57.7% 0.215 27.3);
   --das: oklch(59.6% 0.145 163.2);
-  /* Flat surfaces: borders carry the structure, the shadow is barely there. */
-  --shadow: 0 1px 2px oklch(19.6% 0.038 260.5 / 0.05);
+  --backdrop: oklch(21% 0.006 286 / 0.4); /* behind dialogs and bottom sheets */
+  --shadow: 0 1px 2px oklch(0% 0 0 / 0.05); /* flat surfaces: borders carry the structure */
+  --shadow-pop: 0 -8px 32px oklch(0% 0 0 / 0.14); /* things that float over the page, e.g. a bottom sheet */
 
   color-scheme: light;
 }
@@ -158,24 +162,30 @@
 /* Dark values, part 1: follow the OS unless the user forced light. Keep in sync with part 2. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --bg: oklch(17% 0.03 262);
-    --card: oklch(21.5% 0.035 261);
-    --ink: oklch(95% 0.008 264);
-    --muted: oklch(70.4% 0.04 256.8);
-    --faint: oklch(55.4% 0.046 257.4);
-    --line: oklch(29% 0.032 260);
-    --line-strong: oklch(40% 0.04 258);
-    --soft: oklch(25% 0.034 260);
-    --rail: oklch(13% 0.028 262);
-    --rail-ink: #fff;
-    --rail-muted: oklch(70.4% 0.04 256.8);
-    --rail-line: oklch(37% 0.04 258);
-    --btn: oklch(95% 0.008 264);
-    --btn-ink: var(--color-primary);
-    --link: oklch(70.7% 0.165 254.6);
-    --orange-ink: oklch(75% 0.16 50);
-    --orange-soft: oklch(30% 0.07 45);
+    --bg: oklch(15.5% 0.003 286);
+    --card: oklch(19% 0.004 286);
+    --ink: oklch(96.7% 0.001 286);
+    --muted: oklch(70.5% 0.015 286);
+    --faint: oklch(55.2% 0.016 286);
+    --line: oklch(26.5% 0.005 286);
+    --line-strong: oklch(37% 0.012 286);
+    --soft: oklch(22.5% 0.005 286);
+    --rail: oklch(13.5% 0.003 286);
+    --rail-ink: oklch(96.7% 0.001 286);
+    --rail-muted: oklch(70.5% 0.015 286);
+    --rail-line: oklch(26.5% 0.005 286);
+    --rail-hover: oklch(20% 0.005 286);
+    --rail-active: oklch(24.5% 0.006 286);
+    --btn: oklch(96.7% 0.001 286);
+    --btn-ink: oklch(21% 0.006 286);
+    --accent: oklch(54.1% 0.25 293);
+    --on-accent: #fff;
+    --accent-ink: oklch(81.1% 0.111 293.6);
+    --accent-soft: oklch(27% 0.08 293);
+    --secondary: oklch(70.2% 0.183 293.5);
+    --link: oklch(81.1% 0.111 293.6);
     --blue-line: #7f9fd6;
+    --orange-line: oklch(72% 0.17 45);
     --good: oklch(72.3% 0.19 149);
     --good-soft: oklch(28% 0.06 155);
     --bad: oklch(70.4% 0.19 22.2);
@@ -183,7 +193,9 @@
     --der: oklch(70.7% 0.165 254.6);
     --die: oklch(70.4% 0.19 22.2);
     --das: oklch(76.5% 0.177 163.2);
-    --shadow: 0 1px 2px #0004;
+    --backdrop: oklch(0% 0 0 / 0.6);
+    --shadow: 0 1px 2px oklch(0% 0 0 / 0.3);
+    --shadow-pop: 0 -8px 32px oklch(0% 0 0 / 0.5);
 
     color-scheme: dark;
   }
@@ -191,24 +203,30 @@
 
 /* Dark values, part 2: the user forced dark. Keep in sync with part 1. */
 :root[data-theme='dark'] {
-  --bg: oklch(17% 0.03 262);
-  --card: oklch(21.5% 0.035 261);
-  --ink: oklch(95% 0.008 264);
-  --muted: oklch(70.4% 0.04 256.8);
-  --faint: oklch(55.4% 0.046 257.4);
-  --line: oklch(29% 0.032 260);
-  --line-strong: oklch(40% 0.04 258);
-  --soft: oklch(25% 0.034 260);
-  --rail: oklch(13% 0.028 262);
-  --rail-ink: #fff;
-  --rail-muted: oklch(70.4% 0.04 256.8);
-  --rail-line: oklch(37% 0.04 258);
-  --btn: oklch(95% 0.008 264);
-  --btn-ink: var(--color-primary);
-  --link: oklch(70.7% 0.165 254.6);
-  --orange-ink: oklch(75% 0.16 50);
-  --orange-soft: oklch(30% 0.07 45);
+  --bg: oklch(15.5% 0.003 286);
+  --card: oklch(19% 0.004 286);
+  --ink: oklch(96.7% 0.001 286);
+  --muted: oklch(70.5% 0.015 286);
+  --faint: oklch(55.2% 0.016 286);
+  --line: oklch(26.5% 0.005 286);
+  --line-strong: oklch(37% 0.012 286);
+  --soft: oklch(22.5% 0.005 286);
+  --rail: oklch(13.5% 0.003 286);
+  --rail-ink: oklch(96.7% 0.001 286);
+  --rail-muted: oklch(70.5% 0.015 286);
+  --rail-line: oklch(26.5% 0.005 286);
+  --rail-hover: oklch(20% 0.005 286);
+  --rail-active: oklch(24.5% 0.006 286);
+  --btn: oklch(96.7% 0.001 286);
+  --btn-ink: oklch(21% 0.006 286);
+  --accent: oklch(54.1% 0.25 293);
+  --on-accent: #fff;
+  --accent-ink: oklch(81.1% 0.111 293.6);
+  --accent-soft: oklch(27% 0.08 293);
+  --secondary: oklch(70.2% 0.183 293.5);
+  --link: oklch(81.1% 0.111 293.6);
   --blue-line: #7f9fd6;
+  --orange-line: oklch(72% 0.17 45);
   --good: oklch(72.3% 0.19 149);
   --good-soft: oklch(28% 0.06 155);
   --bad: oklch(70.4% 0.19 22.2);
@@ -216,7 +234,9 @@
   --der: oklch(70.7% 0.165 254.6);
   --die: oklch(70.4% 0.19 22.2);
   --das: oklch(76.5% 0.177 163.2);
-  --shadow: 0 1px 2px #0004;
+  --backdrop: oklch(0% 0 0 / 0.6);
+  --shadow: 0 1px 2px oklch(0% 0 0 / 0.3);
+  --shadow-pop: 0 -8px 32px oklch(0% 0 0 / 0.5);
 
   color-scheme: dark;
 }
@@ -236,12 +256,18 @@
   --color-rail-ink: var(--rail-ink);
   --color-rail-muted: var(--rail-muted);
   --color-rail-line: var(--rail-line);
+  --color-rail-hover: var(--rail-hover);
+  --color-rail-active: var(--rail-active);
   --color-btn: var(--btn);
   --color-btn-ink: var(--btn-ink);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-secondary: var(--secondary);
   --color-link: var(--link);
-  --color-orange-ink: var(--orange-ink);
-  --color-orange-soft: var(--orange-soft);
   --color-blue-line: var(--blue-line);
+  --color-orange-line: var(--orange-line);
   --color-good: var(--good);
   --color-good-soft: var(--good-soft);
   --color-bad: var(--bad);
@@ -249,7 +275,9 @@
   --color-der: var(--der);
   --color-die: var(--die);
   --color-das: var(--das);
+  --color-backdrop: var(--backdrop);
   --shadow-card: var(--shadow);
+  --shadow-pop: var(--shadow-pop);
 }
 
 @layer base {
@@ -260,7 +288,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-accent);
+    outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
 

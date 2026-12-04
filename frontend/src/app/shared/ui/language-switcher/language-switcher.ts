@@ -11,11 +11,11 @@ export const LANGUAGES = [
 ] as const;
 
 const appearances = {
-  /** On the navy rail (auth hero, phone top bar). */
+  /** On the sidebar-colored rail (auth hero). */
   rail: {
-    group: 'bg-white/10',
-    current: 'text-primary bg-white',
-    other: 'text-slate-300 hover:text-white',
+    group: 'bg-rail-hover',
+    current: 'text-rail bg-rail-ink',
+    other: 'text-rail-muted hover:text-rail-ink',
   },
   /** On the page background (top bar on tablet and up). */
   surface: {

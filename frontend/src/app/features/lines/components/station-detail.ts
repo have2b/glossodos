@@ -38,7 +38,7 @@ const factLabel = 'text-[11px] text-muted';
           }
         </p>
         <h2 [class]="name" [attr.lang]="lang()">{{ s.name }}</h2>
-        <p class="mt-1.5 text-sm text-slate-300">{{ s.subtitle }}</p>
+        <p class="mt-1.5 text-sm text-rail-muted">{{ s.subtitle }}</p>
       </div>
 
       <div class="stagger flex flex-col gap-4 px-5 pt-4.5 pb-5">

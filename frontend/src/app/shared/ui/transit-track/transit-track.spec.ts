@@ -53,7 +53,7 @@ describe('TransitTrack', () => {
 
   it('styles stops by state and tone', () => {
     const rail = render().dots;
-    expect(rail[0].className).toContain('bg-white');
+    expect(rail[0].className).toContain('bg-rail-ink');
     expect(rail[2].className).toContain('bg-accent');
     expect(rail[3].className).toContain('border-rail-muted');
     expect(rail[4].className).toContain('border-double');

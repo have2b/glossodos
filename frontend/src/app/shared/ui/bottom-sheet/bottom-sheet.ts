@@ -37,7 +37,7 @@ const SHEET_QUERY = '(max-width: 1023.98px)';
   template: `
     <!-- Fades with the sheet; invisible (not display:none) so the fade-out can play. -->
     <div
-      class="fixed inset-0 z-19 bg-[#0b152666] transition-[opacity,visibility] duration-250 ease-out lg:hidden"
+      class="fixed inset-0 z-19 bg-backdrop transition-[opacity,visibility] duration-250 ease-out lg:hidden"
       [class]="open() ? 'visible opacity-100' : 'invisible opacity-0'"
       (click)="close()"
       aria-hidden="true"
@@ -52,7 +52,7 @@ const SHEET_QUERY = '(max-width: 1023.98px)';
       [inert]="isSheet() && !open()"
     >
       <div
-        class="relative max-h-[78dvh] overflow-y-auto rounded-xl shadow-[0_-10px_40px_#0005] lg:max-h-none lg:overflow-visible lg:shadow-none"
+        class="relative max-h-[78dvh] overflow-y-auto rounded-xl shadow-pop lg:max-h-none lg:overflow-visible lg:shadow-none"
       >
         <ng-content />
         <button

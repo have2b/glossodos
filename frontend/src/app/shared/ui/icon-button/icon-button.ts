@@ -4,7 +4,7 @@ const tones = {
   /** On a card or the page background. */
   surface: 'border border-line bg-card text-ink hover:bg-soft',
   /** On the navy rail, e.g. the close button on a bottom sheet's navy header. */
-  rail: 'bg-white/10 text-white hover:bg-white/20',
+  rail: 'bg-rail-hover text-rail-ink hover:bg-rail-active',
 };
 
 export type IconButtonTone = keyof typeof tones;

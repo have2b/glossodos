@@ -52,7 +52,7 @@ const kinds: Record<QuestionKind, string> = {
               {{ part }}
               @if (!last) {
                 <span
-                  class="inline-block min-w-22.5 border-b-3 border-accent px-1 text-center text-orange-ink"
+                  class="inline-block min-w-22.5 border-b-3 border-accent px-1 text-center text-accent-ink"
                   >{{ answer() ?? '&nbsp;' }}</span
                 >
               }

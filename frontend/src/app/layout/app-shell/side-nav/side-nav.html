@@ -14,13 +14,13 @@
         routerLinkActive
         ariaCurrentWhenActive="page"
         [title]="item.label"
-        class="text-rail-muted relative flex items-center gap-2.5 rounded-lg p-3 text-sm font-medium transition-colors before:absolute before:inset-y-2 before:left-0 before:w-0.5 before:scale-y-0 before:rounded-full before:bg-accent before:transition-transform before:duration-200 hover:bg-white/5 hover:text-white aria-[current=page]:bg-white/8 aria-[current=page]:font-semibold aria-[current=page]:text-white aria-[current=page]:before:scale-y-100 lg:px-3 lg:py-2"
+        class="text-rail-muted relative flex items-center gap-2.5 rounded-lg p-3 text-sm font-medium transition-colors before:absolute before:inset-y-2 before:left-0 before:w-0.5 before:scale-y-0 before:rounded-full before:bg-accent before:transition-transform before:duration-200 hover:bg-rail-hover hover:text-rail-ink aria-[current=page]:bg-rail-active aria-[current=page]:font-semibold aria-[current=page]:text-rail-ink aria-[current=page]:before:scale-y-100 lg:px-3 lg:py-2"
       >
         <svg [lucideIcon]="item.icon" [size]="18"></svg>
         <span class="sr-only lg:not-sr-only">{{ item.label }}</span>
         @if (item.reviewBadge && data().reviewDue > 0) {
           <span
-            class="bg-accent ml-auto hidden rounded-full px-1.75 py-px text-[11px] font-bold text-white lg:inline"
+            class="bg-accent ml-auto hidden rounded-full px-1.75 py-px text-[11px] font-bold text-on-accent lg:inline"
           >
             {{ data().reviewDue }}
           </span>
@@ -37,7 +37,7 @@
       @let next = data().nextLevel;
       <!-- One plural message (not text + plural) so it keeps a single, stable i18n ID. -->
       <b
-        class="font-display block text-[22px] font-extrabold text-white"
+        class="font-display block text-[22px] font-extrabold text-rail-ink"
         i18n="@@shell.nextLevel.value"
         >{next.stops, plural,
           =1 {{{ next.level }} in 1 stop}
@@ -52,7 +52,7 @@
       routerLinkActive
       ariaCurrentWhenActive="page"
       [title]="profileLabel"
-      class="flex items-center gap-2.5 rounded-lg p-2 transition-colors hover:bg-white/5 aria-[current=page]:bg-white/8"
+      class="flex items-center gap-2.5 rounded-lg p-2 transition-colors hover:bg-rail-hover aria-[current=page]:bg-rail-active"
     >
       <span
         class="bg-logo-light grid size-8.5 shrink-0 place-items-center rounded-full border-2 border-white/20 text-[13px] font-bold text-white"

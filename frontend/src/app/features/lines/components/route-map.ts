@@ -55,7 +55,7 @@ interface Row {
     @for (zone of rows(); track zone.id; let firstZone = $first) {
       <section class="mb-1.5" [attr.aria-labelledby]="'zone-' + zone.id">
         <div class="pr-0 pb-2 pl-13" [class]="firstZone ? 'pt-0' : 'pt-3.5'">
-          <p class="text-[11px] font-bold tracking-[0.08em] text-orange-ink uppercase">
+          <p class="text-[11px] font-bold tracking-[0.08em] text-accent-ink uppercase">
             <ng-container i18n="@@lines.zone">Zone {{ zone.number }}</ng-container>
           </p>
           <h3 class="text-base font-extrabold" [id]="'zone-' + zone.id" [attr.lang]="lang()">
@@ -134,7 +134,7 @@ export class RouteMap {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   readonly zones = input.required<readonly Zone[]>();
-  /** The line color as CSS, e.g. `var(--color-accent)`. */
+  /** The line color as CSS, e.g. `var(--orange-line)`. */
   readonly color = input.required<string>();
   readonly selectedId = input<string | null>(null);
   /** The course language, for the station and zone names. */

@@ -5,8 +5,8 @@ export type HeatLevel = 0 | 1 | 2 | 3 | 4;
 /** Cell colors from no activity (0) to most (4): pale grey, then accent at 30% / 60% / 100%, then dark orange. */
 const LEVELS: readonly string[] = [
   'bg-soft',
-  'bg-[color-mix(in_srgb,var(--color-accent)_30%,var(--soft))]',
-  'bg-[color-mix(in_srgb,var(--color-accent)_60%,var(--soft))]',
+  'bg-[color-mix(in_srgb,var(--accent)_30%,var(--soft))]',
+  'bg-[color-mix(in_srgb,var(--accent)_60%,var(--soft))]',
   'bg-accent',
   'bg-secondary',
 ];

@@ -34,7 +34,7 @@ import { TransitTrack, type TransitStop } from '../../../shared/ui/transit-track
     <!-- Keyed on the value, so every change replays the pop. -->
     @for (value of [xp()]; track value) {
       <span
-        class="meta min-w-12 text-right font-bold text-orange-ink"
+        class="meta min-w-12 text-right font-bold text-accent-ink"
         [class.animate-pop]="value > 0"
         >{{ done() ? '+' : '' }}{{ value }} XP</span
       >

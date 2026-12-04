@@ -22,6 +22,6 @@ describe('IconButton', () => {
     expect(surface.classList).toContain('rounded-full');
     expect(surface.classList).toContain('bg-card');
     expect(rail.getAttribute('aria-label')).toBe('Back');
-    expect(rail.classList).toContain('bg-white/10');
+    expect(rail.classList).toContain('bg-rail-hover');
   });
 });

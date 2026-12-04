@@ -74,7 +74,7 @@ const panel = 'rounded-xl border border-line bg-card p-5';
             <svg
               lucideTriangleAlert
               [size]="20"
-              class="mt-0.5 shrink-0 text-orange-ink"
+              class="mt-0.5 shrink-0 text-accent-ink"
               aria-hidden="true"
             ></svg>
             <div class="min-w-0">
@@ -223,7 +223,7 @@ const panel = 'rounded-xl border border-line bg-card p-5';
 
     <dialog
       #confirm
-      class="m-auto w-[min(92vw,400px)] rounded-xl border border-line bg-card p-5 text-ink backdrop:bg-[#0b152666] open:animate-scale-in open:backdrop:animate-fade-in"
+      class="m-auto w-[min(92vw,400px)] rounded-xl border border-line bg-card p-5 text-ink backdrop:bg-backdrop open:animate-scale-in open:backdrop:animate-fade-in"
       aria-labelledby="leave-title"
     >
       <h2 id="leave-title" class="text-lg font-extrabold" i18n="@@practice.leave.title">

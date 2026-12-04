@@ -2,7 +2,7 @@ import { Component, booleanAttribute, computed, input } from '@angular/core';
 
 export interface TransitStop {
   name: string;
-  /** An interchange (exam): drawn larger, with a double ring on navy or as a rounded square on light. */
+  /** An interchange (exam): drawn larger, with a double ring on the rail or as a rounded square on light. */
   exam?: boolean;
   /**
    * When the name is shown under the track. `wide` hides it below 640px, for in-between stops
@@ -15,25 +15,25 @@ export type TransitStopState = 'done' | 'now' | 'next';
 export type TransitTrackTone = 'rail' | 'surface';
 
 /**
- * Classes per tone and state. `rail` is the navy hero look (auth page, Home hero),
+ * Classes per tone and state. `rail` sits on the sidebar-colored panel (auth page, Home hero),
  * `surface` the light look (Practice quiz, Level line on Progress).
  */
 const styles = {
   rail: {
     line: 'top-1.75 h-0.5 bg-rail-line',
-    fill: 'top-1.75 h-0.5 bg-white',
+    fill: 'top-1.75 h-0.5 bg-rail-ink',
     stop: {
-      done: 'bg-white',
-      now: 'bg-accent ring-3 ring-white',
+      done: 'bg-rail-ink',
+      now: 'bg-accent ring-3 ring-accent/30',
       next: 'bg-rail border-2 border-rail-muted',
     },
     exam: {
-      done: 'bg-white',
-      now: 'bg-accent ring-3 ring-white',
+      done: 'bg-rail-ink',
+      now: 'bg-accent ring-3 ring-accent/30',
       next: 'bg-rail border-3 border-double border-rail-muted',
     },
     examShape: 'rounded-full',
-    label: { done: 'text-slate-300', now: 'font-bold text-white', next: 'text-slate-500' },
+    label: { done: 'text-rail-muted', now: 'font-bold text-rail-ink', next: 'text-faint' },
   },
   surface: {
     line: 'top-1.5 h-0.75 rounded-xs bg-line',

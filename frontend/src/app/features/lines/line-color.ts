@@ -2,7 +2,7 @@ import type { LineColor } from '../../core/api/models';
 
 /** A course's line color as a CSS value, for the `--route` variable the route map and tabs draw with. */
 export const LINE_COLORS: Record<LineColor, string> = {
-  orange: 'var(--color-accent)',
+  orange: 'var(--orange-line)',
   blue: 'var(--blue-line)',
 };
 

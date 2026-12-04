@@ -86,7 +86,7 @@ const panel = 'rounded-xl border border-line bg-card p-5';
             <svg
               lucideTriangleAlert
               [size]="18"
-              class="shrink-0 text-orange-ink"
+              class="shrink-0 text-accent-ink"
               aria-hidden="true"
             ></svg>
             <p class="min-w-0 flex-1">

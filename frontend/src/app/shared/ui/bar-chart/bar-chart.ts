@@ -59,7 +59,7 @@ const FOOT = 24;
           [attr.x]="width"
           [attr.y]="goal.y - 6"
           text-anchor="end"
-          class="fill-orange-ink font-bold"
+          class="fill-accent-ink font-bold"
         >
           {{ goal.text }}
         </text>

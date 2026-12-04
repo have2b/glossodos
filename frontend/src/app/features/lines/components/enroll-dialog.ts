@@ -28,7 +28,7 @@ import { lineColor } from '../line-color';
   template: `
     <dialog
       #dialog
-      class="m-auto max-h-[90dvh] w-[min(92vw,440px)] overflow-y-auto rounded-xl border border-line bg-card p-5 text-ink backdrop:bg-[#0b152666] open:animate-scale-in open:backdrop:animate-fade-in"
+      class="m-auto max-h-[90dvh] w-[min(92vw,440px)] overflow-y-auto rounded-xl border border-line bg-card p-5 text-ink backdrop:bg-backdrop open:animate-scale-in open:backdrop:animate-fade-in"
       aria-labelledby="enroll-title"
       (close)="onClose()"
     >

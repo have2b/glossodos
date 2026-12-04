@@ -2,7 +2,7 @@ import { Component, computed, input } from '@angular/core';
 
 const colors = {
   ink: 'bg-ink',
-  orange: 'bg-accent',
+  orange: 'bg-orange-line',
   blue: 'bg-blue-line',
 };
 

@@ -8,7 +8,7 @@ import { RouteMap } from './route-map';
   imports: [RouteMap],
   template: `<app-route-map
     [zones]="zones()"
-    color="var(--color-accent)"
+    color="var(--orange-line)"
     lang="de"
     [selectedId]="selected()"
     (select)="picked.push($event)"

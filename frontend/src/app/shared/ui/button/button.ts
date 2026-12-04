@@ -8,7 +8,7 @@ const solid = 'min-h-11 rounded-lg px-5 py-2.5 hover:brightness-110 active:brigh
 
 const variants = {
   primary: `bg-btn text-btn-ink ${solid}`,
-  accent: `bg-accent text-white ${solid}`,
+  accent: `bg-accent text-on-accent ${solid}`,
   outline: `text-ink ${outline}`,
   'danger-outline': `text-bad ${outline}`,
 };

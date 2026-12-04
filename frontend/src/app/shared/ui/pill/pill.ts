@@ -2,7 +2,7 @@ import { Component, computed, input } from '@angular/core';
 
 const tones = {
   neutral: 'bg-soft text-muted',
-  orange: 'bg-orange-soft text-orange-ink',
+  orange: 'bg-accent-soft text-accent-ink',
   good: 'bg-good-soft text-good',
 };
 
