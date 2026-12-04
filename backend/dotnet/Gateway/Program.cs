@@ -2,6 +2,7 @@ using Gateway;
 using Gateway.Auth;
 using Gateway.Data;
 using Gateway.Lines;
+using Gateway.Wake;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Http.Resilience;
@@ -33,6 +34,8 @@ builder.Services.AddAuthRateLimits();
 PatientResilience(builder.Services.AddHttpClient<IdentityClient>(c => c.BaseAddress = new Uri("https+http://identity/")));
 PatientResilience(builder.Services.AddHttpClient<CatalogApi>(c => c.BaseAddress = new Uri("https+http://catalog/")));
 PatientResilience(builder.Services.AddHttpClient<LearnerApi>(c => c.BaseAddress = new Uri("https+http://learner/")));
+PatientResilience(builder.Services.AddHttpClient(Waker.Client));
+builder.Services.AddSingleton<Waker>();
 
 // Routes live in appsettings.json ("ReverseProxy"); cluster addresses like https+http://learner are
 // resolved by Aspire service discovery. Services see paths without the /api/<service> prefix.
@@ -85,6 +88,13 @@ app.MapGet("/api/openapi", () => new[]
     new OpenApiLink("learner", "/api/learner/openapi/v1.json"),
     new OpenApiLink("practice", "/api/practice/openapi/v1.json"),
 }).WithName("ListOpenApiDocuments");
+
+// Wakes every service at once (Render's free plan sleeps them); answers before the pings finish.
+app.MapPost("/api/wake", (Waker waker, IHostApplicationLifetime life) =>
+{
+    waker.TryStart(life.ApplicationStopping);
+    return Results.Accepted();
+}).AllowAnonymous().WithName("WakeServices");
 
 app.MapAuthEndpoints();
 app.MapLinesEndpoints();

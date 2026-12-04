@@ -149,6 +149,13 @@ to the console. Set them on identity, catalog, learner, progress, practice and g
 - Gateway: `/api/<service>/**` → service, with the prefix removed. Pages that need data from several
   services get an aggregate in the gateway instead (`GET /api/lines/{courseId}`: catalog's map plus
   learner's station states, with `missing` naming a service that didn't answer).
+- Waking up: Render's free plan puts a service to sleep after 15 idle minutes, and waking one takes up
+  to a minute. The app calls `POST /api/wake` when it starts and every 10 minutes while the tab is
+  visible (`core/wake/keep-awake.service.ts`). The gateway answers at once and pings every service in
+  its `services__*` settings at the same time, at most once a minute. The services then wake together
+  while the first page loads, stay awake while someone uses the app, and sleep again afterwards. Don't
+  ping them around the clock instead: the free plan's 750 instance-hours a month are shared by the
+  whole workspace, so seven always-on services would use them up in about four days.
 - Internal endpoints: service-to-service calls (learner asking catalog for a course outline, or for
   a station's exercises with their answers) go under `/internal/**`, mapped with `MapInternalGroup()`. They need the
   `X-Glossodos-Internal` header with the shared `Internal__Secret` (typed clients add it with

@@ -12,6 +12,7 @@ import { apiInterceptor } from './core/api/api.interceptor';
 import { AuthService } from './core/auth/auth.service';
 import { withPageTransitions } from './core/motion/view-transitions';
 import { PageTitleStrategy } from './core/title/page-title.strategy';
+import { KeepAwake } from './core/wake/keep-awake.service';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -25,5 +26,7 @@ export const appConfig: ApplicationConfig = {
     provideAppInitializer(() => {
       void inject(AuthService).load();
     }),
+    // Wake the whole backend while the first page loads (Render's free plan sleeps it).
+    provideAppInitializer(() => inject(KeepAwake).start()),
   ],
 };
