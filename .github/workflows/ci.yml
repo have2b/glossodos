@@ -111,8 +111,8 @@ jobs:
       - name: Format
         run: dotnet format backend/Glossodos.slnx --verify-no-changes --no-restore
 
-  # The whole backend from the AppHost (Postgres, NATS, Mailpit, identity, learner, progress,
-  # gateway) in Docker, with end-to-end auth tests through the gateway.
+  # The whole backend from the AppHost (Postgres, NATS, Mailpit, identity, catalog, learner,
+  # progress, practice, gateway) in Docker, with end-to-end tests through the gateway.
   backend-integration:
     name: Backend (integration)
     needs: changes
@@ -142,10 +142,10 @@ jobs:
           key: nuget-${{ runner.os }}-${{ hashFiles('backend/Directory.Packages.props', 'backend/**/*.csproj') }}
           restore-keys: nuget-${{ runner.os }}-
 
-      # The AppHost starts progress with `cargo run`; building first keeps that out of the test timeout.
-      - name: Build progress
+      # The AppHost starts the Rust services with `cargo run`; building first keeps that out of the test timeout.
+      - name: Build Rust services
         working-directory: backend/rust
-        run: cargo build --bin progress --locked
+        run: cargo build --bin progress --bin practice --locked
 
       - name: Build
         run: dotnet build backend/Glossodos.slnx

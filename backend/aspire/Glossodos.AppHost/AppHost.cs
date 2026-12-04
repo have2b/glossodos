@@ -9,6 +9,7 @@ var gatewayDb = pg.AddDatabase("gatewaydb", databaseName: "gateway");
 var learnerDb = pg.AddDatabase("learnerdb", databaseName: "learner");
 var progressDb = pg.AddDatabase("progressdb", databaseName: "progress");
 var catalogDb = pg.AddDatabase("catalogdb", databaseName: "catalog");
+var practiceDb = pg.AddDatabase("practicedb", databaseName: "practice");
 
 // Catches every email identity sends (password reset); open its UI from the dashboard.
 var mailpit = builder.AddContainer("mailpit", "axllent/mailpit", "v1.34")
@@ -73,6 +74,25 @@ var progress = builder.AddExecutable("progress", "cargo", "../../rust", "run", "
     .WithReference(nats).WaitFor(nats)
     .WithEnvironment("Auth__Issuer", issuer).WaitFor(identity);
 
+// Lessons and exams, graded on the server. Asks learner (may this user start the station?) and catalog
+// (exercises with answers) over their /internal endpoints; WithReference injects services__<name>__*.
+var practice = builder.AddExecutable("practice", "cargo", "../../rust", "run", "--bin", "practice")
+    .WithHttpEndpoint(env: "PORT")
+    .WithHttpHealthCheck("/health")
+    .WithOtlpExporter()
+    .WithDeveloperCertificateTrust(true)
+    .WithCertificateTrustConfiguration(ctx =>
+    {
+        ctx.EnvironmentVariables["OTEL_EXPORTER_OTLP_CERTIFICATE"] = ctx.CertificateBundlePath;
+        return Task.CompletedTask;
+    })
+    .WithReference(practiceDb).WaitFor(practiceDb)
+    .WithReference(nats).WaitFor(nats)
+    .WithReference(catalog).WaitFor(catalog)
+    .WithReference(learner).WaitFor(learner)
+    .WithEnvironment("Auth__Issuer", issuer).WaitFor(identity)
+    .WithEnvironment("Internal__Secret", internalSecret);
+
 var gateway = builder.AddDotnetProject("gateway", "../../dotnet/Gateway")
     .WithReference(gatewayDb).WaitFor(gatewayDb)
     .WithReference(identity).WaitFor(identity)
@@ -81,6 +101,7 @@ var gateway = builder.AddDotnetProject("gateway", "../../dotnet/Gateway")
     .WithReference(learner).WaitFor(learner)
     // Executables can't be referenced directly; referencing the endpoint injects services__progress__http__0.
     .WithReference(progress.GetEndpoint("http")).WaitFor(progress)
+    .WithReference(practice.GetEndpoint("http")).WaitFor(practice)
     .WithHttpHealthCheck("/health")
     .WithExternalHttpEndpoints();
 
