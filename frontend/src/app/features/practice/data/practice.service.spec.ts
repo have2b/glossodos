@@ -1,61 +1,109 @@
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
+import { ApiError } from '../../../core/api/api-error';
+import { apiInterceptor } from '../../../core/api/api.interceptor';
+import { provideFakeAuth } from '../../../core/auth/testing';
+import {
+  PRACTICE_KEYS_FIXTURE,
+  PRACTICE_RESULT_FIXTURE,
+  PRACTICE_SESSION_FIXTURE,
+} from './practice.fixtures';
 import { PracticeService } from './practice.service';
 
-describe('PracticeService (fixtures)', () => {
+describe('PracticeService', () => {
   let service: PracticeService;
+  let backend: HttpTestingController;
+  const id = PRACTICE_SESSION_FIXTURE.id;
 
-  beforeEach(() => (service = TestBed.inject(PracticeService)));
-
-  it('sends questions without their answers', async () => {
-    const session = await firstValueFrom(service.start('de-a1-am-bahnhof'));
-
-    expect(session.questions.length).toBe(5);
-    expect(JSON.stringify(session)).not.toMatch(/"(answer|note)"/);
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        provideFakeAuth(),
+        provideHttpClient(withInterceptors([apiInterceptor])),
+        provideHttpClientTesting(),
+      ],
+    });
+    service = TestBed.inject(PracticeService);
+    backend = TestBed.inject(HttpTestingController);
   });
 
-  it('checks choice and build answers, then counts them in the result', async () => {
-    const { id } = await firstValueFrom(service.start());
+  afterEach(() => backend.verify());
 
-    const right = await firstValueFrom(service.answer(id, 0, { choice: 0 }));
-    const wrong = await firstValueFrom(service.answer(id, 1, { choice: 2 }));
-    // tokens: fährt der Wann ab Zug ? → Wann fährt der Zug ab ?
-    const built = await firstValueFrom(service.answer(id, 2, { tokens: [2, 0, 1, 4, 3, 5] }));
-    await firstValueFrom(service.skip(id, 3));
+  it('starts a station with the CSRF header', async () => {
+    const session = firstValueFrom(service.start('de-a1-am-bahnhof'));
+    const req = backend.expectOne('/api/practice/sessions');
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({ stationId: 'de-a1-am-bahnhof' });
+    expect(req.request.headers.get('X-Glossodos-CSRF')).toBe('1');
+    req.flush(PRACTICE_SESSION_FIXTURE);
 
-    expect(right).toEqual({
-      correct: true,
-      correctAnswer: 'die Fahrkarte',
-      note: 'die Fahrkarte · Fahr (ride) + Karte (card)',
-    });
-    expect(wrong).toMatchObject({ correct: false, correctAnswer: 'möchte' });
-    expect(built).toMatchObject({ correct: true, correctAnswer: 'Wann fährt der Zug ab?' });
-
-    const result = await firstValueFrom(service.finish(id));
-    expect(result).toMatchObject({
-      correct: 2,
-      total: 5,
-      xp: 20,
-      nextStationId: 'de-a1-einkaufen',
-    });
+    expect((await session).questions.length).toBe(5);
   });
 
-  it('starts each session from zero', async () => {
-    const first = await firstValueFrom(service.start());
-    await firstValueFrom(service.answer(first.id, 0, { choice: 0 }));
-    const second = await firstValueFrom(service.start());
+  it('answers, skips, finishes and abandons by question number', async () => {
+    const answer = firstValueFrom(service.answer(id, 2, { tokens: [2, 0, 1, 4, 3, 5] }));
+    const answerReq = backend.expectOne(`/api/practice/sessions/${id}/items/2/answer`);
+    expect(answerReq.request.body).toEqual({ tokens: [2, 0, 1, 4, 3, 5] });
+    answerReq.flush(PRACTICE_KEYS_FIXTURE[2].result);
+    expect((await answer).correctAnswer).toBe('Wann fährt der Zug ab?');
 
-    expect((await firstValueFrom(service.finish(second.id))).correct).toBe(0);
+    const skip = firstValueFrom(service.skip(id, 3));
+    backend.expectOne(`/api/practice/sessions/${id}/items/3/skip`).flush({
+      ...PRACTICE_KEYS_FIXTURE[3].result,
+      correct: false,
+      skipped: true,
+    });
+    expect((await skip).skipped).toBe(true);
+
+    const finish = firstValueFrom(service.finish(id));
+    const finishReq = backend.expectOne(`/api/practice/sessions/${id}/finish`);
+    expect(finishReq.request.body).toEqual({ utcOffsetMinutes: -new Date().getTimezoneOffset() });
+    finishReq.flush(PRACTICE_RESULT_FIXTURE);
+    expect((await finish).nextStation?.name).toBe('Einkaufen');
+
+    const abandon = firstValueFrom(service.abandon(id));
+    backend
+      .expectOne(`/api/practice/sessions/${id}/abandon`)
+      .flush(null, { status: 204, statusText: 'No Content' });
+    await abandon;
   });
 
-  it('rejects an answer that does not fit the question', async () => {
-    const { id } = await firstValueFrom(service.start());
+  it('turns a locked station into an ApiError with its code', async () => {
+    const session = firstValueFrom(service.start('de-a1-zahlen'));
+    backend
+      .expectOne('/api/practice/sessions')
+      .flush(
+        { status: 403, title: 'Forbidden', code: 'locked' },
+        { status: 403, statusText: 'Forbidden' },
+      );
 
-    await expect(firstValueFrom(service.answer(id, 2, { choice: 0 }))).rejects.toMatchObject({
-      kind: 'validation',
-    });
-    await expect(firstValueFrom(service.answer(id, 99, { choice: 0 }))).rejects.toMatchObject({
-      kind: 'not-found',
-    });
+    const error = await session.catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(ApiError);
+    expect((error as ApiError).code).toBe('locked');
+  });
+
+  it('finds "you are here" on the most recently active line', async () => {
+    const next = firstValueFrom(service.nextStation());
+    backend.expectOne('/api/learner/me/enrollments').flush([
+      {
+        courseId: 'en-b1',
+        currentStationId: 'en-b1-x',
+        status: 'completed',
+        enrolledAt: '',
+        lastActiveAt: '',
+      },
+      {
+        courseId: 'de-a1',
+        currentStationId: 'de-a1-zahlen',
+        status: 'active',
+        enrolledAt: '',
+        lastActiveAt: '',
+      },
+    ]);
+    expect(await next).toBe('de-a1-zahlen');
   });
 });

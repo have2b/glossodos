@@ -1,51 +1,77 @@
-/** A practice question as the server sends it: without the answer (phase 3). */
-export type Question = ChoiceQuestion | BuildQuestion;
+/** What a question asks for. `choice` translates, `gap` fills a blank, `listen` picks the meaning. */
+export type QuestionKind = 'choice' | 'gap' | 'article' | 'build' | 'listen';
 
-/** What the question asks; the page shows the localized instruction for it. */
-export type QuestionKind = 'translate' | 'gap' | 'article' | 'listen';
+export type Skill = 'reading' | 'writing' | 'listening' | 'speaking';
 
-export interface ChoiceQuestion {
-  type: 'choice';
+/** A practice question as the server sends it: without the answer. */
+export interface Question {
+  /** Position in the session, from 0. */
+  n: number;
+  exerciseId: string;
   kind: QuestionKind;
-  /** `___` marks the gap. */
-  prompt: string;
-  hint?: string;
-  /** Prompt is spoken and hidden until answered. */
-  audio?: boolean;
+  skill: Skill;
+  /** What to do, already in the UI language ("How do you say "thank you"?"). */
+  instruction: string;
+  /** The sentence (`___` marks the gap), or for `listen` what is spoken (hidden until answered). */
+  text: string | null;
+  hint: string | null;
+  /** The choices, or for `build` the word bank. */
   options: string[];
 }
 
-export interface BuildQuestion {
-  type: 'build';
-  kind: 'build';
-  prompt: string;
-  hint?: string;
-  /** Shuffled words to put in order. */
-  tokens: string[];
+/** The station a session is at. `name` is in the target language ("Am Bahnhof"). */
+export interface PracticeStation {
+  id: string;
+  courseId: string;
+  zoneId: string;
+  number: number;
+  name: string;
+  /** XP for finishing (lessons) or passing (exams). */
+  xp: number;
+  /** Share of correct answers an exam needs; null for lessons. */
+  passMark: number | null;
 }
 
-/** `POST /api/practice/sessions` (phase 3). */
+/** `POST /api/practice/sessions` and `GET /api/practice/sessions/{id}`. */
 export interface PracticeSession {
   id: string;
-  station: { id: string; name: string };
+  kind: 'lesson' | 'exam';
+  status: 'active' | 'finished' | 'abandoned';
+  station: PracticeStation;
   questions: Question[];
+  /** Results of the questions answered or skipped so far, in order. */
+  answered: AnswerResult[];
+  /** The next question to answer (`questions.length` when all are answered). */
+  position: number;
+  /** Running XP: 4 per correct answer. */
+  xp: number;
+  startedAt: string;
+  result: SessionResult | null;
 }
 
-/** Index of the chosen option, or the token indexes in the order picked. */
+/** Index of the chosen option, or the word-bank indexes in the order placed. */
 export type Answer = { choice: number } | { tokens: number[] };
 
-/** `POST /api/practice/sessions/{id}/items/{n}/answer`. */
+/** `POST …/items/{n}/answer` and `…/skip`. */
 export interface AnswerResult {
   correct: boolean;
+  skipped: boolean;
   correctAnswer: string;
-  note: string;
+  note: string | null;
 }
 
 /** `POST /api/practice/sessions/{id}/finish`. */
 export interface SessionResult {
   correct: number;
   total: number;
+  /** XP earned: the station's for a lesson; an exam's only when passed. */
   xp: number;
   durationSec: number;
-  nextStationId: string | null;
+  /** Exams only. */
+  passed: boolean | null;
+  /** The next stop; null after a failed exam or at the end of the line. */
+  nextStation: { id: string; name: string } | null;
 }
+
+/** Running XP per correct answer, as the server counts it. */
+export const XP_PER_CORRECT = 4;

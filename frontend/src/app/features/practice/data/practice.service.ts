@@ -1,66 +1,65 @@
-import { Injectable } from '@angular/core';
-import { Observable, of, throwError } from 'rxjs';
-import { ApiError } from '../../../core/api/api-error';
+import { HttpClient } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable, map } from 'rxjs';
+import { API_BASE_URL } from '../../../core/api/api-base-url';
 import type {
   Answer,
   AnswerResult,
+  Enrollment,
   PracticeSession,
   SessionResult,
 } from '../../../core/api/models';
-import {
-  PRACTICE_QUESTIONS_FIXTURE,
-  PRACTICE_RESULT_FIXTURE,
-  PRACTICE_SESSION_FIXTURE,
-} from './practice.fixtures';
 
 /**
- * A practice session for the Practice page. Until phase 3 (`/api/practice/sessions/…`) it plays
- * the server's part with fixtures: questions go out without answers, and answers are checked here.
+ * Practice sessions (`/api/practice/sessions/…`). The server grades: questions come without answers,
+ * and each answer comes back with whether it was right and what the right answer is.
  */
 @Injectable({ providedIn: 'root' })
 export class PracticeService {
-  /** Answered questions of the current session, by index: right or wrong. */
-  private results = new Map<number, boolean>();
+  private readonly http = inject(HttpClient);
+  private readonly base = inject(API_BASE_URL);
 
-  /** Starts a session; without a station id, at the learner's next station. */
-  start(stationId?: string): Observable<PracticeSession> {
-    // The fixture only has Am Bahnhof, so every station gets that quiz.
-    this.results = new Map();
-    return of(PRACTICE_SESSION_FIXTURE);
+  /** Starts a station, or resumes the learner's running session there. */
+  start(stationId: string): Observable<PracticeSession> {
+    return this.http.post<PracticeSession>(`${this.base}/practice/sessions`, { stationId });
   }
 
-  answer(sessionId: string, index: number, answer: Answer): Observable<AnswerResult> {
-    const item = PRACTICE_QUESTIONS_FIXTURE[index];
-    if (sessionId !== PRACTICE_SESSION_FIXTURE.id || !item) {
-      return throwError(() => new ApiError('not-found', 404, 'Not found'));
-    }
-    const { question, key } = item;
-
-    let correct: boolean;
-    let correctAnswer: string;
-    if (question.type === 'choice' && 'choice' in answer && typeof key.answer === 'number') {
-      correct = answer.choice === key.answer;
-      correctAnswer = question.options[key.answer];
-    } else if (question.type === 'build' && 'tokens' in answer && Array.isArray(key.answer)) {
-      correct = answer.tokens.map((i) => question.tokens[i]).join(' ') === key.answer.join(' ');
-      // "Wann fährt der Zug ab ?" → "Wann fährt der Zug ab?"
-      correctAnswer = key.answer.join(' ').replace(/ ([?!.,])/g, '$1');
-    } else {
-      return throwError(() => new ApiError('validation', 400, 'Answer does not fit the question'));
-    }
-
-    this.results.set(index, correct);
-    return of({ correct, correctAnswer, note: key.note });
+  /** The session as it is now: after a reload, or to re-sync after a conflict. */
+  load(sessionId: string): Observable<PracticeSession> {
+    return this.http.get<PracticeSession>(`${this.base}/practice/sessions/${sessionId}`);
   }
 
-  /** Counts as wrong. */
-  skip(sessionId: string, index: number): Observable<void> {
-    this.results.set(index, false);
-    return of(undefined);
+  answer(sessionId: string, n: number, answer: Answer): Observable<AnswerResult> {
+    return this.http.post<AnswerResult>(
+      `${this.base}/practice/sessions/${sessionId}/items/${n}/answer`,
+      answer,
+    );
   }
 
+  /** Counts as wrong; the result shows the right answer. */
+  skip(sessionId: string, n: number): Observable<AnswerResult> {
+    return this.http.post<AnswerResult>(
+      `${this.base}/practice/sessions/${sessionId}/items/${n}/skip`,
+      {},
+    );
+  }
+
+  /** Ends a session whose questions are all answered. The offset lets streaks count local days. */
   finish(sessionId: string): Observable<SessionResult> {
-    const correct = [...this.results.values()].filter(Boolean).length;
-    return of({ correct, total: PRACTICE_QUESTIONS_FIXTURE.length, ...PRACTICE_RESULT_FIXTURE });
+    return this.http.post<SessionResult>(`${this.base}/practice/sessions/${sessionId}/finish`, {
+      utcOffsetMinutes: -new Date().getTimezoneOffset(),
+    });
+  }
+
+  /** The close button: leaves the session unfinished. */
+  abandon(sessionId: string): Observable<void> {
+    return this.http.post<void>(`${this.base}/practice/sessions/${sessionId}/abandon`, {});
+  }
+
+  /** Where "Practice" without a station goes: "you are here" on the most recently active line. */
+  nextStation(): Observable<string | null> {
+    return this.http
+      .get<Enrollment[]>(`${this.base}/learner/me/enrollments`)
+      .pipe(map((list) => list.find((e) => e.status === 'active')?.currentStationId ?? null));
   }
 }
