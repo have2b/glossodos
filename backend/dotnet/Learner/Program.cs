@@ -3,6 +3,7 @@ using Glossodos.Messaging;
 using Learner.Data;
 using Learner.Events;
 using Learner.Events.Identity;
+using Learner.Events.Practice;
 using Learner.Lines;
 using Microsoft.EntityFrameworkCore;
 
@@ -16,6 +17,11 @@ builder.Services.AddMessaging<LearnerDbContext>("learner");
 builder.Services.AddEventConsumer<LearnerDbContext>("identity", "learner")
     .Handle<UserRegistered, UserRegisteredHandler>()
     .Handle<AccountDeleted, AccountDeletedHandler>();
+// Finished lessons and exams move the learner along the line.
+builder.Services.AddScoped<LineProgress>();
+builder.Services.AddEventConsumer<LearnerDbContext>("practice", "learner")
+    .Handle<LessonCompleted, LessonCompletedHandler>()
+    .Handle<ExamFinished, ExamFinishedHandler>();
 builder.AddJwtAuthentication();
 builder.Services.AddOpenApi();
 builder.Services.AddSingleton(TimeProvider.System);

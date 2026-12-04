@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://glossodos/contracts/events/learner/course-completed.v1.json",
+  "title": "learner.course-completed v1",
+  "description": "A learner finished the last station of a line. Achievements awards the Terminus ticket (phase 6). Subject: glossodos.learner.course-completed.v1. This schema describes the envelope's `data`.",
+  "type": "object",
+  "required": ["userId", "courseId", "completedAt"],
+  "additionalProperties": false,
+  "properties": {
+    "userId": { "type": "string", "format": "uuid" },
+    "courseId": { "type": "string" },
+    "completedAt": { "type": "string", "format": "date-time" }
+  }
+}

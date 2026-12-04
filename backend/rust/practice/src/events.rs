@@ -93,3 +93,99 @@ pub async fn consume_identity_events(pool: PgPool, js: async_nats::jetstream::Co
         tracing::error!(error = %format!("{error:#}"), "identity event consumer stopped");
     }
 }
+
+/// Contract tests: what practice publishes matches `backend/contracts/events/practice/*.json`.
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::{Value, json};
+
+    fn validate(schema_file: &str, data: &impl Serialize) {
+        let path = format!(
+            "{}/../../contracts/events/practice/{schema_file}",
+            env!("CARGO_MANIFEST_DIR")
+        );
+        let schema: Value =
+            serde_json::from_str(&std::fs::read_to_string(&path).expect(&path)).unwrap();
+        let validator = jsonschema::options()
+            .should_validate_formats(true)
+            .build(&schema)
+            .unwrap();
+        let instance = serde_json::to_value(data).unwrap();
+        let errors: Vec<String> = validator
+            .iter_errors(&instance)
+            .map(|e| format!("{} at {}", e, e.instance_path))
+            .collect();
+        assert!(
+            errors.is_empty(),
+            "{schema_file}: {errors:#?}\n{instance:#}"
+        );
+    }
+
+    #[test]
+    fn lesson_completed_matches_its_schema() {
+        validate(
+            "lesson-completed.v1.json",
+            &LessonCompleted {
+                user_id: Uuid::now_v7(),
+                session_id: Uuid::now_v7(),
+                course_id: "de-a1".into(),
+                station_id: "de-a1-am-bahnhof".into(),
+                zone_id: "de-a1-zone-2".into(),
+                correct: 4,
+                total: 5,
+                duration_sec: 252,
+                xp: 20,
+                new_word_ids: vec!["de-bahnhof".into(), "de-fahrkarte".into()],
+                skill_scores: [("reading".to_owned(), 1.0), ("listening".to_owned(), 0.5)]
+                    .into_iter()
+                    .collect(),
+                local_time: "2026-12-04T19:30:05+07:00".into(),
+            },
+        );
+    }
+
+    #[test]
+    fn exam_finished_matches_its_schema() {
+        validate(
+            "exam-finished.v1.json",
+            &ExamFinished {
+                user_id: Uuid::now_v7(),
+                session_id: Uuid::now_v7(),
+                course_id: "de-a1".into(),
+                station_id: "de-a1-pruefung-1".into(),
+                zone_id: "de-a1-zone-1".into(),
+                correct: 16,
+                total: 20,
+                score: 0.8,
+                pass_mark: 0.8,
+                passed: true,
+                duration_sec: 600,
+                xp: 50,
+                local_time: "2026-12-04T12:00:00+00:00".into(),
+            },
+        );
+    }
+
+    #[test]
+    #[should_panic(expected = "skillScores")]
+    fn the_schema_catches_unknown_skills() {
+        let mut event = serde_json::to_value(LessonCompleted {
+            user_id: Uuid::now_v7(),
+            session_id: Uuid::now_v7(),
+            course_id: "c".into(),
+            station_id: "s".into(),
+            zone_id: "z".into(),
+            correct: 0,
+            total: 1,
+            duration_sec: 1,
+            xp: 0,
+            new_word_ids: vec![],
+            skill_scores: BTreeMap::new(),
+            local_time: "2026-12-04T12:00:00Z".into(),
+        })
+        .unwrap();
+        event["skillScores"] = json!({ "dancing": 1.0 });
+        validate("lesson-completed.v1.json", &event);
+    }
+}

@@ -68,4 +68,40 @@ public sealed class StationStatesTests
     [InlineData("elsewhere", false, AccessReason.NotOnLine)]
     public void OnlyDoneAndNowStationsCanBeStarted(string station, bool allowed, string reason) =>
         Assert.Equal(new StationAccess(allowed, reason), StationStates.Access(Line, "c", completed: false, station));
+
+    [Theory]
+    [InlineData("a", "b")]
+    [InlineData("c", "exam-1")] // a lesson leads to the interchange, never past it
+    [InlineData("exam-2", null)]
+    [InlineData("elsewhere", null)]
+    public void NextIsTheFollowingStop(string station, string? next) =>
+        Assert.Equal(next, StationStates.Next(Line, station));
+
+    [Fact]
+    public void FinishingTheNowLessonMovesOn() =>
+        Assert.Equal(new LineMove("c", false), StationStates.AfterFinishing(Line, "b", completed: false, "b", passed: true));
+
+    [Fact]
+    public void PassingTheInterchangeOpensTheNextZone() =>
+        Assert.Equal(new LineMove("d", false), StationStates.AfterFinishing(Line, "exam-1", completed: false, "exam-1", passed: true));
+
+    [Fact]
+    public void FailingTheInterchangeStays() =>
+        Assert.Equal(LineMove.Stay, StationStates.AfterFinishing(Line, "exam-1", completed: false, "exam-1", passed: false));
+
+    [Fact]
+    public void PractisingADoneStationAgainStays() =>
+        Assert.Equal(LineMove.Stay, StationStates.AfterFinishing(Line, "d", completed: false, "a", passed: true));
+
+    [Fact]
+    public void PassingTheLastInterchangeCompletesTheLine()
+    {
+        var move = StationStates.AfterFinishing(Line, "exam-2", completed: false, "exam-2", passed: true);
+        Assert.Equal(new LineMove(null, true), move);
+        Assert.True(move.Moves);
+    }
+
+    [Fact]
+    public void ACompletedLineStaysCompleted() =>
+        Assert.Equal(LineMove.Stay, StationStates.AfterFinishing(Line, "exam-2", completed: true, "exam-2", passed: true));
 }

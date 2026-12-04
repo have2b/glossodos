@@ -20,6 +20,14 @@ public sealed record StationStateItem(string Id, string State);
 /// <summary>The line summary: stations and interchanges done, and stops left to the next CEFR level.</summary>
 public sealed record LineSummary(int StationsDone, int Stations, int InterchangesPassed, int Interchanges, int StopsToNextLevel);
 
+/// <summary>Where a finished station takes the learner: to <paramref name="NextStationId"/>, to the end of the line, or nowhere.</summary>
+public sealed record LineMove(string? NextStationId, bool CompletesLine)
+{
+    public static readonly LineMove Stay = new(null, false);
+
+    public bool Moves => NextStationId is not null || CompletesLine;
+}
+
 public sealed record LineStates(string? CurrentStationId, IReadOnlyList<StationStateItem> Stations, LineSummary Summary);
 
 public static class StationStates
@@ -57,6 +65,28 @@ public static class StationStates
             StationState.Locked => new StationAccess(false, AccessReason.Locked),
             _ => new StationAccess(true, state),
         };
+    }
+
+    /// <summary>The stop after <paramref name="stationId"/>, or null at the end of the line (or off it).</summary>
+    public static string? Next(CourseOutline outline, string stationId)
+    {
+        var i = IndexOf(outline.Stations, stationId);
+        return i >= 0 && i + 1 < outline.Stations.Count ? outline.Stations[i + 1].Id : null;
+    }
+
+    /// <summary>
+    /// What finishing <paramref name="stationId"/> does to the learner's position. Only finishing the "now" station
+    /// moves them: a lesson always, an interchange only when <paramref name="passed"/>. Practising a done station
+    /// again changes nothing. Past the last station the line is completed.
+    /// </summary>
+    public static LineMove AfterFinishing(CourseOutline outline, string currentStationId, bool completed, string stationId, bool passed)
+    {
+        if (completed || !passed || currentStationId != stationId || IndexOf(outline.Stations, stationId) < 0)
+        {
+            return LineMove.Stay;
+        }
+
+        return Next(outline, stationId) is { } next ? new LineMove(next, false) : new LineMove(null, true);
     }
 
     private static int IndexOf(IReadOnlyList<OutlineStop> stops, string id)

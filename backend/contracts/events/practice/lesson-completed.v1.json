@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://glossodos/contracts/events/practice/lesson-completed.v1.json",
+  "title": "practice.lesson-completed v1",
+  "description": "A learner finished a lesson (every question answered or skipped). Learner records the result and moves the learner past the station if it was their current one; review (new cards), progress (XP, time, accuracy, skills, streak) and achievements follow in later phases. Subject: glossodos.practice.lesson-completed.v1. This schema describes the envelope's `data`; the envelope's userId is the same user.",
+  "type": "object",
+  "required": [
+    "userId",
+    "sessionId",
+    "courseId",
+    "stationId",
+    "zoneId",
+    "correct",
+    "total",
+    "durationSec",
+    "xp",
+    "newWordIds",
+    "skillScores",
+    "localTime"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "userId": { "type": "string", "format": "uuid" },
+    "sessionId": { "type": "string", "format": "uuid" },
+    "courseId": { "type": "string", "description": "Catalog course id, e.g. de-a1." },
+    "stationId": { "type": "string", "description": "Catalog station id, e.g. de-a1-am-bahnhof." },
+    "zoneId": { "type": "string" },
+    "correct": { "type": "integer", "minimum": 0 },
+    "total": { "type": "integer", "minimum": 1 },
+    "durationSec": { "type": "integer", "minimum": 0 },
+    "xp": { "type": "integer", "minimum": 0, "description": "The station's XP; awarded for finishing, whatever the score." },
+    "newWordIds": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Catalog word ids the station introduces (review creates cards for them)."
+    },
+    "skillScores": {
+      "type": "object",
+      "description": "Share of correct answers per skill the lesson asked, 0 to 1.",
+      "propertyNames": { "enum": ["reading", "writing", "listening", "speaking"] },
+      "additionalProperties": { "type": "number", "minimum": 0, "maximum": 1 }
+    },
+    "localTime": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When it was finished, on the learner's clock (RFC 3339 with their UTC offset); streaks count local days."
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://glossodos/contracts/events/practice/exam-finished.v1.json",
+  "title": "practice.exam-finished v1",
+  "description": "A learner took an interchange exam, passed or not. Learner records the attempt and, on a pass of their current station, opens the next zone (or completes the line); progress and achievements follow in later phases. Subject: glossodos.practice.exam-finished.v1. This schema describes the envelope's `data`; the envelope's userId is the same user.",
+  "type": "object",
+  "required": [
+    "userId",
+    "sessionId",
+    "courseId",
+    "stationId",
+    "zoneId",
+    "correct",
+    "total",
+    "score",
+    "passMark",
+    "passed",
+    "durationSec",
+    "xp",
+    "localTime"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "userId": { "type": "string", "format": "uuid" },
+    "sessionId": { "type": "string", "format": "uuid" },
+    "courseId": { "type": "string" },
+    "stationId": { "type": "string", "description": "The interchange (exam station)." },
+    "zoneId": { "type": "string" },
+    "correct": { "type": "integer", "minimum": 0 },
+    "total": { "type": "integer", "minimum": 1 },
+    "score": { "type": "number", "minimum": 0, "maximum": 1, "description": "correct / total, rounded to 3 decimals." },
+    "passMark": { "type": "number", "minimum": 0, "maximum": 1 },
+    "passed": { "type": "boolean" },
+    "durationSec": { "type": "integer", "minimum": 0 },
+    "xp": { "type": "integer", "minimum": 0, "description": "The exam's XP when passed, else 0." },
+    "localTime": { "type": "string", "format": "date-time" }
+  }
+}
