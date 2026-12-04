@@ -20,7 +20,7 @@ const appearances = {
   /** On the page background (top bar on tablet and up). */
   surface: {
     group: 'bg-soft border border-line',
-    current: 'text-ink bg-card shadow-card',
+    current: 'text-ink bg-card shadow-[inset_0_0_0_1px_var(--line-strong)]',
     other: 'text-muted hover:text-ink',
   },
 };

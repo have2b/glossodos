@@ -15,7 +15,7 @@ import { Component, booleanAttribute, input } from '@angular/core';
 @Component({
   selector: 'app-card',
   host: {
-    class: 'block min-w-0 rounded-[20px] border border-line bg-card',
+    class: 'block min-w-0 rounded-xl border border-line bg-card',
     // Full class names in the source, so Tailwind finds them.
     '[class]': "flush() ? 'overflow-hidden' : 'p-4.5'",
   },

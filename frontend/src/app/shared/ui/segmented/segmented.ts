@@ -18,13 +18,13 @@ export interface SegmentedOption<T> {
   host: {
     role: 'group',
     '[attr.aria-label]': 'label()',
-    class: 'grid auto-cols-fr grid-flow-col gap-1 rounded-xl bg-soft p-1',
+    class: 'grid auto-cols-fr grid-flow-col gap-1 rounded-lg border border-line bg-soft p-0.75',
   },
   template: `
     @for (option of options(); track option.value) {
       <button
         type="button"
-        class="cursor-pointer rounded-[9px] px-1.5 py-2.25 text-[13px] font-semibold text-muted transition-colors hover:text-ink aria-pressed:bg-card aria-pressed:text-ink aria-pressed:shadow-card"
+        class="cursor-pointer rounded-md px-1.5 py-2 text-[13px] font-semibold text-muted transition-colors hover:text-ink aria-pressed:bg-card aria-pressed:text-ink aria-pressed:shadow-[inset_0_0_0_1px_var(--line-strong)]"
         [attr.aria-pressed]="option.value === value()"
         (click)="value.set(option.value)"
       >

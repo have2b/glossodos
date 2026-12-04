@@ -51,7 +51,7 @@ const SHEET_QUERY = '(max-width: 1023.98px)';
       [inert]="isSheet() && !open()"
     >
       <div
-        class="relative max-h-[78dvh] overflow-y-auto rounded-[20px] shadow-[0_-10px_40px_#0005] lg:max-h-none lg:overflow-visible lg:shadow-none"
+        class="relative max-h-[78dvh] overflow-y-auto rounded-xl shadow-[0_-10px_40px_#0005] lg:max-h-none lg:overflow-visible lg:shadow-none"
       >
         <ng-content />
         <button

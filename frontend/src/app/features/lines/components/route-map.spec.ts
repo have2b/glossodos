@@ -66,7 +66,8 @@ describe('RouteMap', () => {
     const exam = row('de-a1-pruefung-1');
     expect(exam.textContent).toContain('Interchange · Zone 1 test');
     const node = exam.parentElement!.querySelector('i')!;
-    expect(node.className).toContain('rounded-[10px]');
+    expect(node.className).toContain('rounded-md');
+    expect(node.className).not.toContain('rounded-full');
   });
 
   it('shows stations without a state when progress is missing', async () => {

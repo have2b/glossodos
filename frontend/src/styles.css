@@ -14,6 +14,18 @@
   --font-sans: 'Noto Sans', ui-sans-serif, system-ui, sans-serif;
   --font-display: 'Noto Sans', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'Noto Sans Mono', ui-monospace, monospace;
+
+  /*
+   * Tight, dashboard-style corners (Render-like). Tailwind's rounded-* utilities read these, so
+   * components use the scale (rounded-md, rounded-lg, rounded-xl) and never arbitrary values:
+   * chips and kbd → sm/md, buttons and rows → lg, cards, panels and dialogs → xl.
+   */
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 10px;
+  --radius-2xl: 12px;
 }
 
 /*
@@ -31,8 +43,9 @@
   --ink: var(--color-primary);
   --muted: oklch(55.4% 0.046 257.4); /* slate-500 */
   --faint: oklch(70.4% 0.04 256.8); /* slate-400 */
-  --line: oklch(86.9% 0.022 252.9); /* slate-300 */
-  --soft: oklch(92.9% 0.013 255.5); /* slate-200 */
+  --line: oklch(90.5% 0.016 254); /* between slate-200 and slate-300: a hairline */
+  --line-strong: oklch(80% 0.028 255); /* hover and selected borders */
+  --soft: oklch(94.5% 0.01 255.5);
   --rail: var(--color-primary);
   --rail-ink: #fff;
   --rail-muted: oklch(70.4% 0.04 256.8);
@@ -50,7 +63,8 @@
   --der: oklch(54.6% 0.2 262.9);
   --die: oklch(57.7% 0.215 27.3);
   --das: oklch(59.6% 0.145 163.2);
-  --shadow: 0 1px 2px oklch(19.6% 0.038 260.5 / 0.06), 0 4px 16px oklch(19.6% 0.038 260.5 / 0.06);
+  /* Flat surfaces: borders carry the structure, the shadow is barely there. */
+  --shadow: 0 1px 2px oklch(19.6% 0.038 260.5 / 0.05);
 
   color-scheme: light;
 }
@@ -63,8 +77,9 @@
     --ink: oklch(95% 0.008 264);
     --muted: oklch(70.4% 0.04 256.8);
     --faint: oklch(55.4% 0.046 257.4);
-    --line: oklch(32% 0.035 260);
-    --soft: oklch(26% 0.035 260);
+    --line: oklch(29% 0.032 260);
+    --line-strong: oklch(40% 0.04 258);
+    --soft: oklch(25% 0.034 260);
     --rail: oklch(13% 0.028 262);
     --rail-ink: #fff;
     --rail-muted: oklch(70.4% 0.04 256.8);
@@ -82,7 +97,7 @@
     --der: oklch(70.7% 0.165 254.6);
     --die: oklch(70.4% 0.19 22.2);
     --das: oklch(76.5% 0.177 163.2);
-    --shadow: 0 1px 2px #0004, 0 4px 16px #0003;
+    --shadow: 0 1px 2px #0004;
 
     color-scheme: dark;
   }
@@ -95,8 +110,9 @@
   --ink: oklch(95% 0.008 264);
   --muted: oklch(70.4% 0.04 256.8);
   --faint: oklch(55.4% 0.046 257.4);
-  --line: oklch(32% 0.035 260);
-  --soft: oklch(26% 0.035 260);
+  --line: oklch(29% 0.032 260);
+  --line-strong: oklch(40% 0.04 258);
+  --soft: oklch(25% 0.034 260);
   --rail: oklch(13% 0.028 262);
   --rail-ink: #fff;
   --rail-muted: oklch(70.4% 0.04 256.8);
@@ -114,7 +130,7 @@
   --der: oklch(70.7% 0.165 254.6);
   --die: oklch(70.4% 0.19 22.2);
   --das: oklch(76.5% 0.177 163.2);
-  --shadow: 0 1px 2px #0004, 0 4px 16px #0003;
+  --shadow: 0 1px 2px #0004;
 
   color-scheme: dark;
 }
@@ -128,6 +144,7 @@
   --color-muted: var(--muted);
   --color-faint: var(--faint);
   --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
   --color-soft: var(--soft);
   --color-rail: var(--rail);
   --color-rail-ink: var(--rail-ink);
@@ -165,6 +182,33 @@
   h2,
   h3 {
     font-family: var(--font-display);
+    letter-spacing: -0.015em;
     text-wrap: balance;
+  }
+}
+
+@layer components {
+  /* Metadata in mono, as dashboards show ids, counts and times: "12 / 40", "4:12", "+20 XP". */
+  .meta {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+  }
+
+  /* A keyboard key, e.g. the 1–4 badges on answer options. */
+  .kbd {
+    display: inline-grid;
+    place-items: center;
+    min-width: 22px;
+    height: 22px;
+    padding-inline: 5px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    background: var(--card);
   }
 }

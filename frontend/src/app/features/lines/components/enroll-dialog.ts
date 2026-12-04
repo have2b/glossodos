@@ -28,7 +28,7 @@ import { lineColor } from '../line-color';
   template: `
     <dialog
       #dialog
-      class="m-auto w-[min(92vw,440px)] rounded-[20px] border border-line bg-card p-5 text-ink backdrop:bg-[#0b152666]"
+      class="m-auto w-[min(92vw,440px)] rounded-xl border border-line bg-card p-5 text-ink backdrop:bg-[#0b152666]"
       aria-labelledby="enroll-title"
       (close)="onClose()"
     >
@@ -55,12 +55,12 @@ import { lineColor } from '../line-color';
             <li>
               <button
                 type="button"
-                class="flex w-full cursor-pointer items-center gap-3 rounded-2xl border border-line bg-card p-3 text-left hover:bg-soft disabled:cursor-wait disabled:opacity-60"
+                class="flex w-full cursor-pointer items-center gap-3 rounded-lg border border-line bg-card p-3 text-left transition-colors hover:border-line-strong hover:bg-soft disabled:cursor-wait disabled:opacity-60"
                 [disabled]="busy() !== null"
                 (click)="enroll(course.id)"
               >
                 <i
-                  class="grid size-10 shrink-0 place-items-center rounded-xl font-display text-sm font-black text-white not-italic"
+                  class="grid size-10 shrink-0 place-items-center rounded-md font-display text-sm font-black text-white not-italic"
                   [style.background]="color(course.color)"
                   aria-hidden="true"
                   >{{ course.tag }}</i

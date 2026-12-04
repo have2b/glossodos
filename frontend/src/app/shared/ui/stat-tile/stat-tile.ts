@@ -10,7 +10,7 @@ import { LucideDynamicIcon, type LucideIcon } from '@lucide/angular';
 @Component({
   imports: [LucideDynamicIcon],
   selector: 'app-stat-tile',
-  host: { class: 'block rounded-[18px] border border-line bg-card px-4 py-3.5' },
+  host: { class: 'block rounded-xl border border-line bg-card px-4 py-3.5' },
   template: `
     <p
       class="flex items-center gap-1.5 text-[11px] font-bold tracking-[0.08em] text-muted uppercase"
@@ -20,7 +20,10 @@ import { LucideDynamicIcon, type LucideIcon } from '@lucide/angular';
       }
       {{ label() }}
     </p>
-    <b class="mt-1.5 block font-display text-[30px] leading-none font-extrabold">{{ value() }}</b>
+    <b
+      class="mt-1.5 block font-display text-[30px] leading-none font-extrabold tracking-tight tabular-nums"
+      >{{ value() }}</b
+    >
     @if (caption()) {
       <small class="text-xs" [class]="up() ? 'font-semibold text-good' : 'text-muted'">{{
         caption()

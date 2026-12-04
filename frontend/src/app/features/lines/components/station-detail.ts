@@ -6,7 +6,7 @@ import { ArticleWord } from '../../../shared/ui/article-word/article-word';
 import { Button } from '../../../shared/ui/button/button';
 
 const eyebrow = 'text-[11px] font-bold tracking-[0.08em] uppercase';
-const fact = 'rounded-xl bg-soft px-1 py-2.5';
+const fact = 'rounded-lg border border-line px-1 py-2.5';
 const factValue = 'block font-display text-lg font-bold tabular-nums';
 const factLabel = 'text-[11px] text-muted';
 
@@ -18,7 +18,7 @@ const factLabel = 'text-[11px] text-muted';
 @Component({
   imports: [ArticleWord, Button, LucideArrowRight, LucideLock, LucideRotateCcw, RouterLink],
   selector: 'app-station-detail',
-  host: { class: 'block overflow-hidden rounded-[20px] border border-line bg-card' },
+  host: { class: 'block overflow-hidden rounded-xl border border-line bg-card' },
   template: `
     @let s = station();
     <div class="bg-rail p-5 pr-14 text-rail-ink lg:pr-5">
@@ -67,7 +67,7 @@ const factLabel = 'text-[11px] text-muted';
             </p>
             <ul class="flex flex-wrap gap-1.5" [attr.lang]="lang()">
               @for (word of d.words; track word.id) {
-                <li class="rounded-lg border border-line px-2.25 py-1.25 text-[13px] font-semibold">
+                <li class="rounded-md border border-line px-2.25 py-1.25 text-[13px] font-semibold">
                   @if (word.article; as article) {
                     <app-article-word [article]="article">{{ word.lemma }}</app-article-word>
                   } @else {

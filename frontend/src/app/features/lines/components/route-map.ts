@@ -14,7 +14,7 @@ import { Pill } from '../../../shared/ui/pill/pill';
 /** The node on the line: a circle, or a rounded square for an interchange. */
 function nodeClasses(station: Station): string {
   const state: StationState | 'unknown' = station.state ?? 'unknown';
-  const shape = station.exam ? 'size-7.5 rounded-[10px]' : 'rounded-full';
+  const shape = station.exam ? 'size-7.5 rounded-md' : 'rounded-full';
   if (state === 'now') {
     return `${shape} ${station.exam ? '' : 'size-6.5'} border-4 border-card bg-accent ring-3 ring-accent`;
   }
@@ -26,9 +26,8 @@ function nodeClasses(station: Station): string {
 
 function buttonClasses(station: Station, selected: boolean): string {
   const base =
-    'my-0.75 flex w-full min-w-0 cursor-pointer items-center gap-3 rounded-[14px] border px-3 py-2.5 text-left hover:border-line hover:bg-card';
-  if (station.state === 'now')
-    return `${base} border-accent bg-card shadow-card hover:border-accent`;
+    'my-0.75 flex w-full min-w-0 cursor-pointer items-center gap-3 rounded-lg border px-3 py-2.5 text-left transition-colors hover:border-line hover:bg-card';
+  if (station.state === 'now') return `${base} border-accent bg-card hover:border-accent`;
   if (selected) return `${base} border-ink bg-card hover:border-ink`;
   return `${base} border-transparent`;
 }

@@ -9,8 +9,8 @@ export function formatTime(seconds: number | null): string {
   return $localize`:@@lines.summary.timeValue:${hours}:HOURS:h ${minutes}:MINUTES:m`;
 }
 
-const tile = 'rounded-2xl border border-line bg-card p-3';
-const value = 'block font-display text-[22px] font-extrabold tabular-nums';
+const tile = 'rounded-xl border border-line bg-card p-3';
+const value = 'block font-display text-[22px] font-extrabold tracking-tight tabular-nums';
 const label = 'text-xs text-muted';
 
 /** How far along the line the learner is: three tiles, a fourth (time) from 1024px. */

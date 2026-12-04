@@ -11,10 +11,10 @@ export interface CourseTab {
 }
 
 const pill =
-  'inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-full border border-line bg-card py-2 pr-3.5 pl-2 text-sm font-semibold whitespace-nowrap hover:bg-soft';
+  'inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-lg border border-line bg-card py-1.5 pr-3 pl-1.5 text-sm font-semibold whitespace-nowrap transition-colors hover:border-line-strong hover:bg-soft';
 const pressed = 'border-ink! shadow-[inset_0_0_0_1px_var(--ink)]';
 const badge =
-  'grid size-6.5 place-items-center rounded-lg font-display text-[11px] font-black text-white';
+  'grid size-6.5 place-items-center rounded-md font-display text-[11px] font-black text-white';
 
 /**
  * The learner's lines as pills with the level badge in the line color, plus "New line".

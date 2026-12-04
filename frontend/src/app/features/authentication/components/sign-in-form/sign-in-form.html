@@ -10,7 +10,7 @@
       autocomplete="email"
       i18n-placeholder="@@form.email.placeholder"
       placeholder="you@example.com"
-      class="text-ink w-full rounded-lg border bg-card px-3 py-2.5 outline-none focus:ring-2 focus:ring-line"
+      class="text-ink w-full rounded-lg border bg-card px-3 py-2.5 transition-shadow outline-none focus:ring-3 focus:ring-accent/25"
       [class]="
         form.controls.email.touched && form.controls.email.invalid ? 'border-bad' : 'border-line'
       "
@@ -44,7 +44,7 @@
         [type]="showPassword() ? 'text' : 'password'"
         formControlName="password"
         autocomplete="current-password"
-        class="text-ink w-full rounded-lg border bg-card py-2.5 pr-11 pl-3 outline-none focus:ring-2 focus:ring-line"
+        class="text-ink w-full rounded-lg border bg-card py-2.5 pr-11 pl-3 transition-shadow outline-none focus:ring-3 focus:ring-accent/25"
         [class]="
           form.controls.password.touched && form.controls.password.invalid
             ? 'border-bad'

@@ -26,16 +26,21 @@
         </p>
       }
 
-      <div role="tablist" class="mt-6 grid grid-cols-2 gap-1 rounded-xl bg-soft p-1">
+      <div
+        role="tablist"
+        class="mt-6 grid grid-cols-2 gap-1 rounded-lg border border-line bg-soft p-0.75"
+      >
         @for (tab of tabs; track tab.value) {
           <button
             type="button"
             role="tab"
             [attr.aria-selected]="mode() === tab.value"
             (click)="mode.set(tab.value)"
-            class="rounded-lg py-2.5 text-sm font-semibold transition-colors"
+            class="rounded-md py-2 text-sm font-semibold transition-colors"
             [class]="
-              mode() === tab.value ? 'text-ink bg-card shadow-sm' : 'text-muted hover:text-ink'
+              mode() === tab.value
+                ? 'text-ink bg-card shadow-[inset_0_0_0_1px_var(--line-strong)]'
+                : 'text-muted hover:text-ink'
             "
           >
             {{ tab.label }}

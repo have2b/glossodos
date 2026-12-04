@@ -1,12 +1,14 @@
 import { Component, computed, input } from '@angular/core';
 
-// No horizontal padding on purpose: the auth page puts three of these in a narrow grid.
-// Add `class="px-4"` where an outline button stands on its own.
-const outline = 'rounded-lg border border-line bg-card py-2.5 text-sm hover:bg-soft';
+// Flat, dashboard-style buttons: 8px corners, a hairline border on the outline ones,
+// and a slight darkening on hover instead of a lift.
+const outline =
+  'min-h-10 rounded-lg border border-line bg-card px-4 py-2 text-sm hover:border-line-strong hover:bg-soft';
+const solid = 'min-h-11 rounded-lg px-5 py-2.5 hover:brightness-110 active:brightness-95';
 
 const variants = {
-  primary: 'bg-btn text-btn-ink rounded-xl px-5 py-3.5 hover:opacity-90',
-  accent: 'bg-accent text-white rounded-xl px-5 py-3.5 hover:opacity-90',
+  primary: `bg-btn text-btn-ink ${solid}`,
+  accent: `bg-accent text-white ${solid}`,
   outline: `text-ink ${outline}`,
   'danger-outline': `text-bad ${outline}`,
 };
@@ -32,6 +34,6 @@ export class Button {
 
   protected readonly classes = computed(
     () =>
-      `inline-flex items-center cursor-pointer justify-center gap-2 font-semibold transition active:translate-y-px disabled:cursor-not-allowed disabled:opacity-45 disabled:active:translate-y-0 ${variants[this.variant()]}`,
+      `inline-flex items-center cursor-pointer justify-center gap-2 font-semibold transition duration-150 active:translate-y-px motion-reduce:transition-none motion-reduce:active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-45 disabled:active:translate-y-0 ${variants[this.variant()]}`,
   );
 }
