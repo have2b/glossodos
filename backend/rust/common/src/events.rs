@@ -371,7 +371,8 @@ fn context_from_traceparent(traceparent: &str) -> opentelemetry::Context {
     global::get_text_map_propagator(|p| p.extract(&One(traceparent)))
 }
 
-fn current_traceparent() -> Option<String> {
+/// W3C `traceparent` of the current span, for events and outgoing HTTP calls.
+pub(crate) fn current_traceparent() -> Option<String> {
     let mut map = std::collections::HashMap::new();
     let cx = tracing::Span::current().context();
     global::get_text_map_propagator(|p| p.inject_context(&cx, &mut map));

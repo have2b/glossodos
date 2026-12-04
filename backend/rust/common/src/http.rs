@@ -96,6 +96,10 @@ pub struct Problem {
     pub status: u16,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub detail: Option<String>,
+    /// Machine-readable reason (`locked`, `catalog-unavailable`...), a top-level extension like
+    /// the .NET services' `extensions["code"]`; the frontend switches on it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub code: Option<String>,
 }
 
 impl Problem {
@@ -105,7 +109,14 @@ impl Problem {
             title: status.canonical_reason().unwrap_or("Error").into(),
             status: status.as_u16(),
             detail: detail.into(),
+            code: None,
         }
+    }
+
+    /// `Problem::new(StatusCode::FORBIDDEN, None).with_code("locked")`
+    pub fn with_code(mut self, code: impl Into<String>) -> Self {
+        self.code = Some(code.into());
+        self
     }
 
     pub fn not_found(detail: impl Into<String>) -> Self {
@@ -176,6 +187,19 @@ mod tests {
         assert_eq!(
             body,
             serde_json::json!({ "type": "about:blank", "title": "Not Found", "status": 404, "detail": "no such course" })
+        );
+    }
+
+    #[tokio::test]
+    async fn problem_code_is_a_top_level_extension() {
+        let res = Problem::new(StatusCode::FORBIDDEN, None)
+            .with_code("locked")
+            .into_response();
+        let body: serde_json::Value =
+            serde_json::from_slice(&to_bytes(res.into_body(), 1024).await.unwrap()).unwrap();
+        assert_eq!(
+            body,
+            serde_json::json!({ "type": "about:blank", "title": "Forbidden", "status": 403, "code": "locked" })
         );
     }
 }

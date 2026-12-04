@@ -7,11 +7,15 @@
 //! - [`db`]: Postgres pool and migrations.
 //! - [`nats`]: NATS connection.
 //! - [`events`]: event envelope, outbox relay, inbox and JetStream consumer.
+//! - [`peers`]: addresses of other services (`services__<name>__…`).
+//! - [`internal`]: calls to other services' `/internal/**` endpoints with the shared secret.
 
 pub mod auth;
 pub mod config;
 pub mod db;
 pub mod events;
 pub mod http;
+pub mod internal;
 pub mod nats;
+pub mod peers;
 pub mod telemetry;

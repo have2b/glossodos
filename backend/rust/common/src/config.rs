@@ -136,7 +136,7 @@ fn parse_port(key: &str, value: &str) -> Result<u16, ConfigError> {
         .map_err(|_| ConfigError::Invalid(key.into(), value.into()))
 }
 
-fn env(key: &str) -> Option<String> {
+pub(crate) fn env(key: &str) -> Option<String> {
     std::env::var(key).ok().filter(|v| !v.is_empty())
 }
 
