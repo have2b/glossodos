@@ -112,7 +112,7 @@ interface Row {
                       <span class="sr-only" i18n="@@lines.state.done">Done</span>
                     }
                     @case ('now') {
-                      <app-pill tone="orange" i18n="@@lines.state.now">You are here</app-pill>
+                      <app-pill tone="accent" dot i18n="@@lines.state.now">You are here</app-pill>
                     }
                     @default {
                       <span class="meta" i18n="@@lines.minutes">{{ s.minutes }} min</span>

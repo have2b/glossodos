@@ -1,16 +1,19 @@
 import { Component, computed, input } from '@angular/core';
 
-// Flat, dashboard-style buttons: 8px corners, a hairline border on the outline ones,
-// and a slight darkening on hover instead of a lift.
-const outline =
-  'min-h-10 rounded-lg border border-line bg-card px-4 py-2 text-sm hover:border-line-strong hover:bg-soft';
-const solid = 'min-h-11 rounded-lg px-5 py-2.5 hover:brightness-110 active:brightness-95';
+// Flat, dashboard-style buttons (Render-like): one compact size, 8px corners, a hairline border
+// on the outline ones, and a change of shade on hover instead of a lift.
+const size = 'min-h-10 rounded-lg px-3.5 py-2 text-sm';
+const outline = `border border-line bg-card ${size}`;
 
 const variants = {
-  primary: `bg-btn text-btn-ink ${solid}`,
-  accent: `bg-accent text-on-accent ${solid}`,
-  outline: `text-ink ${outline}`,
-  'danger-outline': `text-bad ${outline}`,
+  /** The main action: high-contrast ink (near-black on light, near-white on dark). */
+  primary: `bg-btn text-btn-ink hover:bg-btn/85 ${size}`,
+  /** The one violet call to action on a page, e.g. "Continue lesson". */
+  accent: `bg-accent text-on-accent hover:brightness-110 active:brightness-95 ${size}`,
+  outline: `text-ink hover:border-line-strong hover:bg-soft ${outline}`,
+  'danger-outline': `text-bad hover:border-bad/40 hover:bg-bad-soft ${outline}`,
+  /** No box until hovered: toolbar and secondary actions. */
+  ghost: `text-muted hover:bg-soft hover:text-ink ${size}`,
 };
 
 export type ButtonVariant = keyof typeof variants;
@@ -23,6 +26,7 @@ export type ButtonVariant = keyof typeof variants;
  * <a appButton variant="accent" routerLink="/practice">Continue lesson</a>
  * <button appButton variant="outline" type="button">Google</button>
  * <button appButton variant="danger-outline" type="button">Delete</button>
+ * <button appButton variant="ghost" type="button">Skip</button>
  */
 @Component({
   selector: 'button[appButton], a[appButton]',

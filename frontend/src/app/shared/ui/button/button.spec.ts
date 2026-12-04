@@ -23,6 +23,7 @@ describe('Button', () => {
     ['accent', 'bg-accent'],
     ['outline', 'border-line'],
     ['danger-outline', 'text-bad'],
+    ['ghost', 'text-muted'],
   ])('%s variant uses %s', (variant, cls) => {
     const button = render(variant);
 
