@@ -43,7 +43,7 @@ const statLabel = 'text-xs text-muted';
         }
       </p>
       <h2
-        class="text-[34px] leading-none font-black tracking-tight hyphens-auto [overflow-wrap:anywhere]"
+        class="text-[34px] leading-none font-bold tracking-tight hyphens-auto [overflow-wrap:anywhere]"
         [attr.lang]="lang()"
       >
         {{ s.name }}

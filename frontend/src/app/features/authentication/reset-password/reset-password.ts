@@ -10,7 +10,8 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { authErrorMessage } from '../../../core/auth/auth-errors';
 import { AuthService } from '../../../core/auth/auth.service';
 import { Button } from '../../../shared/ui/button/button';
-import { AUTH_FORM_WRAPPER, AUTH_INPUT } from '../auth-page-styles';
+import { AUTH_FORM_WRAPPER } from '../auth-page-styles';
+import { TextInput } from '../../../shared/ui/input/input';
 import { AuthHero } from '../components/auth-hero/auth-hero';
 
 function passwordsMatch(group: AbstractControl): ValidationErrors | null {
@@ -20,7 +21,7 @@ function passwordsMatch(group: AbstractControl): ValidationErrors | null {
 
 /** `/auth/reset?email=…&token=…`, the link from the reset email: choose a new password. */
 @Component({
-  imports: [ReactiveFormsModule, RouterLink, AuthHero, Button],
+  imports: [ReactiveFormsModule, RouterLink, AuthHero, Button, TextInput],
   selector: 'app-reset-password',
   host: { class: 'block h-full' },
   templateUrl: './reset-password.html',
@@ -34,7 +35,6 @@ export class ResetPassword {
   /** A link without email or token can't work; say so instead of showing the form. */
   protected readonly validLink = this.email !== '' && this.token !== '';
 
-  protected readonly input = AUTH_INPUT;
   protected readonly wrapper = AUTH_FORM_WRAPPER;
   protected readonly form = inject(NonNullableFormBuilder).group(
     {

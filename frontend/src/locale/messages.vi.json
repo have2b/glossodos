@@ -183,6 +183,15 @@
     "practice.leave.title": "Dừng ở đây?",
     "practice.leave.body": "Các câu trả lời đến giờ sẽ không được tính, và lần sau trạm sẽ bắt đầu lại.",
     "practice.leave.stay": "Tiếp tục học",
-    "practice.leave.confirm": "Rời đi"
+    "practice.leave.confirm": "Rời đi",
+    "profile.settings.title": "Cài đặt ứng dụng",
+    "profile.settings.theme.hint": "Theo thiết bị, hoặc luôn giữ Glossodos sáng hay tối.",
+    "profile.settings.language": "Ngôn ngữ",
+    "profile.settings.language.hint": "Ngôn ngữ của menu và phần giải thích.",
+    "profile.account.title": "Tài khoản",
+    "profile.account.passkey": "Passkey",
+    "profile.account.passkey.hint": "Đăng nhập bằng vân tay, khuôn mặt hoặc khóa màn hình thay cho mật khẩu.",
+    "profile.account.signOut": "Đăng xuất",
+    "profile.account.signOut.hint": "Kết thúc phiên đăng nhập trên trình duyệt này."
   }
 }

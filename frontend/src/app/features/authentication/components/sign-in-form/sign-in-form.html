@@ -10,10 +10,8 @@
       autocomplete="email"
       i18n-placeholder="@@form.email.placeholder"
       placeholder="you@example.com"
-      class="text-ink w-full rounded-lg border bg-card px-3 py-2.5 transition-shadow outline-none focus:ring-3 focus:ring-accent/25"
-      [class]="
-        form.controls.email.touched && form.controls.email.invalid ? 'border-bad' : 'border-line'
-      "
+      appInput
+      [invalid]="form.controls.email.touched && form.controls.email.invalid"
     />
     @if (form.controls.email.touched && form.controls.email.errors; as errors) {
       <p class="mt-1 text-xs text-bad">
@@ -44,12 +42,9 @@
         [type]="showPassword() ? 'text' : 'password'"
         formControlName="password"
         autocomplete="current-password"
-        class="text-ink w-full rounded-lg border bg-card py-2.5 pr-11 pl-3 transition-shadow outline-none focus:ring-3 focus:ring-accent/25"
-        [class]="
-          form.controls.password.touched && form.controls.password.invalid
-            ? 'border-bad'
-            : 'border-line'
-        "
+        appInput
+        class="pr-11!"
+        [invalid]="form.controls.password.touched && form.controls.password.invalid"
       />
       <button
         type="button"
@@ -84,7 +79,7 @@
   </div>
 
   <label class="text-ink hidden items-center gap-3 text-sm lg:flex">
-    <input type="checkbox" formControlName="remember" class="accent-ink size-4.5" />
+    <input type="checkbox" formControlName="remember" class="accent-accent size-4" />
     <span i18n="@@signIn.remember">Keep me signed in on this device</span>
   </label>
 

@@ -226,7 +226,7 @@ const panel = 'rounded-xl border border-line bg-card p-5';
       class="m-auto w-[min(92vw,400px)] rounded-xl border border-line bg-card p-5 text-ink backdrop:bg-backdrop open:animate-scale-in open:backdrop:animate-fade-in"
       aria-labelledby="leave-title"
     >
-      <h2 id="leave-title" class="text-lg font-extrabold" i18n="@@practice.leave.title">
+      <h2 id="leave-title" class="text-lg font-semibold" i18n="@@practice.leave.title">
         Stop here?
       </h2>
       <p class="mt-1 text-sm text-muted" i18n="@@practice.leave.body">

@@ -21,8 +21,14 @@ import { TopBar } from './top-bar/top-bar';
 
       <div class="relative flex min-h-0 min-w-0 flex-col">
         <app-top-bar />
-        <!-- view-transition-name: route changes animate only this (see withPageTransitions). -->
-        <main class="min-h-0 flex-1 overflow-x-hidden overflow-y-auto [view-transition-name:page]">
+        <!--
+          view-transition-name: route changes animate only this (see withPageTransitions).
+          It also makes <main> a stacking context, so z-10 lifts the whole of it (and the bottom
+          sheets fixed inside it) above the tab bar.
+        -->
+        <main
+          class="relative z-10 min-h-0 flex-1 overflow-x-hidden overflow-y-auto [view-transition-name:page]"
+        >
           <div
             class="mx-auto max-w-300 px-4 pt-5 pb-8 sm:px-6 sm:pt-6 sm:pb-10 lg:px-8 lg:pt-8 lg:pb-12"
           >

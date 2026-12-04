@@ -7,13 +7,13 @@ import { Button } from '../../../shared/ui/button/button';
 
 const eyebrow = 'text-[11px] font-bold tracking-[0.08em] uppercase';
 // German compounds ("Fahrkartenautomat") must break rather than overflow the 360px panel.
-const name = 'mt-1.5 text-[30px] leading-none font-black hyphens-auto [overflow-wrap:anywhere]';
+const name = 'mt-1.5 text-2xl leading-tight font-bold hyphens-auto [overflow-wrap:anywhere]';
 const fact = 'rounded-lg border border-line px-1 py-2.5';
-const factValue = 'block font-display text-lg font-bold tabular-nums';
+const factValue = 'block font-display text-lg font-semibold tabular-nums';
 const factLabel = 'text-[11px] text-muted';
 
 /**
- * The selected station: a navy header with its zone, name and subtitle, then its facts, description,
+ * The selected station: a header band with its zone, name and subtitle, then its facts, description,
  * words, and what the learner can do there. The header comes from the route map at once; the rest
  * fills in when `detail` (the catalog's station) has loaded.
  */
@@ -25,8 +25,8 @@ const factLabel = 'text-[11px] text-muted';
     @let s = station();
     <!-- Keyed on the station, so picking another one replays the entrance. -->
     @for (key of [s.id]; track key) {
-      <div class="bg-rail p-5 pr-14 text-rail-ink lg:pr-5" animate.enter="animate-fade-in">
-        <p class="text-rail-muted" [class]="eyebrow">
+      <div class="border-b border-line bg-soft p-5 pr-14 lg:pr-5" animate.enter="animate-fade-in">
+        <p class="text-muted" [class]="eyebrow">
           @if (s.exam) {
             <ng-container i18n="@@lines.detail.eyebrowExam"
               >Zone {{ zone().number }} · Interchange</ng-container
@@ -38,7 +38,7 @@ const factLabel = 'text-[11px] text-muted';
           }
         </p>
         <h2 [class]="name" [attr.lang]="lang()">{{ s.name }}</h2>
-        <p class="mt-1.5 text-sm text-rail-muted">{{ s.subtitle }}</p>
+        <p class="mt-1 text-sm text-muted">{{ s.subtitle }}</p>
       </div>
 
       <div class="stagger flex flex-col gap-4 px-5 pt-4.5 pb-5">

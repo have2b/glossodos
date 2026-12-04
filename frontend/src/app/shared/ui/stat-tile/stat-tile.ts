@@ -21,7 +21,7 @@ import { LucideDynamicIcon, type LucideIcon } from '@lucide/angular';
       {{ label() }}
     </p>
     <b
-      class="mt-1.5 block font-display text-[30px] leading-none font-extrabold tracking-tight tabular-nums"
+      class="mt-1.5 block font-display text-[30px] leading-none font-bold tracking-tight tabular-nums"
       >{{ value() }}</b
     >
     @if (caption()) {

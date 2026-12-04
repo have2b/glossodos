@@ -6,9 +6,18 @@ import { authErrorMessage } from '../../../../core/auth/auth-errors';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { safeReturnUrl } from '../../../../core/auth/return-url';
 import { Button } from '../../../../shared/ui/button/button';
+import { TextInput } from '../../../../shared/ui/input/input';
 
 @Component({
-  imports: [ReactiveFormsModule, RouterLink, Button, LucideEye, LucideEyeOff, LucideLogIn],
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    Button,
+    TextInput,
+    LucideEye,
+    LucideEyeOff,
+    LucideLogIn,
+  ],
   selector: 'app-sign-in-form',
   templateUrl: './sign-in-form.html',
 })

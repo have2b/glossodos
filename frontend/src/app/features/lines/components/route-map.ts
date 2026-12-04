@@ -58,7 +58,7 @@ interface Row {
           <p class="text-[11px] font-bold tracking-[0.08em] text-accent-ink uppercase">
             <ng-container i18n="@@lines.zone">Zone {{ zone.number }}</ng-container>
           </p>
-          <h3 class="text-base font-extrabold" [id]="'zone-' + zone.id" [attr.lang]="lang()">
+          <h3 class="text-base font-semibold" [id]="'zone-' + zone.id" [attr.lang]="lang()">
             {{ zone.title }}
           </h3>
         </div>
@@ -94,7 +94,7 @@ interface Row {
                     class="block truncate text-[15px]"
                     [class.text-muted]="s.state === 'locked'"
                     [class.font-display]="s.exam"
-                    [class.font-extrabold]="s.exam"
+                    [class.font-bold]="s.exam"
                     [attr.lang]="lang()"
                     >{{ s.name }}</b
                   >

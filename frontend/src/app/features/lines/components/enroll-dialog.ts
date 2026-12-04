@@ -32,7 +32,7 @@ import { lineColor } from '../line-color';
       aria-labelledby="enroll-title"
       (close)="onClose()"
     >
-      <h2 id="enroll-title" class="text-xl font-extrabold" i18n="@@lines.enroll.title">
+      <h2 id="enroll-title" class="text-lg font-semibold" i18n="@@lines.enroll.title">
         Start a new line
       </h2>
       <p class="mt-1 text-sm text-muted" i18n="@@lines.enroll.subtitle">
@@ -60,7 +60,7 @@ import { lineColor } from '../line-color';
                 (click)="enroll(course.id)"
               >
                 <i
-                  class="grid size-10 shrink-0 place-items-center rounded-md font-display text-sm font-black text-white not-italic"
+                  class="grid size-10 shrink-0 place-items-center rounded-md font-display text-sm font-bold text-white not-italic"
                   [style.background]="color(course.color)"
                   aria-hidden="true"
                   >{{ course.tag }}</i

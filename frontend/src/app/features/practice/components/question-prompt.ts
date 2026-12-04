@@ -38,7 +38,7 @@ const kinds: Record<QuestionKind, string> = {
         </button>
       }
       <h2
-        class="min-w-0 text-2xl leading-tight font-extrabold [overflow-wrap:anywhere] sm:text-[30px]"
+        class="min-w-0 text-2xl leading-tight font-bold [overflow-wrap:anywhere] sm:text-[30px]"
       >
         @if (sentence(); as parts) {
           <span

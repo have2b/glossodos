@@ -10,7 +10,7 @@ import { PageTitleStrategy } from '../../../core/title/page-title.strategy';
   selector: 'app-page-placeholder',
   template: `
     <section>
-      <h1 class="text-ink text-3xl font-extrabold tracking-tight sm:sr-only">{{ title() }}</h1>
+      <h1 class="text-ink text-3xl font-bold tracking-tight sm:sr-only">{{ title() }}</h1>
       <p class="text-muted mt-1 text-sm sm:mt-0" i18n="@@placeholder.empty">Nothing here yet.</p>
     </section>
   `,

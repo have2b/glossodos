@@ -36,7 +36,7 @@ const panel = 'rounded-xl border border-line bg-card p-5';
   ],
   selector: 'app-lines-page',
   template: `
-    <h1 class="mb-3 text-3xl font-extrabold tracking-tight sm:sr-only">{{ title() }}</h1>
+    <h1 class="mb-3 text-3xl font-bold tracking-tight sm:sr-only">{{ title() }}</h1>
 
     @if (!courseId()) {
       @if (enrollments.error()) {
@@ -54,7 +54,7 @@ const panel = 'rounded-xl border border-line bg-card p-5';
         </div>
       } @else if (enrollments.hasValue() && enrollments.value().length === 0) {
         <div class="max-w-lg" [class]="panel">
-          <h2 class="text-xl font-extrabold" i18n="@@lines.empty.title">No lines yet</h2>
+          <h2 class="text-lg font-semibold" i18n="@@lines.empty.title">No lines yet</h2>
           <p class="mt-1 text-sm text-muted" i18n="@@lines.empty.body">
             Each course is a transit line: short lessons are stations, tests are interchanges. Pick
             a line to start at its first station.

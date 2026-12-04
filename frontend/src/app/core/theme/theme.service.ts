@@ -3,7 +3,7 @@ import { DOCUMENT, Injectable, PLATFORM_ID, inject, signal } from '@angular/core
 
 export type ThemeMode = 'system' | 'light' | 'dark';
 
-/** Name of the setting, for the theme picker (Profile → App settings, phase 6). */
+/** Name of the setting, for the theme picker (Profile → App settings, and the top bar). */
 export const THEME_LABEL = $localize`:Setting name for light / dark mode@@theme.label:Theme`;
 
 /** The choices in the theme picker, in display order. */

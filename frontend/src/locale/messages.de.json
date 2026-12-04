@@ -183,6 +183,15 @@
     "practice.leave.title": "Hier aufhören?",
     "practice.leave.body": "Deine bisherigen Antworten zählen nicht, und die Station beginnt beim nächsten Mal von vorn.",
     "practice.leave.stay": "Weitermachen",
-    "practice.leave.confirm": "Verlassen"
+    "practice.leave.confirm": "Verlassen",
+    "profile.settings.title": "App-Einstellungen",
+    "profile.settings.theme.hint": "Folge deinem Gerät oder lass Glossodos immer hell oder dunkel.",
+    "profile.settings.language": "Sprache",
+    "profile.settings.language.hint": "Die Sprache von Menüs und Erklärungen.",
+    "profile.account.title": "Konto",
+    "profile.account.passkey": "Passkey",
+    "profile.account.passkey.hint": "Melde dich mit Fingerabdruck, Gesicht oder Bildschirmsperre statt mit einem Passwort an.",
+    "profile.account.signOut": "Abmelden",
+    "profile.account.signOut.hint": "Beendet deine Sitzung in diesem Browser."
   }
 }

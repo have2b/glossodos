@@ -11,6 +11,7 @@ import { ApiError } from '../../../../core/api/api-error';
 import { authErrorMessage } from '../../../../core/auth/auth-errors';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { Button } from '../../../../shared/ui/button/button';
+import { TextInput } from '../../../../shared/ui/input/input';
 
 /** Group-level validator: runs on the whole group so it can compare two fields. */
 function passwordsMatch(group: AbstractControl): ValidationErrors | null {
@@ -19,7 +20,7 @@ function passwordsMatch(group: AbstractControl): ValidationErrors | null {
 }
 
 @Component({
-  imports: [ReactiveFormsModule, Button],
+  imports: [ReactiveFormsModule, Button, TextInput],
   selector: 'app-sign-up-form',
   templateUrl: './sign-up-form.html',
 })
