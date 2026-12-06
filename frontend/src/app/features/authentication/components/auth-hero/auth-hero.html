@@ -2,11 +2,16 @@
   class="halftone bg-rail text-rail-ink border-line flex h-full flex-col gap-3 border-b px-3 pt-5 pb-4 sm:gap-5 sm:px-8 sm:pt-7 sm:pb-6 lg:justify-between lg:border-r lg:border-b-0 lg:px-12 lg:py-11"
 >
   <div class="flex items-center justify-between gap-3">
-    <p class="flex items-center gap-2.5 text-lg font-semibold tracking-tight">
+    <p class="flex min-w-0 items-center gap-2.5 text-lg font-semibold tracking-tight">
       <img src="logo.svg" i18n-alt="@@authHero.logoAlt" alt="Glossodos logo" class="size-10" />
-      Glossodos
+      <!-- On narrow phones the two switchers need the room; the logo's alt text still names the app. -->
+      <span class="max-[420px]:sr-only">Glossodos</span>
     </p>
-    <app-language-switcher />
+    <!-- Theme and language before signing in: both are remembered on this device. -->
+    <div class="flex shrink-0 items-center gap-2">
+      <app-theme-switcher />
+      <app-language-switcher />
+    </div>
   </div>
 
   <!-- The German heading and Bao's line are lesson content, so they stay untranslated on purpose. -->
