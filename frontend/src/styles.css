@@ -1,5 +1,3 @@
-/* You can add global styles to this file, and also import other style files */
-
 @import 'tailwindcss';
 
 /* Brand tokens and fonts. Colors that change with the theme live in the semantic tokens below. */
@@ -7,28 +5,37 @@
   --color-logo-light: #6386c2;
   --color-logo-dark: #2f4c7e;
 
-  --font-sans: 'Noto Sans', ui-sans-serif, system-ui, sans-serif;
-  --font-display: 'Noto Sans', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: 'Noto Sans Mono', ui-monospace, monospace;
+  /* Every font has Vietnamese glyphs (Bebas Neue, Capy's display face, doesn't; Anton does). */
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  /* Condensed uppercase titles for comic moments (results, "all caught up", the auth hero). */
+  --font-display: 'Anton', 'Inter', ui-sans-serif, system-ui, sans-serif;
+  /* Speech bubbles and SFX words, a few words at a time. */
+  --font-comic: 'Bangers', 'Anton', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, monospace;
+
+  --text-base: 0.875rem; /* 14px app text */
+  --text-base--line-height: 1.5;
 
   /*
-   * Tight, dashboard-style corners (Render-like). Tailwind's rounded-* utilities read these, so
-   * components use the scale (rounded-md, rounded-lg, rounded-xl) and never arbitrary values:
-   * chips and kbd → sm/md, buttons and rows → lg, cards, panels and dialogs → xl.
+   * Small, product-UI corners (Capy-like). Tailwind's rounded-* utilities read these, so
+   * components use the scale and never arbitrary values: inner bits → xs, chips → sm,
+   * controls (buttons, inputs, rows) → md, cards and popovers → lg, panels, the content sheet
+   * and dialogs → xl, hero cards → 2xl.
    */
   --radius-xs: 2px;
   --radius-sm: 4px;
   --radius-md: 6px;
   --radius-lg: 8px;
-  --radius-xl: 10px;
-  --radius-2xl: 12px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
 
   /*
    * Motion. Short and calm: things rise a few pixels and fade in, leave faster than they came.
    * Use the animate-* utilities (also as animate.enter / animate.leave values); the global
    * reduced-motion rule below turns all of them off.
    */
-  --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-out-soft: cubic-bezier(0.23, 1, 0.32, 1); /* ease-out-quint, Capy's UI ease */
+  --ease-elastic: cubic-bezier(0.68, -0.2, 0.32, 1.2); /* pops: SFX, mascot, ticket stamp */
   --animate-fade-in: fade-in 200ms var(--ease-out-soft) both;
   --animate-fade-out: fade-out 140ms ease-in both;
   --animate-rise-in: rise-in 260ms var(--ease-out-soft) both;
@@ -39,6 +46,8 @@
   --animate-pop: pop 360ms var(--ease-out-soft);
   --animate-shake: shake 380ms ease-in-out;
   --animate-ping-soft: ping-soft 2.4s var(--ease-out-soft) infinite;
+  --animate-comic-in: comic-in 420ms var(--ease-elastic) both;
+  --animate-sfx: sfx 520ms var(--ease-elastic) both;
 
   @keyframes fade-in {
     from {
@@ -96,6 +105,23 @@
       transform: translateX(5px);
     }
   }
+  /* A comic moment's mascot or title bouncing in. */
+  @keyframes comic-in {
+    from {
+      opacity: 0;
+      transform: translateY(12px) scale(0.9);
+    }
+  }
+  /* An SFX word stamped on at an angle. */
+  @keyframes sfx {
+    from {
+      opacity: 0;
+      transform: rotate(var(--sfx-tilt, -8deg)) scale(0.4);
+    }
+    to {
+      transform: rotate(var(--sfx-tilt, -8deg)) scale(1);
+    }
+  }
   /* A soft ring around "you are here". */
   @keyframes ping-soft {
     0% {
@@ -113,7 +139,9 @@
 /*
  * Semantic tokens. Components use these (bg-card, text-ink, border-line …) instead of raw colors,
  * so light and dark mode come for free and no `dark:` variants are needed.
- * Neutrals are zinc-like grays with almost no tint; the one brand color is the violet accent.
+ * Capy-style (plans/ui-capy-style): a gray app frame (bg), a lighter content sheet (panel), white
+ * cards with a hairline shadow ring, untinted neutrals and one blue accent. Bright status colors
+ * (attention, progress, warn) are fills; their `-ink` twins are for text.
  * Dark mode applies when the OS prefers dark (unless data-theme="light" is set on <html>),
  * or when data-theme="dark" is set.
  */
@@ -121,40 +149,57 @@
   --logo-light: var(--color-logo-light);
   --logo-dark: var(--color-logo-dark);
 
-  --bg: oklch(98.5% 0.002 286); /* page */
-  --card: #fff; /* cards, panels, dialogs */
-  --ink: oklch(21% 0.006 286);
-  --muted: oklch(55.2% 0.016 286);
-  --faint: oklch(70.5% 0.015 286);
-  --line: oklch(92% 0.004 286); /* a hairline */
-  --line-strong: oklch(87.1% 0.006 286); /* hover and selected borders */
-  --soft: oklch(96.7% 0.003 286);
-  --rail: oklch(97.5% 0.002 286); /* sidebar: same family as the page, set off by a border */
-  --rail-ink: oklch(21% 0.006 286);
-  --rail-muted: oklch(44.2% 0.017 286);
-  --rail-line: oklch(92% 0.004 286);
-  --rail-hover: oklch(94.5% 0.004 286);
-  --rail-active: oklch(92% 0.006 286); /* current nav item */
-  --btn: oklch(21% 0.006 286); /* primary button: high-contrast ink, like Render's main action */
+  --bg: #ececec; /* the app frame */
+  --panel: #f9f9f9; /* the content sheet, side panels */
+  --card: #fff; /* cards, inputs, buttons */
+  --card-hover: #f9f9f9;
+  --popover: #fff; /* menus, dialogs, bottom sheets */
+  --ink: #1e1e1e;
+  /* Grays are the ink faded into the frame, so they follow the theme by themselves. */
+  --muted: color-mix(in oklch, var(--ink) 62%, var(--bg));
+  --faint: color-mix(in oklch, var(--ink) 48%, var(--bg));
+  --line: #00000014; /* a hairline */
+  --line-strong: #00000026; /* hover and selected borders */
+  --soft: #0000000d; /* subtle fills: tracks, secondary surfaces */
+  --soft-hover: #00000014;
+  --rail: var(--bg); /* the sidebar sits on the frame */
+  --rail-ink: var(--ink);
+  --rail-muted: var(--muted);
+  --rail-line: var(--line);
+  --rail-hover: var(--soft);
+  --rail-active: var(--card); /* current nav item: a raised white row */
+  --btn: #1e1e1e; /* the ink press button */
   --btn-ink: #fff;
-  --accent: oklch(54.1% 0.25 293); /* violet: accent buttons, focus ring, progress, "you are here" */
-  --on-accent: #fff; /* text on bg-accent */
-  --accent-ink: oklch(49.1% 0.24 293); /* violet text, e.g. on accent-soft */
-  --accent-soft: oklch(95.5% 0.025 294.6);
-  --secondary: oklch(43.2% 0.232 292.8); /* deepest heatmap level, past the accent */
-  --link: oklch(49.1% 0.24 293);
-  --blue-line: var(--logo-light);
-  --orange-line: oklch(68% 0.19 42); /* a course's orange transit line, not a UI color */
-  --good: oklch(62.7% 0.17 149);
-  --good-soft: oklch(96.2% 0.044 157);
-  --bad: oklch(57.7% 0.215 27.3);
-  --bad-soft: oklch(97.1% 0.013 17.4);
-  --der: oklch(54.6% 0.2 262.9);
-  --die: oklch(57.7% 0.215 27.3);
-  --das: oklch(59.6% 0.145 163.2);
-  --backdrop: oklch(21% 0.006 286 / 0.4); /* behind dialogs and bottom sheets */
-  --shadow: 0 1px 2px oklch(0% 0 0 / 0.05); /* flat surfaces: borders carry the structure */
-  --shadow-pop: 0 -8px 32px oklch(0% 0 0 / 0.14); /* things that float over the page, e.g. a bottom sheet */
+  --press-shadow: #888; /* the hard offset shadow under a solid press button */
+  --accent: #3b5de8; /* blue: the main action, focus ring, progress, "you are here" */
+  --on-accent: #fff;
+  --accent-ink: #2a44af; /* blue text, e.g. on accent-soft */
+  --accent-soft: color-mix(in oklch, var(--accent) 16%, transparent);
+  --secondary: #182b74; /* deepest heatmap level, past the accent */
+  --link: var(--accent-ink);
+  --blue-line: #5385db; /* course line colors, not UI colors */
+  --orange-line: #ef722a;
+  --good: #008a1c;
+  --good-soft: color-mix(in oklch, var(--good) 12%, transparent);
+  --bad: #c7332f;
+  --bad-soft: color-mix(in oklch, var(--bad) 10%, transparent);
+  --warn: #eccd40;
+  --warn-ink: #8a6700;
+  --info: #0073c7;
+  --attention: #ff753c; /* streak, fire */
+  --attention-ink: #c2410c;
+  --attention-soft: color-mix(in oklch, var(--attention) 16%, transparent);
+  --progress: #efbf00; /* XP, daily goal */
+  --progress-ink: #8a6d00;
+  --progress-soft: color-mix(in oklch, var(--progress) 18%, transparent);
+  --complete: #7a45c9; /* tickets, achievements, passed exams */
+  --complete-soft: color-mix(in oklch, var(--complete) 12%, transparent);
+  --der: #4471d0;
+  --die: #b5473f;
+  --das: #3a7a47;
+  --backdrop: #0a0a0b59; /* behind dialogs and bottom sheets */
+  --shadow: 0 0 0 0.5px #00000017, 0 3px 6px -2px #00000005, 0 1px 1px #0000000a; /* card ring */
+  --shadow-pop: 0 0 0 0.5px #00000017, 0 6px 18px #00000010, 0 3px 9px #0000000a, 0 1px 1px #0000000d;
 
   color-scheme: light;
 }
@@ -162,40 +207,47 @@
 /* Dark values, part 1: follow the OS unless the user forced light. Keep in sync with part 2. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --bg: oklch(15.5% 0.003 286);
-    --card: oklch(19% 0.004 286);
-    --ink: oklch(96.7% 0.001 286);
-    --muted: oklch(70.5% 0.015 286);
-    --faint: oklch(55.2% 0.016 286);
-    --line: oklch(26.5% 0.005 286);
-    --line-strong: oklch(37% 0.012 286);
-    --soft: oklch(22.5% 0.005 286);
-    --rail: oklch(13.5% 0.003 286);
-    --rail-ink: oklch(96.7% 0.001 286);
-    --rail-muted: oklch(70.5% 0.015 286);
-    --rail-line: oklch(26.5% 0.005 286);
-    --rail-hover: oklch(20% 0.005 286);
-    --rail-active: oklch(24.5% 0.006 286);
-    --btn: oklch(96.7% 0.001 286);
-    --btn-ink: oklch(21% 0.006 286);
-    --accent: oklch(54.1% 0.25 293);
+    --bg: #0a0a0b;
+    --panel: #131314;
+    --card: #181819;
+    --card-hover: #1e1e1f;
+    --popover: #202021;
+    --ink: #f5f5f5;
+    --line: #ffffff14;
+    --line-strong: #ffffff29;
+    --soft: #ffffff12;
+    --soft-hover: #ffffff1c;
+    --btn: #f5f5f5;
+    --btn-ink: #0a0a0b;
+    --press-shadow: #5d5d5d;
+    --accent: #456af6;
     --on-accent: #fff;
-    --accent-ink: oklch(81.1% 0.111 293.6);
-    --accent-soft: oklch(27% 0.08 293);
-    --secondary: oklch(70.2% 0.183 293.5);
-    --link: oklch(81.1% 0.111 293.6);
-    --blue-line: #7f9fd6;
-    --orange-line: oklch(72% 0.17 45);
-    --good: oklch(72.3% 0.19 149);
-    --good-soft: oklch(28% 0.06 155);
-    --bad: oklch(70.4% 0.19 22.2);
-    --bad-soft: oklch(28% 0.07 20);
-    --der: oklch(70.7% 0.165 254.6);
-    --die: oklch(70.4% 0.19 22.2);
-    --das: oklch(76.5% 0.177 163.2);
-    --backdrop: oklch(0% 0 0 / 0.6);
-    --shadow: 0 1px 2px oklch(0% 0 0 / 0.3);
-    --shadow-pop: 0 -8px 32px oklch(0% 0 0 / 0.5);
+    --accent-ink: #7699fb;
+    --accent-soft: color-mix(in oklch, var(--accent) 24%, transparent);
+    --secondary: #a8bcfd;
+    --blue-line: #7ba9e5;
+    --orange-line: #f08a4b;
+    --good: #69bf7d;
+    --good-soft: color-mix(in oklch, var(--good) 16%, transparent);
+    --bad: #e06a63;
+    --bad-soft: color-mix(in oklch, var(--bad) 16%, transparent);
+    --warn: #eccd40;
+    --warn-ink: #f1d357;
+    --info: #4aa8f0;
+    --attention: #ff8a57;
+    --attention-ink: #ff8a57;
+    --attention-soft: color-mix(in oklch, var(--attention) 18%, transparent);
+    --progress: #f5cf3a;
+    --progress-ink: #f5cf3a;
+    --progress-soft: color-mix(in oklch, var(--progress) 16%, transparent);
+    --complete: #ae86ee;
+    --complete-soft: color-mix(in oklch, var(--complete) 18%, transparent);
+    --der: #7ba9e5;
+    --die: #e88a84;
+    --das: #7fcf91;
+    --backdrop: #000000a0;
+    --shadow: inset 0 1px 0 #ffffff0a, 0 0 0 0.5px #ffffff14, 0 0.5px 1px 1px #0000004d;
+    --shadow-pop: 0 0 0 0.5px #ffffff1a, 0 3px 8px #00000052, 0 2px 5px #00000052, 0 1px 1px #00000052;
 
     color-scheme: dark;
   }
@@ -203,40 +255,47 @@
 
 /* Dark values, part 2: the user forced dark. Keep in sync with part 1. */
 :root[data-theme='dark'] {
-  --bg: oklch(15.5% 0.003 286);
-  --card: oklch(19% 0.004 286);
-  --ink: oklch(96.7% 0.001 286);
-  --muted: oklch(70.5% 0.015 286);
-  --faint: oklch(55.2% 0.016 286);
-  --line: oklch(26.5% 0.005 286);
-  --line-strong: oklch(37% 0.012 286);
-  --soft: oklch(22.5% 0.005 286);
-  --rail: oklch(13.5% 0.003 286);
-  --rail-ink: oklch(96.7% 0.001 286);
-  --rail-muted: oklch(70.5% 0.015 286);
-  --rail-line: oklch(26.5% 0.005 286);
-  --rail-hover: oklch(20% 0.005 286);
-  --rail-active: oklch(24.5% 0.006 286);
-  --btn: oklch(96.7% 0.001 286);
-  --btn-ink: oklch(21% 0.006 286);
-  --accent: oklch(54.1% 0.25 293);
+  --bg: #0a0a0b;
+  --panel: #131314;
+  --card: #181819;
+  --card-hover: #1e1e1f;
+  --popover: #202021;
+  --ink: #f5f5f5;
+  --line: #ffffff14;
+  --line-strong: #ffffff29;
+  --soft: #ffffff12;
+  --soft-hover: #ffffff1c;
+  --btn: #f5f5f5;
+  --btn-ink: #0a0a0b;
+  --press-shadow: #5d5d5d;
+  --accent: #456af6;
   --on-accent: #fff;
-  --accent-ink: oklch(81.1% 0.111 293.6);
-  --accent-soft: oklch(27% 0.08 293);
-  --secondary: oklch(70.2% 0.183 293.5);
-  --link: oklch(81.1% 0.111 293.6);
-  --blue-line: #7f9fd6;
-  --orange-line: oklch(72% 0.17 45);
-  --good: oklch(72.3% 0.19 149);
-  --good-soft: oklch(28% 0.06 155);
-  --bad: oklch(70.4% 0.19 22.2);
-  --bad-soft: oklch(28% 0.07 20);
-  --der: oklch(70.7% 0.165 254.6);
-  --die: oklch(70.4% 0.19 22.2);
-  --das: oklch(76.5% 0.177 163.2);
-  --backdrop: oklch(0% 0 0 / 0.6);
-  --shadow: 0 1px 2px oklch(0% 0 0 / 0.3);
-  --shadow-pop: 0 -8px 32px oklch(0% 0 0 / 0.5);
+  --accent-ink: #7699fb;
+  --accent-soft: color-mix(in oklch, var(--accent) 24%, transparent);
+  --secondary: #a8bcfd;
+  --blue-line: #7ba9e5;
+  --orange-line: #f08a4b;
+  --good: #69bf7d;
+  --good-soft: color-mix(in oklch, var(--good) 16%, transparent);
+  --bad: #e06a63;
+  --bad-soft: color-mix(in oklch, var(--bad) 16%, transparent);
+  --warn: #eccd40;
+  --warn-ink: #f1d357;
+  --info: #4aa8f0;
+  --attention: #ff8a57;
+  --attention-ink: #ff8a57;
+  --attention-soft: color-mix(in oklch, var(--attention) 18%, transparent);
+  --progress: #f5cf3a;
+  --progress-ink: #f5cf3a;
+  --progress-soft: color-mix(in oklch, var(--progress) 16%, transparent);
+  --complete: #ae86ee;
+  --complete-soft: color-mix(in oklch, var(--complete) 18%, transparent);
+  --der: #7ba9e5;
+  --die: #e88a84;
+  --das: #7fcf91;
+  --backdrop: #000000a0;
+  --shadow: inset 0 1px 0 #ffffff0a, 0 0 0 0.5px #ffffff14, 0 0.5px 1px 1px #0000004d;
+  --shadow-pop: 0 0 0 0.5px #ffffff1a, 0 3px 8px #00000052, 0 2px 5px #00000052, 0 1px 1px #00000052;
 
   color-scheme: dark;
 }
@@ -252,6 +311,10 @@
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
   --color-soft: var(--soft);
+  --color-soft-hover: var(--soft-hover);
+  --color-panel: var(--panel);
+  --color-card-hover: var(--card-hover);
+  --color-popover: var(--popover);
   --color-rail: var(--rail);
   --color-rail-ink: var(--rail-ink);
   --color-rail-muted: var(--rail-muted);
@@ -272,12 +335,26 @@
   --color-good-soft: var(--good-soft);
   --color-bad: var(--bad);
   --color-bad-soft: var(--bad-soft);
+  --color-warn: var(--warn);
+  --color-warn-ink: var(--warn-ink);
+  --color-info: var(--info);
+  --color-attention: var(--attention);
+  --color-attention-ink: var(--attention-ink);
+  --color-attention-soft: var(--attention-soft);
+  --color-progress: var(--progress);
+  --color-progress-ink: var(--progress-ink);
+  --color-progress-soft: var(--progress-soft);
+  --color-complete: var(--complete);
+  --color-complete-soft: var(--complete-soft);
   --color-der: var(--der);
   --color-die: var(--die);
   --color-das: var(--das);
   --color-backdrop: var(--backdrop);
   --shadow-card: var(--shadow);
   --shadow-pop: var(--shadow-pop);
+  /* The comic press button: a hard offset shadow, ink for outline buttons, gray for solid ones. */
+  --shadow-press: -2px 2px 0 0 var(--press-shadow);
+  --shadow-press-ink: -2px 2px 0 0 var(--ink);
 }
 
 @layer base {
@@ -285,6 +362,10 @@
     background-color: var(--bg);
     color: var(--ink);
     font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: 1.5;
+    font-feature-settings: 'cv11', 'ss01'; /* Inter: single-storey a, open digits */
+    -webkit-font-smoothing: antialiased;
   }
 
   :focus-visible {
@@ -292,11 +373,11 @@
     outline-offset: 2px;
   }
 
+  /* Headings are Inter; the display face is opt-in (.display) for comic moments. */
   h1,
   h2,
   h3 {
-    font-family: var(--font-display);
-    letter-spacing: -0.015em;
+    letter-spacing: -0.011em;
     text-wrap: balance;
   }
 }
@@ -308,6 +389,41 @@
     font-size: 12px;
     font-variant-numeric: tabular-nums;
     color: var(--muted);
+  }
+
+  /* A section label above a title: "ZONE 2 · AM BAHNHOF". */
+  .label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* Condensed uppercase title of a comic moment. */
+  .display {
+    font-family: var(--font-display);
+    font-weight: 400;
+    line-height: 0.95;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+  }
+
+  /* Comic backgrounds behind comic moments: halftone dots and speed lines, faint, in ink. */
+  .halftone {
+    background-image: radial-gradient(
+      color-mix(in oklch, var(--ink) 9%, transparent) 1.2px,
+      transparent 1.4px
+    );
+    background-size: 9px 9px;
+  }
+  .speed-lines {
+    background-image: repeating-conic-gradient(
+      from 0deg at 50% 50%,
+      color-mix(in oklch, var(--ink) 6%, transparent) 0deg 2deg,
+      transparent 2deg 9deg
+    );
   }
 
   /* A keyboard key, e.g. the 1–4 badges on answer options. */

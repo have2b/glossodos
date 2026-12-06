@@ -93,7 +93,6 @@ interface Row {
                   <b
                     class="block truncate text-[15px]"
                     [class.text-muted]="s.state === 'locked'"
-                    [class.font-display]="s.exam"
                     [class.font-bold]="s.exam"
                     [attr.lang]="lang()"
                     >{{ s.name }}</b

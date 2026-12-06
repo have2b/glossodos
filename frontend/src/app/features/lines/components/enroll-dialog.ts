@@ -60,7 +60,7 @@ import { lineColor } from '../line-color';
                 (click)="enroll(course.id)"
               >
                 <i
-                  class="grid size-10 shrink-0 place-items-center rounded-md font-display text-sm font-bold text-white not-italic"
+                  class="grid size-10 shrink-0 place-items-center rounded-md text-sm font-bold text-white not-italic"
                   [style.background]="color(course.color)"
                   aria-hidden="true"
                   >{{ course.tag }}</i

@@ -10,20 +10,14 @@
     >
       <!-- Text inside {{ }} can't be marked with i18n, so each variant gets its own @if branch. -->
       @if (mode() === 'sign-in') {
-        <h1
-          i18n="@@auth.signIn.title"
-          class="font-display text-ink text-2xl font-semibold tracking-tight"
-        >
+        <h1 i18n="@@auth.signIn.title" class="text-ink text-2xl font-semibold tracking-tight">
           Welcome back
         </h1>
         <p i18n="@@auth.signIn.subtitle" class="mt-1 text-sm text-muted">
           Pick up exactly where you left off.
         </p>
       } @else {
-        <h1
-          i18n="@@auth.signUp.title"
-          class="font-display text-ink text-2xl font-semibold tracking-tight"
-        >
+        <h1 i18n="@@auth.signUp.title" class="text-ink text-2xl font-semibold tracking-tight">
           Create your account
         </h1>
         <p i18n="@@auth.signUp.subtitle" class="mt-1 text-sm text-muted">

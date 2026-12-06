@@ -20,10 +20,9 @@ import { LucideDynamicIcon, type LucideIcon } from '@lucide/angular';
       }
       {{ label() }}
     </p>
-    <b
-      class="mt-1.5 block font-display text-[30px] leading-none font-bold tracking-tight tabular-nums"
-      >{{ value() }}</b
-    >
+    <b class="mt-1.5 block text-[30px] leading-none font-bold tracking-tight tabular-nums">{{
+      value()
+    }}</b>
     @if (caption()) {
       <small class="text-xs" [class]="up() ? 'font-semibold text-good' : 'text-muted'">{{
         caption()

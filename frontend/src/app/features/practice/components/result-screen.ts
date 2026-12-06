@@ -6,7 +6,7 @@ import { Button } from '../../../shared/ui/button/button';
 
 // Label first for <dl>, value shown on top.
 const stat = 'flex flex-col-reverse rounded-lg border border-line bg-card px-1.5 py-3';
-const statValue = 'block font-display text-[22px] leading-tight font-bold tabular-nums';
+const statValue = 'block text-[22px] leading-tight font-bold tabular-nums';
 const statLabel = 'text-xs text-muted';
 
 /**
