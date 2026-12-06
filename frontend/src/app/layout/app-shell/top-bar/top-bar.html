@@ -1,5 +1,5 @@
 <header
-  class="bg-bg border-line flex h-14 items-center gap-2.5 border-b px-4 sm:px-6 lg:px-8"
+  class="bg-panel border-line flex h-14 items-center gap-2.5 border-b px-4 sm:h-12 sm:px-6 lg:px-8"
 >
   <a
     routerLink="/home"
@@ -22,7 +22,7 @@
       <app-theme-switcher />
     </div>
 
-    <app-pill tone="accent">
+    <app-pill tone="attention">
       <svg lucideFlame [size]="13" class="fill-current"></svg>
       <span aria-hidden="true" class="font-semibold tabular-nums">{{ data().streakDays }}</span>
       <span class="sr-only" i18n="@@shell.streak">{data().streakDays, plural,
@@ -34,7 +34,7 @@
     <a
       routerLink="/profile"
       [attr.aria-label]="profileLabel"
-      class="bg-logo-light grid size-7 place-items-center rounded-full text-xs font-semibold text-white sm:hidden"
+      class="bg-accent text-on-accent grid size-7 place-items-center rounded-full text-xs font-semibold sm:hidden"
     >
       {{ initials() }}
     </a>

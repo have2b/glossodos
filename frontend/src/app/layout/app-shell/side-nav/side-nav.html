@@ -1,11 +1,11 @@
 <aside
-  class="bg-rail text-rail-ink border-line flex h-full min-h-0 flex-col items-center gap-4 overflow-y-auto border-r px-2.5 py-3 lg:items-stretch lg:px-3"
+  class="bg-rail text-rail-ink flex h-full min-h-0 flex-col items-center gap-4 overflow-y-auto px-2 py-3 lg:items-stretch lg:px-3"
 >
   <!-- Labels use sr-only on the rail (not hidden) so links keep their accessible names. -->
-  <!-- Header row in the place of a dashboard's workspace switcher. -->
+  <!-- The sidebar sits on the gray frame, with no border; the current row is a raised white card. -->
   <a
     routerLink="/home"
-    class="hover:bg-rail-hover flex items-center gap-2.5 rounded-lg p-1.5 text-[15px] font-semibold tracking-[-0.01em] transition-colors lg:px-2"
+    class="hover:bg-rail-hover flex items-center gap-2.5 rounded-md p-1.5 text-[15px] font-semibold tracking-[-0.01em] transition-colors lg:px-2"
   >
     <img src="logo.svg" alt="" class="size-7" />
     <span class="sr-only lg:not-sr-only">Glossodos</span>
@@ -18,13 +18,13 @@
         routerLinkActive
         ariaCurrentWhenActive="page"
         [title]="item.label"
-        class="text-rail-muted hover:bg-rail-hover hover:text-rail-ink aria-[current=page]:bg-rail-active aria-[current=page]:text-rail-ink flex items-center gap-2.5 rounded-lg p-2.5 text-sm font-medium transition-colors lg:h-8 lg:px-2.5 lg:py-0"
+        class="text-rail-muted hover:bg-rail-hover hover:text-rail-ink aria-[current=page]:bg-rail-active aria-[current=page]:text-rail-ink aria-[current=page]:shadow-card flex items-center gap-2.5 rounded-md p-2.5 text-sm font-medium transition-[background-color,color,box-shadow] duration-150 lg:h-8 lg:px-2.5 lg:py-0"
       >
         <svg [lucideIcon]="item.icon" [size]="16" class="shrink-0"></svg>
         <span class="sr-only lg:not-sr-only">{{ item.label }}</span>
         @if (item.reviewBadge && data().reviewDue > 0) {
           <span
-            class="bg-accent text-on-accent ml-auto hidden min-w-5 rounded-full px-1.5 text-center text-[11px] leading-4.5 font-semibold tabular-nums lg:inline"
+            class="bg-accent text-on-accent ml-auto hidden min-w-5 rounded-sm px-1.5 text-center text-[11px] leading-4.5 font-semibold tabular-nums lg:inline"
           >
             {{ data().reviewDue }}
           </span>
@@ -34,12 +34,12 @@
   </nav>
 
   <div class="mt-auto flex flex-col gap-3">
-    <div class="border-rail-line bg-card hidden rounded-lg border p-3 text-xs lg:block">
-      <span class="text-rail-muted" i18n="@@shell.nextLevel">Next level ticket</span>
+    <div class="bg-card shadow-card hidden rounded-lg p-3 text-xs lg:block">
+      <span class="label" i18n="@@shell.nextLevel">Next level ticket</span>
       @let next = data().nextLevel;
       <!-- One plural message (not text + plural) so it keeps a single, stable i18n ID. -->
       <b
-        class="text-rail-ink mt-1 mb-0.5 block text-[15px] font-semibold"
+        class="text-rail-ink mt-1.5 mb-0.5 block text-sm font-semibold"
         i18n="@@shell.nextLevel.value"
         >{next.stops, plural,
           =1 {{{ next.level }} in 1 stop}
@@ -55,10 +55,10 @@
         routerLinkActive
         ariaCurrentWhenActive="page"
         [title]="profileLabel"
-        class="hover:bg-rail-hover aria-[current=page]:bg-rail-active flex items-center gap-2.5 rounded-lg p-1.5 transition-colors"
+        class="hover:bg-rail-hover aria-[current=page]:bg-rail-active aria-[current=page]:shadow-card flex items-center gap-2.5 rounded-md p-1.5 transition-colors"
       >
         <span
-          class="bg-logo-light grid size-7 shrink-0 place-items-center rounded-full text-xs font-semibold text-white"
+          class="bg-accent text-on-accent grid size-7 shrink-0 place-items-center rounded-full text-xs font-semibold"
         >
           {{ initials() }}
         </span>

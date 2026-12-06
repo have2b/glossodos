@@ -5,10 +5,11 @@ import { TabBar } from './tab-bar/tab-bar';
 import { TopBar } from './top-bar/top-bar';
 
 /**
- * Layout for the signed-in pages, Render-dashboard style:
- * - below 640px: one column, top bar, tab bar at the bottom
- * - 640–1023px: 76px icon rail + column
- * - 1024px and up: 248px sidebar + column
+ * Layout for the signed-in pages, Capy style: a gray frame with the navigation on it, and the page
+ * in a lighter content sheet with rounded corners, inset 8px from the frame.
+ * - below 640px: no frame; top bar, page, tab bar at the bottom
+ * - 640–1023px: 68px icon rail + sheet
+ * - 1024px and up: 240px sidebar + sheet
  * Only <main> scrolls; the bars stay in place.
  */
 @Component({
@@ -16,10 +17,12 @@ import { TopBar } from './top-bar/top-bar';
   selector: 'app-shell',
   host: { class: 'block h-full' },
   template: `
-    <div class="grid h-full grid-cols-1 sm:grid-cols-[76px_1fr] lg:grid-cols-[248px_1fr]">
+    <div class="grid h-full grid-cols-1 sm:grid-cols-[68px_1fr] lg:grid-cols-[240px_1fr]">
       <app-side-nav class="hidden min-h-0 sm:block" />
 
-      <div class="relative flex min-h-0 min-w-0 flex-col">
+      <div
+        class="bg-panel relative flex min-h-0 min-w-0 flex-col sm:my-2 sm:mr-2 sm:overflow-hidden sm:rounded-xl sm:shadow-card"
+      >
         <app-top-bar />
         <!--
           view-transition-name: route changes animate only this (see withPageTransitions).
@@ -30,7 +33,7 @@ import { TopBar } from './top-bar/top-bar';
           class="relative z-10 min-h-0 flex-1 overflow-x-hidden overflow-y-auto [view-transition-name:page]"
         >
           <div
-            class="mx-auto max-w-300 px-4 pt-5 pb-8 sm:px-6 sm:pt-6 sm:pb-10 lg:px-8 lg:pt-8 lg:pb-12"
+            class="mx-auto max-w-280 px-4 pt-5 pb-8 sm:px-6 sm:pt-6 sm:pb-10 lg:px-8 lg:pt-7 lg:pb-12"
           >
             <router-outlet />
           </div>
