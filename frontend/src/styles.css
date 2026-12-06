@@ -2,9 +2,6 @@
 
 /* Brand tokens and fonts. Colors that change with the theme live in the semantic tokens below. */
 @theme {
-  --color-logo-light: #6386c2;
-  --color-logo-dark: #2f4c7e;
-
   /* Every font has Vietnamese glyphs (Bebas Neue, Capy's display face, doesn't; Anton does). */
   --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
   /* Condensed uppercase titles for comic moments (results, "all caught up", the auth hero). */
@@ -146,9 +143,6 @@
  * or when data-theme="dark" is set.
  */
 :root {
-  --logo-light: var(--color-logo-light);
-  --logo-dark: var(--color-logo-dark);
-
   --bg: #ececec; /* the app frame */
   --panel: #f9f9f9; /* the content sheet, side panels */
   --card: #fff; /* cards, inputs, buttons */

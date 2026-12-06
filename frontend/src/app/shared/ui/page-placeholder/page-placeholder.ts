@@ -3,7 +3,7 @@ import { PageTitleStrategy } from '../../../core/title/page-title.strategy';
 import { Mascot } from '../mascot/mascot';
 
 /**
- * Stand-in content for a page that isn't built yet: a small comic empty state with Pip asleep.
+ * Stand-in content for a page that isn't built yet: a small comic empty state with Bao asleep.
  * From 640px the top bar already shows the title, so the heading is kept for screen readers only.
  * Delete once every feature page has real content.
  */

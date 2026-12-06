@@ -1,14 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 164" width="160" height="164">
-<!-- Pip, the Glossodos pigeon conductor (cheering). Placeholder art: replace with the final drawing, same file name. -->
-<path d="M68 150 l-6 8 M68 150 l2 8 M92 150 l-2 8 M92 150 l6 8" fill="none" stroke="#ef722a" stroke-width="4" stroke-linecap="round"/>
-<ellipse cx="80" cy="108" rx="40" ry="40" fill="#a3afc4" stroke="#1e1e1e" stroke-linejoin="round" stroke-linecap="round" stroke-width="4"/>
-<ellipse cx="88" cy="116" rx="24" ry="26" fill="#eef1f6"/>
-<path d="M62 78 Q80 92 104 80 Q100 70 82 72 Z" fill="#6fae9c"/>
+<!-- Bao, the Glossodos capybara conductor (cheering). Original placeholder art; replace in place. -->
+<ellipse cx="62" cy="152" rx="13" ry="7" fill="#8e5d3a" stroke="#1e1e1e" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<ellipse cx="100" cy="152" rx="13" ry="7" fill="#8e5d3a" stroke="#1e1e1e" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<ellipse cx="78" cy="112" rx="47" ry="38" fill="#b47c50" stroke="#1e1e1e" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<ellipse cx="88" cy="122" rx="26" ry="23" fill="#dcb28a"/>
 
-<circle cx="82" cy="60" r="28" fill="#a3afc4" stroke="#1e1e1e" stroke-linejoin="round" stroke-linecap="round" stroke-width="4"/><g transform="translate(0 3)"><path d="M87 60 Q94 51 101 60" fill="none" stroke="#1e1e1e" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.5"/></g><path d="M106 58 L122 62 L106 64 Z M106 66 L118 70 L106 70 Z" fill="#f0a23b" stroke="#1e1e1e" stroke-linejoin="round" stroke-linecap="round" stroke-width="3"/><g transform="translate(0 -8) rotate(4 82 44)">
-  <path d="M56 50 Q58 26 82 24 Q106 26 108 50 Z" fill="#1e1e1e" stroke="#1e1e1e" stroke-linejoin="round" stroke-linecap="round" stroke-width="4"/>
-  <rect x="56" y="42" width="52" height="8" fill="#3b5de8" stroke="#1e1e1e" stroke-linejoin="round" stroke-linecap="round" stroke-width="4"/>
-  <path d="M54 52 Q84 60 116 50" fill="none" stroke="#1e1e1e" stroke-linejoin="round" stroke-linecap="round" stroke-width="4"/>
-  <circle cx="82" cy="36" r="5" fill="#efbf00" stroke="#1e1e1e" stroke-linejoin="round" stroke-linecap="round" stroke-width="3"/>
-</g><path d="M46 100 Q20 82 24 56 Q42 64 52 90 Z" fill="#7f8ca5" stroke="#1e1e1e" stroke-linejoin="round" stroke-linecap="round" stroke-width="4"/><path d="M114 100 Q140 82 136 56 Q118 64 108 90 Z" fill="#7f8ca5" stroke="#1e1e1e" stroke-linejoin="round" stroke-linecap="round" stroke-width="4"/><path d="M22 23 Q23.5 28.5 29 30 Q23.5 31.5 22 37 Q20.5 31.5 15 30 Q20.5 28.5 22 23 Z" fill="#efbf00" stroke="#1e1e1e" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.5"/><path d="M142 24 Q143.5 28.5 148 30 Q143.5 31.5 142 36 Q140.5 31.5 136 30 Q140.5 28.5 142 24 Z" fill="#efbf00" stroke="#1e1e1e" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.5"/><path d="M126 10 Q127.5 12.5 130 14 Q127.5 15.5 126 18 Q124.5 15.5 122 14 Q124.5 12.5 126 10 Z" fill="#efbf00" stroke="#1e1e1e" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.5"/>
+<path d="M102 108 Q132 104 150 82 Q148 72 139 75 Q126 92 98 98 Z" fill="#b47c50" stroke="#1e1e1e" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M48 108 Q24 96 18 70 Q24 63 33 68 Q38 90 56 100 Z" fill="#b47c50" stroke="#1e1e1e" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<ellipse cx="64" cy="38" rx="8" ry="7" fill="#8e5d3a" stroke="#1e1e1e" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M58 46 Q60 32 82 31 L106 33 Q124 37 130 53 Q136 66 131 78 Q126 89 110 89 L78 89 Q52 89 49 69 Q47 54 58 46 Z" fill="#b47c50" stroke="#1e1e1e" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<ellipse cx="116" cy="74" rx="15" ry="11" fill="#dcb28a"/>
+<ellipse cx="125" cy="64" rx="2.6" ry="2" fill="#1e1e1e"/>
+<ellipse cx="101" cy="71" rx="5" ry="3" fill="#f0a58c" opacity=".7"/><path d="M91 56 Q97 48 103 56" fill="none" stroke="#1e1e1e" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M110 79 Q117 88 124 79 Z" fill="#7a2e2e" stroke="#1e1e1e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(0 0) rotate(4 90 30)">
+  <path d="M70 35 Q71 13 90 11 Q109 13 111 35 Z" fill="#1e1e1e" stroke="#1e1e1e" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <rect x="70" y="28" width="41" height="7" fill="#3b5de8" stroke="#1e1e1e" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M67 37 Q92 43 119 35" fill="none" stroke="#1e1e1e" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="90" cy="21" r="4" fill="#efbf00" stroke="#1e1e1e" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+</g><path d="M20 27 Q21.5 32.5 27 34 Q21.5 35.5 20 41 Q18.5 35.5 13 34 Q18.5 32.5 20 27 Z" fill="#efbf00" stroke="#1e1e1e" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M146 24 Q147.5 28.5 152 30 Q147.5 31.5 146 36 Q144.5 31.5 140 30 Q144.5 28.5 146 24 Z" fill="#efbf00" stroke="#1e1e1e" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M132 6 Q133.5 8.5 136 10 Q133.5 11.5 132 14 Q130.5 11.5 128 10 Q130.5 8.5 132 6 Z" fill="#efbf00" stroke="#1e1e1e" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
 </svg>

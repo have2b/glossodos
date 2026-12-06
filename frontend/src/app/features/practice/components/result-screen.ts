@@ -12,7 +12,7 @@ const statValue = 'block text-[22px] leading-tight font-semibold tabular-nums';
 const statLabel = 'text-xs text-muted';
 
 /**
- * The end of a session, as a comic moment: Pip cheering (or climbing, when an exam wasn't passed)
+ * The end of a session, as a comic moment: Bao cheering (or climbing, when an exam wasn't passed)
  * on a halftone background with a sound word, what was reached, the score, the XP and the time, then "Practise
  * again" and the way on (the next station, or back to the line).
  */

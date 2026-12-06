@@ -31,10 +31,10 @@ describe('Mascot', () => {
     const { fixture, img } = render();
     expect(img.getAttribute('aria-hidden')).toBe('true');
 
-    fixture.componentInstance.alt.set('Pip is asleep');
+    fixture.componentInstance.alt.set('Bao is asleep');
     fixture.detectChanges();
 
     expect(img.getAttribute('aria-hidden')).toBeNull();
-    expect(img.alt).toBe('Pip is asleep');
+    expect(img.alt).toBe('Bao is asleep');
   });
 });

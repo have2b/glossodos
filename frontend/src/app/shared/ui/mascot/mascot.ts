@@ -1,6 +1,6 @@
 import { Component, booleanAttribute, computed, input } from '@angular/core';
 
-/** Pip, the pigeon conductor, in the pose that fits the moment. Files: public/mascot/<pose>.svg. */
+/** Bao, the capybara conductor, in the pose that fits the moment. Files: public/mascot/<pose>.svg. */
 export type MascotPose =
   /** Auth hero, onboarding, greetings. */
   | 'conductor'
