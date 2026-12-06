@@ -168,8 +168,8 @@ to the console. Set them on identity, catalog, learner, progress, practice and g
   a gray frame (`bg`) with the sidebar on it, the page in a lighter rounded content sheet (`panel`),
   white cards raised by a hairline shadow ring (`shadow-card`) instead of borders, Inter at 14px and one
   blue accent. Short comic moments where something happens (lesson results, empty states, the auth
-  hero): Anton uppercase titles (`.display`), halftone backgrounds (`.halftone`), Pip the pigeon
-  conductor (`app-mascot`), speech bubbles and sound words (`app-speech-bubble`, `app-sfx`).
+  hero): Anton uppercase titles (`.display`), halftone backgrounds (`.halftone`), Bao the capybara
+  conductor (`app-mascot`, also the logo), speech bubbles and sound words (`app-speech-bubble`, `app-sfx`).
   - Colors come only from the semantic tokens in `frontend/src/styles.css` (`bg-card`, `text-ink`,
     `bg-panel`, `bg-accent`, `text-progress-ink` …), never raw colors or `dark:` variants, so light and
     dark mode follow by themselves. Dark values are written twice there (OS preference and forced

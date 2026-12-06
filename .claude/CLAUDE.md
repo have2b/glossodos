@@ -73,11 +73,18 @@ backend/contracts/    event JSON schemas (events/), OpenAPI (openapi/)
 ## UI rules
 
 Capy.ai's style, specified in `plans/ui-capy-style/README.md` ("Design spec") and summed up in the
-README's "Conventions → UI". Tokens, kit, shell and existing pages are converted; the mascot art is a
-placeholder (`frontend/public/mascot/*.svg`, generated, replace in place).
+README's "Conventions → UI". Tokens, kit, shell and existing pages are converted.
 
-- Style, not copy: no Capy logo, capybara, illustrations, copy text or licensed fonts. Glossodos has its
-  own mascot (`app-mascot`, poses in the plan).
+- Mascot and logo: **Bao, a capybara conductor** (brown capybara, ink cap with a blue band and a gold
+  badge). `app-mascot` shows a pose from `frontend/public/mascot/<pose>.svg` (conductor, riding,
+  sleeping, cheering, climbing, stamping, lost); the logo (`public/logo.svg`, `favicon.ico`) is Bao's
+  head on a blue badge. Original placeholder art, drawn by `plans/draw-mascot.py`
+  (`python3 plans/draw-mascot.py frontend/public`); final art replaces the files one by one.
+- Style, not copy: a capybara is fine, Capy.ai's own drawings are not. Draw Bao from scratch: never
+  trace, copy or lightly edit Capy's capybara illustrations, logo or wordmark, and keep Bao recognisably
+  ours (conductor cap, transit props, our palette). No Capy copy text or licensed fonts either.
+- Theme: system / light / dark everywhere, including the auth pages (`app-theme-switcher` next to the
+  language switcher in the auth hero); the choice is stored on the device by `ThemeService`.
 - Two layers: a calm **app frame** (gray `--bg` frame, `--panel` content sheet, white cards with the
   `--shadow-card` ring instead of borders, Inter 14px, small radii) and short **comic moments** (results,
   "all caught up", tickets, empty / error states, auth hero) with Anton uppercase titles, mascot, halftone,
