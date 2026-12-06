@@ -90,7 +90,7 @@ import { lineColor } from '../line-color';
       }
 
       <div class="mt-5 flex justify-end">
-        <button appButton variant="outline" type="button" class="px-4" (click)="close()">
+        <button appButton variant="secondary" type="button" class="px-4" (click)="close()">
           <ng-container i18n="@@lines.enroll.cancel">Cancel</ng-container>
         </button>
       </div>

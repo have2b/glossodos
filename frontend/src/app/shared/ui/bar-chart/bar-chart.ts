@@ -53,13 +53,13 @@ const FOOT = 24;
           [attr.y1]="goal.y"
           [attr.y2]="goal.y"
           stroke-dasharray="4 4"
-          class="stroke-accent"
+          class="stroke-progress"
         />
         <text
           [attr.x]="width"
           [attr.y]="goal.y - 6"
           text-anchor="end"
-          class="fill-accent-ink font-bold"
+          class="fill-progress-ink font-semibold"
         >
           {{ goal.text }}
         </text>
@@ -72,7 +72,7 @@ const FOOT = 24;
             [attr.y]="previous.y"
             [attr.width]="bar.width"
             [attr.height]="previous.height"
-            rx="5"
+            rx="3"
             class="fill-soft"
           />
         }
@@ -82,14 +82,16 @@ const FOOT = 24;
             [attr.y]="current.y"
             [attr.width]="current.width"
             [attr.height]="current.height"
-            rx="5"
-            [class]="bar.today ? 'fill-accent' : 'fill-ink'"
+            rx="3"
+            [class]="
+              bar.today ? 'fill-accent' : 'fill-[color-mix(in_oklch,var(--accent)_35%,var(--card))]'
+            "
           />
           <text
             [attr.x]="bar.center"
             [attr.y]="current.y - 6"
             text-anchor="middle"
-            class="fill-ink font-bold"
+            class="fill-ink font-semibold tabular-nums"
           >
             {{ current.value }}
           </text>
@@ -98,7 +100,7 @@ const FOOT = 24;
           [attr.x]="bar.center"
           [attr.y]="height() - 6"
           text-anchor="middle"
-          [class]="bar.today ? 'fill-ink font-bold' : 'fill-muted'"
+          [class]="bar.today ? 'fill-ink font-semibold' : 'fill-muted'"
         >
           {{ bar.label }}
         </text>
@@ -108,10 +110,13 @@ const FOOT = 24;
     @if (chart().compare && (seriesLabel() || previousLabel())) {
       <div class="mt-2.5 flex items-center gap-3.5 text-[11px] text-muted" aria-hidden="true">
         <span class="inline-flex items-center gap-1.25">
-          <i class="inline-block size-2.75 rounded-[3px] bg-ink"></i>{{ seriesLabel() }}
+          <i
+            class="inline-block size-2.75 rounded-xs bg-[color-mix(in_oklch,var(--accent)_35%,var(--card))]"
+          ></i
+          >{{ seriesLabel() }}
         </span>
         <span class="inline-flex items-center gap-1.25">
-          <i class="inline-block size-2.75 rounded-[3px] bg-soft"></i>{{ previousLabel() }}
+          <i class="inline-block size-2.75 rounded-xs bg-soft"></i>{{ previousLabel() }}
         </span>
       </div>
     }

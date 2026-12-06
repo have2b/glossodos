@@ -13,14 +13,14 @@ export const LANGUAGES = [
 const appearances = {
   /** On the sidebar-colored rail (auth hero). */
   rail: {
-    group: 'bg-rail-hover',
-    current: 'text-rail bg-rail-ink',
+    group: 'bg-soft',
+    current: 'text-btn-ink bg-btn',
     other: 'text-rail-muted hover:text-rail-ink',
   },
   /** On the page background (top bar on tablet and up). */
   surface: {
-    group: 'bg-soft border border-line',
-    current: 'text-ink bg-card shadow-[inset_0_0_0_1px_var(--line-strong)]',
+    group: 'bg-soft',
+    current: 'text-ink bg-card shadow-card',
     other: 'text-muted hover:text-ink',
   },
 };

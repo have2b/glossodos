@@ -29,7 +29,7 @@ describe('Card', () => {
 
     expect(card.querySelector('h2')).toBeNull();
     expect(card.textContent?.trim()).toBe('Body');
-    expect(card.classList).toContain('p-4.5');
+    expect(card.classList).toContain('p-4');
   });
 
   it('puts the heading and the action in the header row', () => {
@@ -42,8 +42,8 @@ describe('Card', () => {
   it('drops the padding when flush', () => {
     const card = el.querySelector('#flush')!;
 
-    expect(card.classList).not.toContain('p-4.5');
+    expect(card.classList).not.toContain('p-4');
     expect(card.classList).toContain('overflow-hidden');
-    expect(card.classList).toContain('border-line');
+    expect(card.classList).toContain('shadow-card');
   });
 });

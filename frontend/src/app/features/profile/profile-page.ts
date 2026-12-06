@@ -71,7 +71,7 @@ const rowHint = 'mt-0.5 text-[13px] text-muted';
           </div>
           <button
             appButton
-            variant="outline"
+            variant="secondary"
             type="button"
             class="shrink-0 self-start sm:self-auto"
             [disabled]="busy()"
@@ -91,7 +91,7 @@ const rowHint = 'mt-0.5 text-[13px] text-muted';
         </div>
         <button
           appButton
-          variant="danger-outline"
+          variant="danger-soft"
           type="button"
           class="shrink-0 self-start sm:self-auto"
           [disabled]="busy()"

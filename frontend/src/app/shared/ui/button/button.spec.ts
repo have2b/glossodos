@@ -7,7 +7,7 @@ import { Button, ButtonVariant } from './button';
   template: `<button appButton [variant]="variant()" type="button">Go</button>`,
 })
 class Host {
-  readonly variant = signal<ButtonVariant>('primary');
+  readonly variant = signal<ButtonVariant>('secondary');
 }
 
 describe('Button', () => {
@@ -19,11 +19,14 @@ describe('Button', () => {
   }
 
   it.each<[ButtonVariant, string]>([
-    ['primary', 'bg-btn'],
-    ['accent', 'bg-accent'],
-    ['outline', 'border-line'],
-    ['danger-outline', 'text-bad'],
+    ['secondary', 'shadow-card'],
+    ['primary', 'bg-accent'],
+    ['soft', 'bg-accent-soft'],
     ['ghost', 'text-muted'],
+    ['danger', 'bg-bad'],
+    ['danger-soft', 'text-bad'],
+    ['press', 'shadow-press'],
+    ['press-outline', 'shadow-press-ink'],
   ])('%s variant uses %s', (variant, cls) => {
     const button = render(variant);
 
@@ -32,6 +35,6 @@ describe('Button', () => {
   });
 
   it('keeps the native button type', () => {
-    expect(render('primary').type).toBe('button');
+    expect(render('secondary').type).toBe('button');
   });
 });

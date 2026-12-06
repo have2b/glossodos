@@ -36,7 +36,7 @@ const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
       />
     </svg>
     <span
-      class="absolute inset-0 grid place-content-center text-center text-[22px] leading-none font-bold [&_small]:mt-0.5 [&_small]:block [&_small]:font-sans [&_small]:text-[10px] [&_small]:font-semibold [&_small]:text-muted"
+      class="absolute inset-0 grid place-content-center text-center text-[22px] leading-none font-semibold tabular-nums [&_small]:mt-0.5 [&_small]:block [&_small]:font-sans [&_small]:text-[10px] [&_small]:font-semibold [&_small]:text-muted"
     >
       <ng-content />
     </span>

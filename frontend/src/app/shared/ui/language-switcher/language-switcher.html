@@ -1,7 +1,7 @@
 <nav
   i18n-aria-label="@@languageSwitcher.label"
   aria-label="Language"
-  class="flex gap-1 rounded-full p-1 text-xs font-semibold"
+  class="flex gap-0.5 rounded-md p-0.5 text-xs font-semibold"
   [class]="styles().group"
 >
   @for (lang of languages; track lang.code) {
@@ -11,7 +11,7 @@
       [attr.lang]="lang.code"
       [attr.aria-current]="lang.code === current ? 'true' : null"
       [title]="lang.name"
-      class="rounded-full px-2.5 py-1 transition-colors"
+      class="rounded-sm px-2 py-1 transition-[color,background-color,box-shadow] duration-150"
       [class]="lang.code === current ? styles().current : styles().other"
     >
       <span aria-hidden="true">{{ lang.short }}</span>

@@ -10,17 +10,15 @@ import { LucideDynamicIcon, type LucideIcon } from '@lucide/angular';
 @Component({
   imports: [LucideDynamicIcon],
   selector: 'app-stat-tile',
-  host: { class: 'block rounded-xl border border-line bg-card px-4 py-3.5' },
+  host: { class: 'block rounded-lg bg-card px-4 py-3.5 shadow-card' },
   template: `
-    <p
-      class="flex items-center gap-1.5 text-[11px] font-bold tracking-[0.08em] text-muted uppercase"
-    >
+    <p class="label flex items-center gap-1.5">
       @if (icon(); as icon) {
         <svg [lucideIcon]="icon" [size]="14" aria-hidden="true"></svg>
       }
       {{ label() }}
     </p>
-    <b class="mt-1.5 block text-[30px] leading-none font-bold tracking-tight tabular-nums">{{
+    <b class="mt-2 block text-[28px] leading-none font-semibold tracking-tight tabular-nums">{{
       value()
     }}</b>
     @if (caption()) {

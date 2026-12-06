@@ -6,7 +6,12 @@ import {
   LucideSun,
   type LucideIcon,
 } from '@lucide/angular';
-import { THEME_LABEL, THEME_MODES, ThemeMode, ThemeService } from '../../../core/theme/theme.service';
+import {
+  THEME_LABEL,
+  THEME_MODES,
+  ThemeMode,
+  ThemeService,
+} from '../../../core/theme/theme.service';
 
 const ICONS: Record<ThemeMode, LucideIcon> = {
   system: LucideMonitor,
@@ -28,13 +33,13 @@ const ICONS: Record<ThemeMode, LucideIcon> = {
   host: {
     role: 'group',
     '[attr.aria-label]': 'label',
-    class: 'inline-flex items-center gap-0.5 rounded-lg border border-line bg-soft p-0.5',
+    class: 'inline-flex items-center gap-0.5 rounded-md bg-soft p-0.5',
   },
   template: `
     @for (mode of modes; track mode.value) {
       <button
         type="button"
-        class="inline-flex h-7 cursor-pointer items-center justify-center gap-1.5 rounded-md text-[13px] font-medium text-muted transition-colors hover:text-ink aria-pressed:bg-card aria-pressed:text-ink aria-pressed:shadow-[inset_0_0_0_1px_var(--line-strong)]"
+        class="inline-flex h-7 cursor-pointer items-center justify-center gap-1.5 rounded-sm text-[13px] font-medium text-muted transition-[color,background-color,box-shadow] duration-150 hover:text-ink aria-pressed:bg-card aria-pressed:text-ink aria-pressed:shadow-card"
         [class]="labels() ? 'px-2.5' : 'w-7'"
         [attr.aria-pressed]="mode.value === theme.mode()"
         [attr.aria-label]="labels() ? null : mode.label"

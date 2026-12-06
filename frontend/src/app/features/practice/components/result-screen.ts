@@ -82,7 +82,7 @@ const statLabel = 'text-xs text-muted';
       </dl>
 
       <div class="mt-2 flex flex-wrap justify-center gap-2.5">
-        <button appButton variant="outline" type="button" (click)="again.emit()">
+        <button appButton variant="secondary" type="button" (click)="again.emit()">
           <svg lucideRotateCcw [size]="16" aria-hidden="true"></svg>
           @if (failed()) {
             <ng-container i18n="@@practice.result.retry">Try again</ng-container>
@@ -91,7 +91,7 @@ const statLabel = 'text-xs text-muted';
           }
         </button>
         @if (r.nextStation; as next) {
-          <a appButton variant="accent" [routerLink]="['/practice', next.id]">
+          <a appButton variant="press" [routerLink]="['/practice', next.id]">
             <ng-container i18n="@@practice.result.nextCta">Next station</ng-container>
             <svg lucideArrowRight [size]="18" aria-hidden="true"></svg>
           </a>

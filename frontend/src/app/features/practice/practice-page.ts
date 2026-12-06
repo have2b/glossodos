@@ -105,11 +105,11 @@ const panel = 'rounded-xl border border-line bg-card p-5';
               }
               <div class="mt-3 flex flex-wrap gap-2">
                 @if (store.problem() === 'failed') {
-                  <button appButton variant="outline" type="button" (click)="restart()">
+                  <button appButton variant="secondary" type="button" (click)="restart()">
                     <ng-container i18n="@@practice.retry">Try again</ng-container>
                   </button>
                 }
-                <a appButton variant="outline" routerLink="/lines">
+                <a appButton variant="secondary" routerLink="/lines">
                   <ng-container i18n="@@practice.toLines">See your lines</ng-container>
                 </a>
               </div>
@@ -190,7 +190,7 @@ const panel = 'rounded-xl border border-line bg-card p-5';
             >
               <button
                 appButton
-                variant="outline"
+                variant="secondary"
                 type="button"
                 class="sm:min-w-37.5"
                 [class.invisible]="store.phase() !== 'answering'"
@@ -204,7 +204,7 @@ const panel = 'rounded-xl border border-line bg-card p-5';
                 appButton
                 type="button"
                 class="flex-1 sm:min-w-37.5 sm:flex-none"
-                [variant]="store.feedback()?.correct ? 'accent' : 'primary'"
+                variant="press"
                 [disabled]="!canGoOn()"
                 [attr.aria-busy]="busy() ? 'true' : null"
                 (click)="goOn()"
@@ -233,10 +233,10 @@ const panel = 'rounded-xl border border-line bg-card p-5';
         Your answers so far won't count, and the station starts over next time.
       </p>
       <div class="mt-5 flex flex-wrap justify-end gap-2">
-        <button appButton variant="outline" type="button" (click)="confirm.close()">
+        <button appButton variant="secondary" type="button" (click)="confirm.close()">
           <ng-container i18n="@@practice.leave.stay">Keep going</ng-container>
         </button>
-        <button appButton variant="danger-outline" type="button" (click)="leave()">
+        <button appButton variant="danger-soft" type="button" (click)="leave()">
           <ng-container i18n="@@practice.leave.confirm">Leave</ng-container>
         </button>
       </div>

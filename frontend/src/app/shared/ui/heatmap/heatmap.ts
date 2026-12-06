@@ -2,11 +2,11 @@ import { Component, input } from '@angular/core';
 
 export type HeatLevel = 0 | 1 | 2 | 3 | 4;
 
-/** Cell colors from no activity (0) to most (4): pale grey, then accent at 30% / 60% / 100%, then dark orange. */
+/** Cell colors from no activity (0) to most (4): a faint fill, then blue at 25% / 55% / 100%, then deep blue. */
 const LEVELS: readonly string[] = [
   'bg-soft',
-  'bg-[color-mix(in_srgb,var(--accent)_30%,var(--soft))]',
-  'bg-[color-mix(in_srgb,var(--accent)_60%,var(--soft))]',
+  'bg-[color-mix(in_oklch,var(--accent)_25%,var(--card))]',
+  'bg-[color-mix(in_oklch,var(--accent)_55%,var(--card))]',
   'bg-accent',
   'bg-secondary',
 ];
@@ -29,7 +29,7 @@ const LEVELS: readonly string[] = [
         class="grid w-max auto-cols-[13px] grid-flow-col grid-rows-[repeat(7,13px)] gap-0.75"
       >
         @for (level of levels(); track $index) {
-          <i class="rounded-[3px]" [class]="colors[level] ?? colors[0]"></i>
+          <i class="rounded-xs" [class]="colors[level] ?? colors[0]"></i>
         }
       </div>
     </div>
@@ -39,7 +39,7 @@ const LEVELS: readonly string[] = [
     >
       <span i18n="Heatmap legend, low end@@heatmap.less">Less</span>
       @for (color of colors; track $index) {
-        <i class="inline-block size-2.75 rounded-[3px]" [class]="color"></i>
+        <i class="inline-block size-2.75 rounded-xs" [class]="color"></i>
       }
       <span i18n="Heatmap legend, high end@@heatmap.more">More</span>
     </div>

@@ -97,7 +97,7 @@ const factLabel = 'text-[11px] text-muted';
 
         @switch (state()) {
           @case ('now') {
-            <a appButton variant="accent" [routerLink]="['/practice', s.id]">
+            <a appButton variant="press" [routerLink]="['/practice', s.id]">
               @if (s.exam) {
                 <ng-container i18n="@@lines.cta.startExam">Start the interchange</ng-container>
               } @else {

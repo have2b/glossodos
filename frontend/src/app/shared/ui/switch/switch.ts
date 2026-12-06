@@ -8,7 +8,7 @@ import { Component, booleanAttribute, input, model } from '@angular/core';
  */
 @Component({
   selector: 'app-switch',
-  host: { class: 'relative inline-block h-7 w-11.5 flex-none' },
+  host: { class: 'relative inline-block h-6 w-10 flex-none' },
   template: `
     <input
       type="checkbox"
@@ -21,7 +21,7 @@ import { Component, booleanAttribute, input, model } from '@angular/core';
     />
     <span
       aria-hidden="true"
-      class="absolute inset-0 rounded-full bg-line transition-colors duration-200 peer-checked:bg-accent peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent peer-disabled:opacity-50 after:absolute after:top-0.75 after:left-0.75 after:size-5.5 after:rounded-full after:bg-white after:shadow-[0_1px_3px_#0003] after:transition-transform after:duration-200 peer-checked:after:translate-x-4.5 motion-reduce:transition-none motion-reduce:after:transition-none"
+      class="absolute inset-0 rounded-full bg-soft-hover transition-colors duration-150 peer-checked:bg-accent peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent peer-disabled:opacity-50 after:absolute after:top-0.75 after:left-0.75 after:size-4.5 after:rounded-full after:bg-white after:shadow-[0_0_0_0.5px_#00000017,0_1px_2px_#00000033] after:transition-transform after:duration-200 after:ease-elastic peer-checked:after:translate-x-4 motion-reduce:transition-none motion-reduce:after:transition-none"
     ></span>
   `,
 })

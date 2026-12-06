@@ -1,17 +1,24 @@
 import { Component, booleanAttribute, computed, input } from '@angular/core';
 
 const tones = {
-  neutral: 'border-line bg-soft text-muted',
-  accent: 'border-accent-ink/20 bg-accent-soft text-accent-ink',
-  good: 'border-good/25 bg-good-soft text-good',
-  bad: 'border-bad/25 bg-bad-soft text-bad',
+  neutral: 'bg-soft text-muted',
+  accent: 'bg-accent-soft text-accent-ink',
+  good: 'bg-good-soft text-good',
+  bad: 'bg-bad-soft text-bad',
+  warn: 'bg-[color-mix(in_oklch,var(--warn)_24%,transparent)] text-warn-ink',
+  /** Streaks. */
+  attention: 'bg-attention-soft text-attention-ink',
+  /** XP and goals. */
+  progress: 'bg-progress-soft text-progress-ink',
+  /** Tickets and passed exams. */
+  complete: 'bg-complete-soft text-complete',
 };
 
 export type PillTone = keyof typeof tones;
 
 /**
- * Small rounded label, e.g. a level, a status or a count. With `dot`, a status dot in the
- * pill's color comes first, like the status badges on a Render dashboard.
+ * Small badge (20px, 4px corners), e.g. a level, a status or a count. With `dot`, a status dot
+ * in the badge's color comes first.
  *
  * <app-pill tone="good" dot>Passed</app-pill>
  */
@@ -31,6 +38,6 @@ export class Pill {
 
   protected readonly classes = computed(
     () =>
-      `inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs font-medium whitespace-nowrap ${tones[this.tone()]}`,
+      `inline-flex min-h-5 items-center gap-1.5 rounded-sm px-1.5 text-xs font-medium whitespace-nowrap ${tones[this.tone()]}`,
   );
 }

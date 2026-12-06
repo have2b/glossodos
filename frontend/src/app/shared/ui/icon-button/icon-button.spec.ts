@@ -12,16 +12,16 @@ import { IconButton } from './icon-button';
 class Host {}
 
 describe('IconButton', () => {
-  it('is a square 36px button with its aria-label', () => {
+  it('is a square 32px button with its aria-label', () => {
     const fixture = TestBed.createComponent(Host);
     fixture.detectChanges();
     const [surface, rail] = fixture.nativeElement.querySelectorAll('button') as HTMLButtonElement[];
 
     expect(surface.getAttribute('aria-label')).toBe('Close');
-    expect(surface.classList).toContain('size-9');
-    expect(surface.classList).toContain('rounded-lg');
+    expect(surface.classList).toContain('size-8');
+    expect(surface.classList).toContain('rounded-md');
     expect(surface.classList).toContain('bg-card');
     expect(rail.getAttribute('aria-label')).toBe('Back');
-    expect(rail.classList).toContain('bg-rail-hover');
+    expect(rail.classList).toContain('hover:bg-rail-hover');
   });
 });

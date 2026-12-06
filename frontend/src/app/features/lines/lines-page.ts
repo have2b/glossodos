@@ -44,7 +44,7 @@ const panel = 'rounded-xl border border-line bg-card p-5';
           <p i18n="@@lines.enrollmentsFailed">Your lines couldn't be loaded.</p>
           <button
             appButton
-            variant="outline"
+            variant="secondary"
             type="button"
             class="mt-3 px-4"
             (click)="enrollments.reload()"
@@ -59,7 +59,7 @@ const panel = 'rounded-xl border border-line bg-card p-5';
             Each course is a transit line: short lessons are stations, tests are interchanges. Pick
             a line to start at its first station.
           </p>
-          <button appButton variant="accent" type="button" class="mt-4" (click)="enroll.open()">
+          <button appButton variant="press" type="button" class="mt-4" (click)="enroll.open()">
             <ng-container i18n="@@lines.empty.cta">Start a new line</ng-container>
           </button>
         </div>
@@ -102,7 +102,7 @@ const panel = 'rounded-xl border border-line bg-card p-5';
             </p>
             <button
               appButton
-              variant="outline"
+              variant="secondary"
               type="button"
               class="min-h-8 px-3 py-1"
               (click)="line.reload()"
@@ -156,7 +156,7 @@ const panel = 'rounded-xl border border-line bg-card p-5';
               <p i18n="@@lines.notEnrolled">You haven't started this line yet.</p>
               <button
                 appButton
-                variant="accent"
+                variant="press"
                 type="button"
                 class="mt-3"
                 [disabled]="starting()"
@@ -169,7 +169,7 @@ const panel = 'rounded-xl border border-line bg-card p-5';
             }
             @case ('unknown-course') {
               <p i18n="@@lines.unknownCourse">There is no such line.</p>
-              <a appButton variant="outline" routerLink="/lines" class="mt-3 px-4">
+              <a appButton variant="secondary" routerLink="/lines" class="mt-3 px-4">
                 <ng-container i18n="@@lines.unknownCourse.cta">Back to your lines</ng-container>
               </a>
             }
@@ -177,7 +177,7 @@ const panel = 'rounded-xl border border-line bg-card p-5';
               <p i18n="@@lines.failed">This line couldn't be loaded.</p>
               <button
                 appButton
-                variant="outline"
+                variant="secondary"
                 type="button"
                 class="mt-3 px-4"
                 (click)="line.reload()"
