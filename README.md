@@ -164,17 +164,28 @@ to the console. Set them on identity, catalog, learner, progress, practice and g
 - Course content: `backend/dotnet/Catalog/Seed/*.json`, one file per course. Ids are slugs
   (`de-a1`, `de-a1-am-bahnhof`, `de-bahnhof`); `Glossodos.Catalog.Tests` checks the files.
 - Frontend: Bun installs packages, but the Angular CLI runs on Node (SSR route extraction fails under Bun).
-- UI: the app looks like a Render dashboard: near-neutral grays, a sidebar in the page's color set off by
-  a border, a thin header with an "app / page" breadcrumb, flat bordered cards and one violet accent.
+- UI: Capy.ai-style (style only, none of its assets or fonts). A calm app frame for everyday work:
+  a gray frame (`bg`) with the sidebar on it, the page in a lighter rounded content sheet (`panel`),
+  white cards raised by a hairline shadow ring (`shadow-card`) instead of borders, Inter at 14px and one
+  blue accent. Short comic moments where something happens (lesson results, empty states, the auth
+  hero): Anton uppercase titles (`.display`), halftone backgrounds (`.halftone`), Pip the pigeon
+  conductor (`app-mascot`), speech bubbles and sound words (`app-speech-bubble`, `app-sfx`).
   - Colors come only from the semantic tokens in `frontend/src/styles.css` (`bg-card`, `text-ink`,
-    `border-line`, `bg-accent`, `text-accent-ink`, `bg-rail-active` …), never raw colors or `dark:`
-    variants, so light and dark mode follow by themselves. Dark values are written twice there (OS
-    preference and forced `data-theme="dark"`); keep both in sync.
-  - Violet (`accent`) marks the one main call to action, progress and "you are here"; the main
-    neutral action is `primary` (ink). Course lines keep their own colors (`--orange-line`,
-    `--blue-line`), separate from the accent.
-  - Corners use the `rounded-*` scale only: chips sm/md, buttons and rows lg, cards and dialogs xl.
-    Headings are bold or semibold; numbers and ids use `.meta` (mono).
-  - Reuse `shared/ui`: `appButton` (primary, accent, outline, danger-outline, ghost), `appInput`,
-    `app-card`, `app-pill` (with `dot` for status), `appIconButton`, `app-theme-switcher` (system /
-    light / dark, also in Profile → App settings), and the others there.
+    `bg-panel`, `bg-accent`, `text-progress-ink` …), never raw colors or `dark:` variants, so light and
+    dark mode follow by themselves. Dark values are written twice there (OS preference and forced
+    `data-theme="dark"`); keep both in sync. Bright fills (`attention`, `progress`, `warn`) have
+    `-ink` twins for text.
+  - Roles: `accent` (blue) for progress, focus and "you are here"; `attention` streaks; `progress` XP;
+    `complete` tickets; `good` / `bad` answers. Course lines keep their own colors (`--orange-line`,
+    `--blue-line`).
+  - Buttons: `appButton` is `secondary` by default (white, 32px; 40px on touch), plus `primary` (blue),
+    `soft`, `ghost`, `danger`, `danger-soft`. The comic `press` button (hard offset shadow that
+    settles on hover) is for the **one** main action of a screen; `press-outline` on colored backgrounds.
+  - Corners use the `rounded-*` scale only: inner bits xs, chips sm, controls md, cards lg, panels and
+    dialogs xl, hero cards 2xl. Numbers and ids use `.meta`, section labels `.label` (both mono).
+  - At most one comic moment per screen. Fonts must have Vietnamese glyphs (Inter, Anton, Bangers,
+    Geist Mono do). Mascot poses are `public/mascot/<pose>.svg` (placeholder art; replace in place).
+  - Reuse `shared/ui`: `appButton`, `appInput`, `app-card` (with `label` and `heading`), `app-pill`
+    (tones incl. `attention`, `progress`, `complete`), `appIconButton`, `app-theme-switcher` (system /
+    light / dark, also in Profile → App settings), `app-mascot`, `app-speech-bubble`, `app-sfx`, and the
+    others there. The full spec is in `plans/ui-capy-style/README.md` (local, not in git).
