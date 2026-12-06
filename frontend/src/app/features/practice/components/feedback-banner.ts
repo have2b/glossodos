@@ -1,6 +1,7 @@
 import { Component, computed, input } from '@angular/core';
 import { LucideCircleCheck, LucideCircleX } from '@lucide/angular';
 import type { AnswerResult } from '../../../core/api/models';
+import { Sfx } from '../../../shared/ui/sfx/sfx';
 
 /** "Right!" in the language being learned, as a teacher of it would say it. */
 const PRAISE: Record<string, string> = { de: 'Richtig!', en: 'Correct!', vi: 'Chính xác!' };
@@ -10,10 +11,11 @@ const PRAISE: Record<string, string> = { de: 'Richtig!', en: 'Correct!', vi: 'Ch
  * The note (a rule, a memory aid) follows either way. Put it inside a live region so it is read out.
  */
 @Component({
-  imports: [LucideCircleCheck, LucideCircleX],
+  imports: [LucideCircleCheck, LucideCircleX, Sfx],
   selector: 'app-feedback-banner',
   host: {
-    class: 'flex items-start gap-3 rounded-xl px-4 py-3.5',
+    class:
+      'relative flex items-start gap-3 rounded-lg border-2 border-ink px-4 py-3.5 shadow-press-ink',
     '[class]': "result().correct ? 'bg-good-soft text-good' : 'bg-bad-soft text-bad'",
   },
   template: `
@@ -24,7 +26,7 @@ const PRAISE: Record<string, string> = { de: 'Richtig!', en: 'Correct!', vi: 'Ch
       <svg lucideCircleX [size]="22" class="mt-px shrink-0" aria-hidden="true"></svg>
     }
     <div class="min-w-0">
-      <b class="block text-base">
+      <b class="block font-comic text-2xl leading-none font-normal tracking-wide">
         @if (r.correct) {
           @if (praise(); as p) {
             <span [attr.lang]="lang()">{{ p }}</span>
@@ -47,6 +49,14 @@ const PRAISE: Record<string, string> = { de: 'Richtig!', en: 'Correct!', vi: 'Ch
         {{ r.note }}
       </p>
     </div>
+    @if (!r.skipped) {
+      <app-sfx
+        class="absolute -top-4 right-3 text-2xl"
+        [tone]="r.correct ? 'good' : 'bad'"
+        [tilt]="r.correct ? -8 : 7"
+        >{{ r.correct ? 'DING!' : 'BZZT!' }}</app-sfx
+      >
+    }
   `,
 })
 export class FeedbackBanner {

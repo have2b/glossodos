@@ -15,7 +15,7 @@ import { StationDetail } from './components/station-detail';
 import { LinesService } from './data/lines.service';
 import { lineColor } from './line-color';
 
-const panel = 'rounded-xl border border-line bg-card p-5';
+const panel = 'rounded-lg bg-card p-5 shadow-card';
 
 /**
  * Lines: the learner's courses as transit lines. `/lines` opens the most recently active one;
@@ -80,7 +80,7 @@ const panel = 'rounded-xl border border-line bg-card p-5';
         @let view = line.value();
         @for (source of view.missing; track source) {
           <div
-            class="mb-3.5 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-line bg-card p-3 text-sm"
+            class="mb-3.5 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg bg-card p-3 text-sm shadow-card"
             role="status"
           >
             <svg

@@ -22,14 +22,14 @@ const kinds: Record<QuestionKind, string> = {
   host: { class: 'block' },
   template: `
     @let q = question();
-    <p class="mb-2 text-[11px] font-bold tracking-[0.08em] text-muted uppercase">
+    <p class="label mb-2">
       {{ kind() }} · <span [attr.lang]="lang()">{{ station() }}</span>
     </p>
     <div class="flex items-center gap-3">
       @if (q.kind === 'listen') {
         <button
           type="button"
-          class="grid size-13 shrink-0 cursor-pointer place-items-center rounded-lg bg-btn text-btn-ink transition hover:brightness-110 active:scale-95 motion-reduce:transition-none"
+          class="grid size-13 shrink-0 cursor-pointer place-items-center rounded-lg border border-btn bg-btn text-btn-ink shadow-press transition hover:translate-0 hover:shadow-none active:scale-95 -translate-y-px translate-x-px motion-reduce:transition-none"
           i18n-aria-label="@@practice.play"
           aria-label="Play the sentence"
           (click)="play()"
@@ -37,9 +37,7 @@ const kinds: Record<QuestionKind, string> = {
           <svg lucideVolume2 [size]="22" aria-hidden="true"></svg>
         </button>
       }
-      <h2
-        class="min-w-0 text-2xl leading-tight font-bold [overflow-wrap:anywhere] sm:text-[30px]"
-      >
+      <h2 class="min-w-0 text-2xl leading-tight font-bold [overflow-wrap:anywhere] sm:text-[30px]">
         @if (sentence(); as parts) {
           <span
             class="transition-[filter] duration-300 motion-reduce:transition-none"

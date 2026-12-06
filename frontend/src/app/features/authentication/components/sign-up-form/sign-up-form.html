@@ -95,7 +95,7 @@
     <p role="alert" class="rounded-lg bg-bad-soft px-3 py-2 text-sm text-bad">{{ message }}</p>
   }
 
-  <button appButton type="submit" [disabled]="submitting()">
+  <button appButton variant="press" type="submit" [disabled]="submitting()">
     @if (submitting()) {
       <ng-container i18n="@@signUp.submitting">Creating account…</ng-container>
     } @else {

@@ -28,7 +28,7 @@ import { lineColor } from '../line-color';
   template: `
     <dialog
       #dialog
-      class="m-auto max-h-[90dvh] w-[min(92vw,440px)] overflow-y-auto rounded-xl border border-line bg-card p-5 text-ink backdrop:bg-backdrop open:animate-scale-in open:backdrop:animate-fade-in"
+      class="m-auto max-h-[90dvh] w-[min(92vw,440px)] overflow-y-auto rounded-xl bg-popover p-5 text-ink shadow-pop backdrop:bg-backdrop open:animate-scale-in open:backdrop:animate-fade-in"
       aria-labelledby="enroll-title"
       (close)="onClose()"
     >
@@ -55,7 +55,7 @@ import { lineColor } from '../line-color';
             <li>
               <button
                 type="button"
-                class="flex w-full cursor-pointer items-center gap-3 rounded-lg border border-line bg-card p-3 text-left transition-colors hover:border-line-strong hover:bg-soft disabled:cursor-wait disabled:opacity-60"
+                class="flex w-full cursor-pointer items-center gap-3 rounded-lg bg-card p-3 text-left shadow-card transition-[background-color,scale] duration-150 hover:bg-card-hover active:scale-99 disabled:cursor-wait disabled:opacity-60"
                 [disabled]="busy() !== null"
                 (click)="enroll(course.id)"
               >

@@ -1,5 +1,5 @@
 <section
-  class="bg-rail text-rail-ink border-line flex h-full flex-col gap-3 border-b px-3 pt-5 pb-4 sm:gap-5 sm:px-8 sm:pt-7 sm:pb-6 lg:justify-between lg:border-r lg:border-b-0 lg:px-12 lg:py-11"
+  class="halftone bg-rail text-rail-ink border-line flex h-full flex-col gap-3 border-b px-3 pt-5 pb-4 sm:gap-5 sm:px-8 sm:pt-7 sm:pb-6 lg:justify-between lg:border-r lg:border-b-0 lg:px-12 lg:py-11"
 >
   <div class="flex items-center justify-between gap-3">
     <p class="flex items-center gap-2.5 text-lg font-semibold tracking-tight">
@@ -9,13 +9,23 @@
     <app-language-switcher />
   </div>
 
-  <!-- The German heading is lesson content, so it stays untranslated on purpose. -->
+  <!-- The German heading and Pip's line are lesson content, so they stay untranslated on purpose. -->
   <div>
-    <h1
-      class="font-display text-[2.1rem] leading-[0.95] font-bold tracking-tighter sm:text-5xl lg:mt-4 lg:text-7xl"
-    >
-      Wohin als<br />Nächstes?
-    </h1>
+    <div class="flex items-end justify-between gap-4">
+      <h1 lang="de" class="display text-[2.6rem] sm:text-6xl lg:mt-4 lg:text-8xl">
+        Wohin als<br />Nächstes?
+      </h1>
+      <div class="relative hidden shrink-0 sm:block">
+        <app-speech-bubble
+          lang="de"
+          tail="bottom"
+          class="absolute -top-14 -left-20 whitespace-nowrap animate-comic-in [animation-delay:240ms]"
+          >Alle einsteigen!</app-speech-bubble
+        >
+        <app-mascot pose="conductor" [size]="120" class="lg:hidden" pop />
+        <app-mascot pose="conductor" [size]="168" class="hidden lg:inline-block" pop />
+      </div>
+    </div>
     <p class="mt-2 text-sm text-rail-muted lg:mt-6 lg:text-base">
       <span class="font-mono text-xs lg:text-sm">[ˈvoːhɪn als ˈnɛːçstəs]</span>
       —

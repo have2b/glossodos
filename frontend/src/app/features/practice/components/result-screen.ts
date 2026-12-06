@@ -1,39 +1,43 @@
 import { Component, computed, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { LucideArrowRight, LucideRotateCcw, LucideTrainFront } from '@lucide/angular';
+import { LucideArrowRight, LucideRotateCcw } from '@lucide/angular';
 import type { PracticeSession, SessionResult } from '../../../core/api/models';
 import { Button } from '../../../shared/ui/button/button';
+import { Mascot } from '../../../shared/ui/mascot/mascot';
+import { Sfx } from '../../../shared/ui/sfx/sfx';
 
 // Label first for <dl>, value shown on top.
-const stat = 'flex flex-col-reverse rounded-lg border border-line bg-card px-1.5 py-3';
-const statValue = 'block text-[22px] leading-tight font-bold tabular-nums';
+const stat = 'flex flex-col-reverse rounded-lg bg-card px-1.5 py-3 shadow-card';
+const statValue = 'block text-[22px] leading-tight font-semibold tabular-nums';
 const statLabel = 'text-xs text-muted';
 
 /**
- * The end of a session: a badge, what was reached, the score, the XP and the time, then "Practise
+ * The end of a session, as a comic moment: Pip cheering (or climbing, when an exam wasn't passed)
+ * on a halftone background with a sound word, what was reached, the score, the XP and the time, then "Practise
  * again" and the way on (the next station, or back to the line).
  */
 @Component({
-  imports: [Button, LucideArrowRight, LucideRotateCcw, LucideTrainFront, RouterLink],
+  imports: [Button, LucideArrowRight, LucideRotateCcw, Mascot, RouterLink, Sfx],
   selector: 'app-result-screen',
   host: { class: 'flex flex-col items-center gap-3 py-5 text-center' },
   template: `
     @let r = result();
     @let s = session().station;
-    <span
-      class="grid size-19 place-items-center rounded-2xl animate-scale-in"
-      [class]="failed() ? 'bg-ink text-bg' : 'bg-accent text-on-accent'"
-      aria-hidden="true"
+    <div
+      class="halftone relative grid w-full max-w-110 place-items-center rounded-2xl pt-4 pb-1"
+      [class]="failed() ? 'bg-soft' : 'bg-accent-soft'"
     >
-      @if (failed()) {
-        <svg lucideRotateCcw [size]="36"></svg>
-      } @else {
-        <svg lucideTrainFront [size]="38"></svg>
-      }
-    </span>
+      <app-mascot [pose]="failed() ? 'climbing' : 'cheering'" [size]="132" pop />
+      <app-sfx
+        class="absolute top-4 right-5 [animation-delay:180ms]"
+        [tone]="failed() ? 'bad' : 'progress'"
+        [tilt]="failed() ? 6 : -8"
+        >{{ failed() ? 'OOF!' : 'TOOT TOOT!' }}</app-sfx
+      >
+    </div>
 
     <div class="stagger flex w-full flex-col items-center gap-3">
-      <p class="text-[11px] font-bold tracking-[0.08em] text-muted uppercase">
+      <p class="display text-[40px] sm:text-5xl">
         @if (session().kind === 'lesson') {
           <ng-container i18n="@@practice.result.reached">Station reached</ng-container>
         } @else if (r.passed) {
@@ -43,7 +47,7 @@ const statLabel = 'text-xs text-muted';
         }
       </p>
       <h2
-        class="text-[34px] leading-none font-bold tracking-tight hyphens-auto [overflow-wrap:anywhere]"
+        class="text-2xl leading-tight font-semibold tracking-tight hyphens-auto [overflow-wrap:anywhere]"
         [attr.lang]="lang()"
       >
         {{ s.name }}
@@ -73,7 +77,7 @@ const statLabel = 'text-xs text-muted';
         </div>
         <div [class]="stat">
           <dt [class]="statLabel" i18n="@@practice.result.xp">XP</dt>
-          <dd [class]="statValue">+{{ r.xp }}</dd>
+          <dd [class]="statValue + ' text-progress-ink'">+{{ r.xp }}</dd>
         </div>
         <div [class]="stat">
           <dt [class]="statLabel" i18n="@@practice.result.time">Time</dt>
@@ -96,7 +100,7 @@ const statLabel = 'text-xs text-muted';
             <svg lucideArrowRight [size]="18" aria-hidden="true"></svg>
           </a>
         } @else {
-          <a appButton [routerLink]="['/lines', s.courseId]">
+          <a appButton variant="press" [routerLink]="['/lines', s.courseId]">
             <ng-container i18n="@@practice.result.lineCta">Back to the line</ng-container>
           </a>
         }

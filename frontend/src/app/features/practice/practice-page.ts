@@ -22,7 +22,7 @@ import { ResultScreen } from './components/result-screen';
 import { SentenceBuilder } from './components/sentence-builder';
 import { PracticeStore } from './practice.store';
 
-const panel = 'rounded-xl border border-line bg-card p-5';
+const panel = 'rounded-lg bg-card p-5 shadow-card';
 
 /**
  * Practice: one lesson or interchange exam, a question at a time. `/practice/:stationId` starts
@@ -223,7 +223,7 @@ const panel = 'rounded-xl border border-line bg-card p-5';
 
     <dialog
       #confirm
-      class="m-auto w-[min(92vw,400px)] rounded-xl border border-line bg-card p-5 text-ink backdrop:bg-backdrop open:animate-scale-in open:backdrop:animate-fade-in"
+      class="m-auto w-[min(92vw,400px)] rounded-xl bg-popover p-5 text-ink shadow-pop backdrop:bg-backdrop open:animate-scale-in open:backdrop:animate-fade-in"
       aria-labelledby="leave-title"
     >
       <h2 id="leave-title" class="text-lg font-semibold" i18n="@@practice.leave.title">

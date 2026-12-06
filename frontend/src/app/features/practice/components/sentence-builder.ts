@@ -2,7 +2,7 @@ import { Component, computed, input, output } from '@angular/core';
 import type { AnswerResult } from '../../../core/api/models';
 
 const chip =
-  'cursor-pointer rounded-md border border-line bg-card px-3.5 py-2 text-base font-semibold transition-colors duration-150 hover:border-line-strong hover:bg-soft motion-reduce:transition-none disabled:cursor-default disabled:hover:border-line disabled:hover:bg-card';
+  'cursor-pointer rounded-md bg-card px-3.5 py-2 text-base font-semibold shadow-card transition-[background-color,scale] duration-150 hover:bg-card-hover active:scale-96 motion-reduce:transition-none disabled:cursor-default disabled:hover:bg-card disabled:active:scale-100';
 
 /**
  * A "build the sentence" question: tapping a word in the bank puts it at the end of the answer

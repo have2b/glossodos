@@ -10,7 +10,7 @@ export function formatTime(seconds: number | null): string {
 }
 
 // min-w-0 and wrapping labels: at 320px a tile is ~90px wide and German labels are long.
-const tile = 'min-w-0 rounded-xl border border-line bg-card p-2.5 min-[360px]:p-3';
+const tile = 'min-w-0 rounded-lg bg-card p-2.5 shadow-card min-[360px]:p-3';
 const value = 'block text-lg font-bold tracking-tight tabular-nums min-[360px]:text-[22px]';
 const label = 'block text-xs leading-tight text-muted [overflow-wrap:anywhere]';
 

@@ -10,7 +10,7 @@ import { ThemeSwitcher } from '../../shared/ui/theme-switcher/theme-switcher';
 
 // A settings row as on a dashboard's settings page: what it is on the left, the control on the right.
 const row =
-  'flex flex-col gap-3 border-t border-line px-4.5 py-4 first-of-type:border-t-0 sm:flex-row sm:items-center sm:justify-between sm:gap-6';
+  'flex flex-col gap-3 border-t border-line px-4 py-3.5 first-of-type:border-t-0 sm:flex-row sm:items-center sm:justify-between sm:gap-6';
 const rowLabel = 'text-sm font-medium';
 const rowHint = 'mt-0.5 text-[13px] text-muted';
 
@@ -29,7 +29,7 @@ const rowHint = 'mt-0.5 text-[13px] text-muted';
 
     <app-card flush>
       <h2
-        class="border-b border-line px-4.5 py-3.5 text-[15px] font-semibold"
+        class="border-b border-line px-4 py-3 text-sm font-semibold"
         i18n="@@profile.settings.title"
       >
         App settings
@@ -56,7 +56,7 @@ const rowHint = 'mt-0.5 text-[13px] text-muted';
 
     <app-card flush>
       <h2
-        class="border-b border-line px-4.5 py-3.5 text-[15px] font-semibold"
+        class="border-b border-line px-4 py-3 text-sm font-semibold"
         i18n="@@profile.account.title"
       >
         Account

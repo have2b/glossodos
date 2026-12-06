@@ -188,6 +188,7 @@
     "shell.nav.profile": "Profile",
     "bottomSheet.close": "Close",
     "languageSwitcher.label": "Language",
+    "placeholder.soon": "Next train soon",
     "placeholder.empty": "Nothing here yet."
   }
 }

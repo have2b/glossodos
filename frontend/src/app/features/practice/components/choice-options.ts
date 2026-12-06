@@ -2,17 +2,18 @@ import { Component, input, output } from '@angular/core';
 import type { AnswerResult } from '../../../core/api/models';
 
 const base =
-  'flex min-h-13 w-full cursor-pointer items-center gap-3 rounded-lg border bg-card p-3.5 text-left text-base font-semibold transition-colors duration-150 motion-reduce:transition-none disabled:cursor-default';
+  'flex min-h-13 w-full cursor-pointer items-center gap-3 rounded-lg border bg-card p-3.5 text-left text-base font-semibold shadow-card transition-[background-color,border-color,scale,box-shadow] duration-150 active:enabled:scale-98 motion-reduce:transition-none disabled:cursor-default';
 
 const states = {
-  idle: 'border-line hover:border-line-strong hover:bg-soft',
-  selected: 'border-ink ring-1 ring-ink ring-inset',
+  idle: 'border-transparent hover:bg-card-hover',
+  /** Picked, not yet checked: outlined in ink with the comic offset shadow. */
+  selected: 'border-ink shadow-press-ink! -translate-y-px translate-x-px',
   right: 'border-good bg-good-soft',
   /** The learner's pick, and it was right. */
   rightPicked: 'border-good bg-good-soft animate-pop',
   wrong: 'border-bad bg-bad-soft animate-shake',
   /** Neither picked nor the answer, once checked. */
-  rest: 'border-line opacity-70',
+  rest: 'border-transparent opacity-70',
 };
 
 /**

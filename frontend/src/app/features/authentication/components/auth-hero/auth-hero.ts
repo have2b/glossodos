@@ -1,9 +1,11 @@
 import { Component } from '@angular/core';
 import { LanguageSwitcher } from '../../../../shared/ui/language-switcher/language-switcher';
+import { Mascot } from '../../../../shared/ui/mascot/mascot';
+import { SpeechBubble } from '../../../../shared/ui/speech-bubble/speech-bubble';
 import { TransitStop, TransitTrack } from '../../../../shared/ui/transit-track/transit-track';
 
 @Component({
-  imports: [LanguageSwitcher, TransitTrack],
+  imports: [LanguageSwitcher, Mascot, SpeechBubble, TransitTrack],
   selector: 'app-auth-hero',
   styles: `
     :host {

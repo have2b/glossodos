@@ -5,9 +5,7 @@
     id="auth-form"
     class="flex flex-1 justify-center px-4 py-6 sm:px-8 sm:py-10 lg:items-center lg:px-12"
   >
-    <div
-      class="w-full max-w-sm sm:max-w-md sm:rounded-xl sm:border sm:border-line sm:bg-card sm:p-8 sm:shadow-card"
-    >
+    <div class="w-full max-w-sm sm:max-w-md sm:rounded-xl sm:bg-card sm:p-8 sm:shadow-card">
       <!-- Text inside {{ }} can't be marked with i18n, so each variant gets its own @if branch. -->
       @if (mode() === 'sign-in') {
         <h1 i18n="@@auth.signIn.title" class="text-ink text-2xl font-semibold tracking-tight">
@@ -25,21 +23,16 @@
         </p>
       }
 
-      <div
-        role="tablist"
-        class="mt-6 grid grid-cols-2 gap-1 rounded-lg border border-line bg-soft p-0.75"
-      >
+      <div role="tablist" class="mt-6 grid grid-cols-2 gap-0.5 rounded-md bg-soft p-0.5">
         @for (tab of tabs; track tab.value) {
           <button
             type="button"
             role="tab"
             [attr.aria-selected]="mode() === tab.value"
             (click)="mode.set(tab.value)"
-            class="rounded-md py-2 text-sm font-semibold transition-colors"
+            class="rounded-sm py-1.5 text-sm font-semibold transition-[color,background-color,box-shadow] duration-150"
             [class]="
-              mode() === tab.value
-                ? 'text-ink bg-card shadow-[inset_0_0_0_1px_var(--line-strong)]'
-                : 'text-muted hover:text-ink'
+              mode() === tab.value ? 'text-ink bg-card shadow-card' : 'text-muted hover:text-ink'
             "
           >
             {{ tab.label }}
