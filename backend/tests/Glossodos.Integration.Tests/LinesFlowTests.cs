@@ -80,6 +80,16 @@ public sealed class LinesFlowTests(AppFixture fixture)
         var words = await (await browser.GetAsync("/api/catalog/words?ids=de-bahnhof,en-deadline", "vi")).JsonAsync();
         Assert.Equal("nhà ga", words[0].GetProperty("translation").GetString());
         Assert.Equal("hạn chót", words[1].GetProperty("translation").GetString());
+
+        // Generated audio: an opaque clip name, served from the audio base URL (R2; nginx here).
+        var audioUrl = words[0].GetProperty("audioUrl").GetString();
+        Assert.Matches("/[0-9a-f]{24}\\.mp3$", audioUrl);
+        Assert.DoesNotContain("bahnhof", audioUrl, StringComparison.OrdinalIgnoreCase);
+        Assert.NotNull(words[0].GetProperty("example").GetProperty("audioUrl").GetString());
+        using var plain = new HttpClient();
+        using var clip = await plain.GetAsync(audioUrl, TestContext.Current.CancellationToken);
+        Assert.True(clip.StatusCode == HttpStatusCode.OK, $"{audioUrl}: {clip.StatusCode}");
+        Assert.Equal("audio/mpeg", clip.Content.Headers.ContentType?.MediaType);
     }
 
     [Fact]

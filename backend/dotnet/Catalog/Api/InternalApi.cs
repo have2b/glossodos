@@ -1,3 +1,4 @@
+using Catalog.Audio;
 using Catalog.Data;
 using Microsoft.EntityFrameworkCore;
 
@@ -26,7 +27,8 @@ public static class InternalApi
     /// Words with their zone number on the course line, for review cards. Unknown ids are left out;
     /// the order follows the request.
     /// </summary>
-    private static async Task<IResult> GetWordBatchAsync(WordBatchRequest body, HttpRequest request, CatalogDb db, CancellationToken ct)
+    private static async Task<IResult> GetWordBatchAsync(
+        WordBatchRequest body, HttpRequest request, CatalogDb db, AudioClips audio, CancellationToken ct)
     {
         var wanted = (body.Ids ?? []).Distinct(StringComparer.Ordinal).ToList();
         if (wanted.Count > MaxWordsPerBatch)
@@ -53,7 +55,7 @@ public static class InternalApi
         var language = UiLanguage.From(request);
         var byId = words.ToDictionary(w => w.Id);
         return TypedResults.Ok(wanted.Where(byId.ContainsKey)
-            .Select(i => new InternalWord(WordResponse.From(byId[i], language), zoneOf.GetValueOrDefault(i)))
+            .Select(i => new InternalWord(WordResponse.From(byId[i], language, audio), zoneOf.GetValueOrDefault(i)))
             .ToList());
     }
 
@@ -94,9 +96,16 @@ public static class InternalApi
             wordIds));
     }
 
-    private static async Task<IResult> GetStationExercisesAsync(string id, HttpRequest request, CatalogDb db, CancellationToken ct)
+    private static async Task<IResult> GetStationExercisesAsync(
+        string id, HttpRequest request, CatalogDb db, AudioClips audio, CancellationToken ct)
     {
-        if (!await db.Stations.AnyAsync(s => s.Id == id, ct))
+        var spoken = await (
+            from s in db.Stations
+            join z in db.Zones on s.ZoneId equals z.Id
+            join c in db.Courses on z.CourseId equals c.Id
+            where s.Id == id
+            select c.TargetLanguage).FirstOrDefaultAsync(ct);
+        if (spoken is null)
         {
             return TypedResults.NotFound();
         }
@@ -104,19 +113,25 @@ public static class InternalApi
         var exercises = await db.Exercises.AsNoTracking()
             .Where(x => x.StationId == id).OrderBy(x => x.Ordinal).ToListAsync(ct);
         var language = UiLanguage.From(request);
-        return TypedResults.Ok(exercises.Select(x => InternalExercise.From(x, language)).ToList());
+        return TypedResults.Ok(exercises.Select(x => InternalExercise.From(x, language, audio, spoken)).ToList());
     }
 
-    private static async Task<IResult> GetZoneExercisesAsync(string id, HttpRequest request, CatalogDb db, CancellationToken ct)
+    private static async Task<IResult> GetZoneExercisesAsync(
+        string id, HttpRequest request, CatalogDb db, AudioClips audio, CancellationToken ct)
     {
-        if (!await db.Zones.AnyAsync(z => z.Id == id, ct))
+        var spoken = await (
+            from z in db.Zones
+            join c in db.Courses on z.CourseId equals c.Id
+            where z.Id == id
+            select c.TargetLanguage).FirstOrDefaultAsync(ct);
+        if (spoken is null)
         {
             return TypedResults.NotFound();
         }
 
         var exercises = await Outlines.ZonePool(db, id).AsNoTracking().ToListAsync(ct);
         var language = UiLanguage.From(request);
-        return TypedResults.Ok(exercises.Select(x => InternalExercise.From(x, language)).ToList());
+        return TypedResults.Ok(exercises.Select(x => InternalExercise.From(x, language, audio, spoken)).ToList());
     }
 }
 
@@ -155,9 +170,14 @@ public sealed record InternalExercise(
     string? Hint,
     IReadOnlyList<string> Options,
     ExerciseAnswer Answer,
-    string? Note)
+    string? Note,
+    string? AudioUrl = null)
 {
-    public static InternalExercise From(Exercise x, string language) => new(
+    /// <summary>
+    /// <paramref name="language"/> is the UI language; <paramref name="spoken"/> the course's, for the
+    /// clip of a <c>listen</c> sentence.
+    /// </summary>
+    public static InternalExercise From(Exercise x, string language, AudioClips audio, string spoken) => new(
         x.Id,
         x.StationId,
         x.Kind,
@@ -167,5 +187,6 @@ public sealed record InternalExercise(
         x.Prompt.Hint?.Pick(language),
         [.. x.Options.Select(o => o.Text ?? o.Meaning?.Pick(language) ?? "")],
         x.Answer,
-        x.Note?.Pick(language));
+        x.Note?.Pick(language),
+        x.Kind == ExerciseKind.Listen ? audio.Url(spoken, x.Prompt.Text) : null);
 }

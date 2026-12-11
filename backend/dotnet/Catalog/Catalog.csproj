@@ -12,6 +12,8 @@
   <ItemGroup>
     <!-- Course content, loaded by Seed/CatalogSeeder.cs (resource names Catalog.Seed.<file>). -->
     <EmbeddedResource Include="Seed\*.json" />
+    <!-- Audio manifests from tools/audio/generate.py, read by Audio/AudioClips.cs; the clips live in backend/audio. -->
+    <EmbeddedResource Include="Seed\audio\*.json" LogicalName="Catalog.Audio.%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>

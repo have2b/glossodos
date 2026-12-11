@@ -19,6 +19,12 @@ var mailpit = builder.AddContainer("mailpit", "axllent/mailpit", "v1.34")
     .WithEndpoint(targetPort: 1025, name: "smtp", scheme: "tcp")
     .WithHttpEndpoint(targetPort: 8025, name: "http");
 
+// The generated course audio (backend/audio, from tools/audio/generate.py), served as R2 serves it when
+// deployed: public files under a base URL. Catalog builds clip URLs from it; the web app allows it in its CSP.
+var audio = builder.AddContainer("audio", "nginx", "alpine")
+    .WithBindMount("../../audio", "/usr/share/nginx/html", isReadOnly: true)
+    .WithHttpEndpoint(targetPort: 80, name: "http");
+
 // Shared by identity (OpenIddict client secret) and the gateway. Generated once, kept in user secrets.
 var gatewayClientSecret = builder.AddParameter(
     "gateway-client-secret", new GenerateParameterDefault { MinLength = 32, Special = false }, secret: true, persist: true);
@@ -50,6 +56,7 @@ var catalog = builder.AddDotnetProject("catalog", "../../dotnet/Catalog")
     .WithReference(catalogDb).WaitFor(catalogDb)
     .WithEnvironment("Auth__Issuer", issuer).WaitFor(identity)
     .WithEnvironment("Internal__Secret", internalSecret)
+    .WithEnvironment("Audio__BaseUrl", audio.GetEndpoint("http"))
     .WithHttpHealthCheck("/health");
 
 var learner = builder.AddDotnetProject("learner", "../../dotnet/Learner")
@@ -162,6 +169,7 @@ builder.AddJavaScriptApp("web", "../../../frontend", "start")
     .WithBun()
     .WithHttpEndpoint(port: 3000, isProxied: false)
     .WithReference(gateway).WaitFor(gateway)
+    .WithEnvironment("AUDIO_URL", audio.GetEndpoint("http"))
     .WithExternalHttpEndpoints();
 
 builder.Build().Run();

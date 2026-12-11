@@ -24,6 +24,15 @@ description = "Start only the Angular dev server (expects a running gateway)"
 dir = "{{config_root}}/frontend"
 run = "bun start"
 
+[tasks.audio]
+description = "Generate course audio with Piper in Docker"
+usage = '''
+flag "--prune" help="Delete clips no manifest names"
+flag "--upload" help="Upload missing clips to S3_BUCKET (needs S3_ENDPOINT_URL, AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY)"
+'''
+# Voices (about 60 MB each) are cached outside the repository.
+run = 'mkdir -p "$HOME/.cache/glossodos/voices" && docker build -q -t glossodos-audio tools/audio >/dev/null && docker run --rm -e S3_ENDPOINT_URL -e S3_BUCKET -e AWS_ACCESS_KEY_ID -e AWS_SECRET_ACCESS_KEY -v "$PWD":/work -v "$PWD/tools/audio":/tools:ro -v "$HOME/.cache/glossodos/voices":/voices glossodos-audio $([ "${usage_prune:-false}" = true ] && echo --prune) $([ "${usage_upload:-false}" = true ] && echo --upload)'
+
 [tasks."test:web"]
 description = "Angular unit tests"
 dir = "{{config_root}}/frontend"

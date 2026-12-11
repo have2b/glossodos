@@ -28,9 +28,10 @@ public sealed class AppFixture : IAsyncLifetime
             builder.Resources.Remove(resource);
         }
 
+        // A fresh Postgres and NATS for every run: drop their data volumes. Bind mounts (the audio files) stay.
         foreach (var resource in builder.Resources)
         {
-            foreach (var mount in resource.Annotations.OfType<ContainerMountAnnotation>().ToList())
+            foreach (var mount in resource.Annotations.OfType<ContainerMountAnnotation>().Where(m => m.Type == ContainerMountType.Volume).ToList())
             {
                 resource.Annotations.Remove(mount);
             }

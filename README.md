@@ -13,6 +13,8 @@ backend/
                        graded on the server), review (flashcards scheduled with FSRS)
   tests/               .NET unit tests and end-to-end integration tests (Aspire.Hosting.Testing)
   contracts/           OpenAPI documents and event JSON schemas
+  audio/               generated course audio (MP3 clips with opaque names)
+tools/audio/           Piper TTS generator for backend/audio, run in Docker
 ```
 
 ## Quick start
@@ -44,6 +46,7 @@ You need Docker (or Podman) running. On first use, trust the HTTPS development c
 | `mise run test` | Angular, .NET and Rust unit tests (`test:web`, `test:dotnet`, `test:rust`) |
 | `mise run test:integration` | Starts the backend from the AppHost in Docker and runs the end-to-end tests (auth, lines, practice, review) |
 | `mise run lint` | `cargo fmt` / `clippy -D warnings`, `dotnet format` |
+| `mise run audio` | Generate missing course audio in Docker (`--prune` deletes unused clips, `--upload` sends new ones to the bucket) |
 
 Rust tests that need Postgres are skipped unless `DATABASE_URL` is set; CI runs them.
 
@@ -210,6 +213,27 @@ achievements and notifications delete every row about the user when it arrives; 
 cancels the emails it scheduled. `ProfileFlowTests` checks that no table
 in any service database still mentions the user.
 
+## Audio
+
+Words, their example sentences and the sentences of listening exercises are spoken by recorded clips,
+generated offline with [Piper](https://github.com/OHF-Voice/piper1-gpl). The voices are
+`de_DE-thorsten-medium` (CC0 data) and `en_US-ljspeech-medium` (public domain data).
+`mise run audio` builds `tools/audio/Dockerfile` (Piper and ffmpeg, so nothing is installed on the
+machine). It then synthesizes what is missing into `backend/audio/` as mono 40 kbps MP3, which every
+browser plays, and rewrites `backend/dotnet/Catalog/Seed/audio/<course>.json`. Each clip is named by
+a salted hash of voice and text, so a listening question's URL doesn't give the sentence away. The
+salt stays in the manifest, so only new or changed sentences are synthesized again. The clips are
+committed (about 3 MB). `Glossodos.Catalog.Tests` fails when content has no clip, which means
+`mise run audio` needs to run.
+
+Catalog embeds the manifests and builds `audioUrl` for words, examples and listening exercises from
+`Audio__BaseUrl`; without it no response carries audio. Locally the AppHost serves `backend/audio`
+from an nginx container (`audio`). Deployed, the clips live in a public Cloudflare R2 bucket: run
+`mise run audio --upload` with `S3_ENDPOINT_URL=https://<account id>.r2.cloudflarestorage.com`,
+`S3_BUCKET`, and an R2 API token's `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY`. It uploads the
+clips the bucket lacks, cached for a year: a clip never changes, because its name changes with its
+text. The web server allows `AUDIO_URL` in its CSP (`media-src`).
+
 ## Environments and deployment
 
 No code checks "am I local or deployed". Every service reads its database, NATS and peer addresses from
@@ -226,20 +250,20 @@ Hosting: frontend and services on Render (free web services, Docker), Postgres o
 `glossodos`, databases `identity`, `gateway`, `catalog`, `learner`, `achievements`, `notifications`,
 `progress`, `practice` and `review`, direct endpoint, not the pooler:
 migrations take session advisory locks), NATS JetStream on Synadia Cloud, password reset and reminder
-emails through Brevo. Each image builds from `backend/`: `docker build -f dotnet/Learner/Dockerfile backend` (also
+emails through Brevo, course audio in a public Cloudflare R2 bucket (see Audio). Each image builds from `backend/`: `docker build -f dotnet/Learner/Dockerfile backend` (also
 `dotnet/Identity/Dockerfile`, `dotnet/Gateway/Dockerfile`, `dotnet/Catalog/Dockerfile`,
 `dotnet/Achievements/Dockerfile`, `dotnet/Notifications/Dockerfile`, and `rust/Dockerfile`
 with `--build-arg BIN=progress`, `BIN=practice` or `BIN=review`).
 
 | Service | Environment variables |
 |---|---|
-| web (`frontend/`) | `NG_ALLOWED_HOSTS=<web host>`, `GATEWAY_URL=https://<gateway host>` (SSR proxies `/api`) |
+| web (`frontend/`) | `NG_ALLOWED_HOSTS=<web host>`, `GATEWAY_URL=https://<gateway host>` (SSR proxies `/api`), `AUDIO_URL=https://<bucket public URL>` (allowed in the CSP) |
 | identity | `ConnectionStrings__identitydb` (as for learner, `Database=identity`), `Database__MigrateOnStartup=true`, `ConnectionStrings__nats`, `NATS_CREDS_FILE`, `Identity__Issuer=https://<identity host>`, `Identity__PublicOrigin=https://<web host>`, `Identity__GatewayClientSecret` (secret), `Internal__Secret` (secret, same value as catalog's; notifications reads contact details through it), `Identity__SigningKeyFile=/etc/secrets/signing.pem`, `Identity__EncryptionKeyFile=/etc/secrets/encryption.pem`, `Email__Provider=brevo`, `Email__Brevo__ApiKey` (secret), `Email__From` (a verified Brevo sender), `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true` (otherwise the discovery document behind Render's TLS proxy points at `http://…/jwks`, which the .NET services refuse) |
 | gateway | `services__identity__https__0`, `services__catalog__https__0`, `services__learner__https__0`, `services__progress__https__0`, `services__practice__https__0`, `services__review__https__0`, `services__achievements__https__0`, `services__notifications__https__0` (`https://<host>` each; `POST /api/wake` wakes every service listed), `ConnectionStrings__gatewaydb` (`Database=gateway`), `Database__MigrateOnStartup=true`, `Auth__GatewayClientSecret` (same value as identity's) |
 | learner | `ConnectionStrings__learnerdb=Host=<neon host>;Database=learner;Username=…;Password=…;SSL Mode=Require;GSS Encryption Mode=Disable`, `Database__MigrateOnStartup=true`, `ConnectionStrings__nats=tls://connect.ngs.global`, `NATS_CREDS_FILE=/etc/secrets/nats.creds`, `Auth__Issuer=https://<identity host>`, `services__catalog__https__0=https://<catalog host>`, `Internal__Secret` (secret, same value as catalog's) |
 | achievements | `ConnectionStrings__achievementsdb` (as for learner, `Database=achievements`), `Database__MigrateOnStartup=true`, `ConnectionStrings__nats`, `NATS_CREDS_FILE` and `Auth__Issuer` as for learner |
 | notifications | `ConnectionStrings__notificationsdb` (as for learner, `Database=notifications`), `Database__MigrateOnStartup=true`, `ConnectionStrings__nats`, `NATS_CREDS_FILE` and `Auth__Issuer` as for learner, `services__identity__https__0=https://<identity host>`, `Internal__Secret` (secret, same value as identity's), `Email__Provider=brevo`, `Email__Brevo__ApiKey` (secret), `Email__From` as for identity, `Reminders__AppOrigin=https://<web host>` (links in the emails) |
-| catalog | `ConnectionStrings__catalogdb` (as for learner, `Database=catalog`), `Database__MigrateOnStartup=true`, `Catalog__SeedOnStartup=true` (loads the course JSON on every start; idempotent), `Auth__Issuer` as for learner, `Internal__Secret` (secret) |
+| catalog | `ConnectionStrings__catalogdb` (as for learner, `Database=catalog`), `Database__MigrateOnStartup=true`, `Catalog__SeedOnStartup=true` (loads the course JSON on every start; idempotent), `Auth__Issuer` as for learner, `Internal__Secret` (secret), `Audio__BaseUrl=https://<bucket public URL>/` (R2's `r2.dev` URL or a custom domain) |
 | progress | `DATABASE_URL=postgresql://…@<neon host>/progress?sslmode=require` (migrates on startup), `ConnectionStrings__nats`, `NATS_CREDS_FILE` as for learner, `Auth__Issuer` as for learner |
 | practice | `DATABASE_URL=postgresql://…@<neon host>/practice?sslmode=require` (migrates on startup), `ConnectionStrings__nats`, `NATS_CREDS_FILE` and `Auth__Issuer` as for learner, `services__catalog__https__0=https://<catalog host>`, `services__learner__https__0=https://<learner host>`, `Internal__Secret` (secret, same value as catalog's and learner's) |
 | review | `DATABASE_URL=postgresql://…@<neon host>/review?sslmode=require` (migrates on startup), `ConnectionStrings__nats`, `NATS_CREDS_FILE` and `Auth__Issuer` as for learner, `services__catalog__https__0=https://<catalog host>`, `Internal__Secret` (secret, same value as catalog's) |

@@ -1,4 +1,5 @@
 using Catalog.Api;
+using Catalog.Audio;
 using Catalog.Data;
 using Catalog.Seed;
 using Microsoft.EntityFrameworkCore;
@@ -12,6 +13,8 @@ builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<CatalogSeeder>();
+builder.Services.Configure<AudioOptions>(builder.Configuration.GetSection("Audio"));
+builder.Services.AddSingleton<AudioClips>();
 
 var app = builder.Build();
 

@@ -8,7 +8,7 @@ import express from 'express';
 import { join } from 'node:path';
 import { apiProxy } from './api-proxy';
 import { languageRedirect } from './language-redirect';
-import { contentSecurityPolicy, securityHeaders } from './security-headers';
+import { contentSecurityPolicy, origins, securityHeaders } from './security-headers';
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
 
@@ -16,6 +16,9 @@ const app = express();
 const angularApp = new AngularNodeAppEngine();
 
 app.disable('x-powered-by');
+// Where course audio is served from (R2's public URL; the local audio container under Aspire).
+const audioOrigins = origins(process.env['AUDIO_URL']);
+
 app.use(securityHeaders);
 
 /**
@@ -57,7 +60,7 @@ app.use((req, res, next) => {
       // Pages get a CSP that allows exactly their own inline scripts (see security-headers.ts).
       const html = await response.text();
       const page = new Response(html, response);
-      page.headers.set('Content-Security-Policy', contentSecurityPolicy(html));
+      page.headers.set('Content-Security-Policy', contentSecurityPolicy(html, audioOrigins));
       return writeResponseToNodeResponse(page, res);
     })
     .catch(next);

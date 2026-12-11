@@ -1,3 +1,4 @@
+using Catalog.Audio;
 using Catalog.Data;
 using Microsoft.EntityFrameworkCore;
 
@@ -105,7 +106,7 @@ public static class ContentEndpoints
             [.. station.Words.Select(w => new StationWordResponse(w.WordId, w.Word!.Article, w.Word.Lemma))]));
     }
 
-    private static async Task<IResult> GetWordsAsync(string? ids, HttpRequest request, CatalogDb db, CancellationToken ct)
+    private static async Task<IResult> GetWordsAsync(string? ids, HttpRequest request, CatalogDb db, AudioClips audio, CancellationToken ct)
     {
         var wanted = (ids ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             .Distinct(StringComparer.Ordinal)
@@ -121,10 +122,11 @@ public static class ContentEndpoints
         var language = UiLanguage.From(request);
         var byId = words.ToDictionary(w => w.Id);
         // In the order asked for; unknown ids are left out.
-        return TypedResults.Ok(wanted.Where(byId.ContainsKey).Select(i => WordResponse.From(byId[i], language)).ToList());
+        return TypedResults.Ok(wanted.Where(byId.ContainsKey).Select(i => WordResponse.From(byId[i], language, audio)).ToList());
     }
 
-    private static async Task<IResult> GetWordOfTheDayAsync(string? language, HttpRequest request, CatalogDb db, TimeProvider time, CancellationToken ct)
+    private static async Task<IResult> GetWordOfTheDayAsync(
+        string? language, HttpRequest request, CatalogDb db, TimeProvider time, AudioClips audio, CancellationToken ct)
     {
         if (string.IsNullOrEmpty(language))
         {
@@ -148,7 +150,7 @@ public static class ContentEndpoints
         }
 
         var word = await WordQuery(db).SingleAsync(w => w.Id == wordId, ct);
-        return TypedResults.Ok(new WordOfTheDayResponse(today, WordResponse.From(word, UiLanguage.From(request))));
+        return TypedResults.Ok(new WordOfTheDayResponse(today, WordResponse.From(word, UiLanguage.From(request), audio)));
     }
 
     internal static IQueryable<Word> WordQuery(CatalogDb db) =>
@@ -199,7 +201,7 @@ public sealed record StationResponse(
     string? Drill,
     IReadOnlyList<StationWordResponse> Words);
 
-public sealed record WordExampleResponse(string Text, string? Translation);
+public sealed record WordExampleResponse(string Text, string? Translation, string? AudioUrl = null);
 
 public sealed record WordResponse(
     string Id,
@@ -213,7 +215,7 @@ public sealed record WordResponse(
     string? Translation,
     WordExampleResponse? Example)
 {
-    public static WordResponse From(Word w, string language)
+    public static WordResponse From(Word w, string language, AudioClips audio)
     {
         var translation = w.Translations.FirstOrDefault(t => t.UiLanguage == language)
             ?? w.Translations.FirstOrDefault(t => t.UiLanguage == "en");
@@ -221,9 +223,9 @@ public sealed record WordResponse(
         // An example in the learner's own language (English for an English speaker) has no translation.
         var exampleTranslation = example?.Translations.Pick(language) is { } t && t != example.Text ? t : null;
         return new(
-            w.Id, w.Language, w.Lemma, w.Article, w.PartOfSpeech, w.Ipa, w.AudioUrl, w.Forms,
+            w.Id, w.Language, w.Lemma, w.Article, w.PartOfSpeech, w.Ipa, audio.Url(w.Language, AudioClips.Spoken(w)), w.Forms,
             translation?.Text,
-            example is null ? null : new WordExampleResponse(example.Text, exampleTranslation));
+            example is null ? null : new WordExampleResponse(example.Text, exampleTranslation, audio.Url(w.Language, example.Text)));
     }
 }
 
