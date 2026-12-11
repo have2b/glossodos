@@ -29,7 +29,8 @@ builder.Services.AddDataProtection()
     .PersistKeysToDbContext<GatewayDb>();
 builder.Services.AddSessionCookie();
 builder.Services.AddAuthorization();
-builder.Services.AddAuthRateLimits();
+builder.Services.AddRateLimits();
+builder.WebHost.ConfigureKestrel(k => k.Limits.MaxRequestBodySize = SecurityHeaders.MaxRequestBodyBytes);
 
 // Clients for the gateway's own calls to services (the BFF auth endpoints and aggregates).
 PatientResilience(builder.Services.AddHttpClient<IdentityClient>(c => c.BaseAddress = new Uri("https+http://identity/")));
@@ -76,6 +77,7 @@ if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("Databas
     await scope.ServiceProvider.GetRequiredService<GatewayDb>().Database.MigrateAsync();
 }
 
+app.UseSecurityHeaders();
 app.MapDefaultEndpoints();
 app.UseInternalPathBlock();
 app.UseCsrfHeaderCheck();

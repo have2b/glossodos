@@ -16,4 +16,8 @@
     <ProjectReference Include="..\..\aspire\Glossodos.ServiceDefaults\Glossodos.ServiceDefaults.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="Glossodos.Gateway.Tests" />
+  </ItemGroup>
+
 </Project>

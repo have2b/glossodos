@@ -8,11 +8,15 @@ import express from 'express';
 import { join } from 'node:path';
 import { apiProxy } from './api-proxy';
 import { languageRedirect } from './language-redirect';
+import { contentSecurityPolicy, securityHeaders } from './security-headers';
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
 
 const app = express();
 const angularApp = new AngularNodeAppEngine();
+
+app.disable('x-powered-by');
+app.use(securityHeaders);
 
 /**
  * In production the SSR server forwards /api to the backend gateway (GATEWAY_URL). In development
@@ -45,7 +49,17 @@ app.use(
 app.use((req, res, next) => {
   angularApp
     .handle(req)
-    .then((response) => (response ? writeResponseToNodeResponse(response, res) : next()))
+    .then(async (response) => {
+      if (!response) return next();
+      if (!response.headers.get('content-type')?.startsWith('text/html')) {
+        return writeResponseToNodeResponse(response, res);
+      }
+      // Pages get a CSP that allows exactly their own inline scripts (see security-headers.ts).
+      const html = await response.text();
+      const page = new Response(html, response);
+      page.headers.set('Content-Security-Policy', contentSecurityPolicy(html));
+      return writeResponseToNodeResponse(page, res);
+    })
     .catch(next);
 });
 

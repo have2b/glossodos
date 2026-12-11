@@ -56,6 +56,19 @@ JWKS, so `/api/**` outside `/api/auth` needs a session. Requests that change sta
 `X-Glossodos-CSRF: 1`; the Angular interceptor adds it. Signing up publishes `identity.user-registered`,
 from which learner creates the learner row and pass number.
 
+Limits and headers:
+
+- Rate limits (gateway, `Gateway/Auth/RateLimits.cs`): every `/api` request takes a token from a bucket
+  per signed-in user (bursts of 120, then 4 a second) or, when anonymous, per client IP (bursts of 60,
+  then 1 a second). The auth endpoints also allow 10 requests a minute per IP. Over the limit the answer
+  is 429 with `Retry-After` and code `rate-limited`. Identity locks an account after 5 wrong passwords.
+- Request bodies over 256 KiB get 413. Gateway responses carry `nosniff`, `X-Frame-Options: DENY`,
+  `Referrer-Policy: no-referrer` and a `default-src 'none'` CSP.
+- The web server (`frontend/src/security-headers.ts`) sends HSTS, `nosniff`, `Referrer-Policy`,
+  `Permissions-Policy` (microphone for this origin only) and, on pages, a CSP that allows scripts from
+  the same origin plus the page's own inline scripts by hash. Hashing each page, rather than a nonce,
+  also covers prerendered pages; Angular's `autoCsp` can't be used together with SSR.
+
 ## Trying the event flow
 
 With `mise run dev` running, sign up first (curl keeps the session cookie in a jar):
