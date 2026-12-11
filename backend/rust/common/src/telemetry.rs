@@ -1,4 +1,4 @@
-//! Logging and tracing, exported to the Aspire dashboard over OTLP when it's configured.
+//! Logging, tracing and metrics, exported to the Aspire dashboard over OTLP when it's configured.
 //!
 //! Aspire sets `OTEL_EXPORTER_OTLP_ENDPOINT` (HTTPS gRPC with the dev certificate),
 //! `OTEL_EXPORTER_OTLP_HEADERS` (the dashboard API key), `OTEL_SERVICE_NAME` and
@@ -9,18 +9,22 @@
 //!
 //! In production the same variables point at Grafana Cloud, whose OTLP gateway only takes
 //! OTLP/HTTP: `OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf` switches to the HTTP exporter, which
-//! appends `/v1/traces` and `/v1/logs` to the endpoint and reads the headers itself.
+//! appends `/v1/traces`, `/v1/logs` and `/v1/metrics` to the endpoint and reads the headers itself.
 //! `service.version` is the deployed commit (`RENDER_GIT_COMMIT`) when it's set.
+//!
+//! Metrics are read every `OTEL_METRIC_EXPORT_INTERVAL` ms (Aspire sets 1 s; 60 s otherwise),
+//! cumulative, like the .NET services. Instruments come from [`meter`]; without `init` (as in tests)
+//! they record into a no-op provider.
 
 use opentelemetry::{KeyValue, global, trace::TracerProvider as _};
 use opentelemetry_appender_tracing::layer::OpenTelemetryTracingBridge;
 use opentelemetry_otlp::{
-    LogExporter, SpanExporter, WithExportConfig, WithTonicConfig,
+    LogExporter, MetricExporter, SpanExporter, WithExportConfig, WithTonicConfig,
     tonic_types::transport::{Certificate, ClientTlsConfig},
 };
 use opentelemetry_sdk::{
-    Resource, logs::SdkLoggerProvider, propagation::TraceContextPropagator,
-    trace::SdkTracerProvider,
+    Resource, logs::SdkLoggerProvider, metrics::SdkMeterProvider,
+    propagation::TraceContextPropagator, trace::SdkTracerProvider,
 };
 use tracing_subscriber::{EnvFilter, Layer, layer::SubscriberExt, util::SubscriberInitExt};
 
@@ -29,6 +33,14 @@ use tracing_subscriber::{EnvFilter, Layer, layer::SubscriberExt, util::Subscribe
 pub struct Telemetry {
     tracer_provider: Option<SdkTracerProvider>,
     logger_provider: Option<SdkLoggerProvider>,
+    meter_provider: Option<SdkMeterProvider>,
+}
+
+/// A meter from the global provider, named after the module that records (`common::http`,
+/// `common::db`, `common::events`). Instruments must be created after [`init`]: ones created
+/// earlier stay bound to the no-op provider, so create them lazily.
+pub fn meter(scope: &'static str) -> opentelemetry::metrics::Meter {
+    global::meter(scope)
 }
 
 impl Drop for Telemetry {
@@ -37,6 +49,9 @@ impl Drop for Telemetry {
             let _ = p.shutdown();
         }
         if let Some(p) = self.logger_provider.take() {
+            let _ = p.shutdown();
+        }
+        if let Some(p) = self.meter_provider.take() {
             let _ = p.shutdown();
         }
     }
@@ -61,14 +76,16 @@ pub fn init(default_service_name: &str) -> anyhow::Result<Telemetry> {
         return Ok(Telemetry {
             tracer_provider: None,
             logger_provider: None,
+            meter_provider: None,
         });
     };
 
     let resource = resource(default_service_name);
-    let (span_exporter, log_exporter) = if uses_http() {
+    let (span_exporter, log_exporter, metric_exporter) = if uses_http() {
         (
             SpanExporter::builder().with_http().build()?,
             LogExporter::builder().with_http().build()?,
+            MetricExporter::builder().with_http().build()?,
         )
     } else {
         let tls = if endpoint.starts_with("https://") {
@@ -80,11 +97,15 @@ pub fn init(default_service_name: &str) -> anyhow::Result<Telemetry> {
             .with_tonic()
             .with_endpoint(&endpoint);
         let mut logs = LogExporter::builder().with_tonic().with_endpoint(&endpoint);
+        let mut metrics = MetricExporter::builder()
+            .with_tonic()
+            .with_endpoint(&endpoint);
         if let Some(tls) = tls {
             spans = spans.with_tls_config(tls.clone());
-            logs = logs.with_tls_config(tls);
+            logs = logs.with_tls_config(tls.clone());
+            metrics = metrics.with_tls_config(tls);
         }
-        (spans.build()?, logs.build()?)
+        (spans.build()?, logs.build()?, metrics.build()?)
     };
 
     let tracer_provider = SdkTracerProvider::builder()
@@ -92,6 +113,12 @@ pub fn init(default_service_name: &str) -> anyhow::Result<Telemetry> {
         .with_batch_exporter(span_exporter)
         .build();
     global::set_tracer_provider(tracer_provider.clone());
+
+    let meter_provider = SdkMeterProvider::builder()
+        .with_resource(resource.clone())
+        .with_periodic_exporter(metric_exporter)
+        .build();
+    global::set_meter_provider(meter_provider.clone());
 
     let logger_provider = SdkLoggerProvider::builder()
         .with_resource(resource)
@@ -117,6 +144,7 @@ pub fn init(default_service_name: &str) -> anyhow::Result<Telemetry> {
     Ok(Telemetry {
         tracer_provider: Some(tracer_provider),
         logger_provider: Some(logger_provider),
+        meter_provider: Some(meter_provider),
     })
 }
 

@@ -323,7 +323,10 @@ practice, review and gateway:
 | `OTEL_SERVICE_NAME` | `identity`, `catalog`, `learner`, `achievements`, `notifications`, `progress`, `practice`, `review` or `gateway` |
 | `OTEL_RESOURCE_ATTRIBUTES` | `deployment.environment.name=production` |
 
-`service.version` is set from `RENDER_GIT_COMMIT`, which Render provides.
+`service.version` is set from `RENDER_GIT_COMMIT`, which Render provides. Metrics are exported every
+60 s (`OTEL_METRIC_EXPORT_INTERVAL`, in ms). The Rust services record `http.server.request.duration`
+with the same names, units and buckets as ASP.NET Core, so one query covers both languages. They
+also record `db.client.connection.count` for their Postgres pool.
 
 ### Checks after a deploy and dependency audits
 

@@ -1,11 +1,19 @@
-//! axum defaults shared by every service: health endpoints, request tracing, problem details
-//! (RFC 7807, same shape as ASP.NET Core) and graceful shutdown.
+//! axum defaults shared by every service: health endpoints, request tracing and metrics, problem
+//! details (RFC 7807, same shape as ASP.NET Core) and graceful shutdown.
+
+use std::{sync::LazyLock, time::Instant};
 
 use axum::{
     Json, Router,
+    extract::{MatchedPath, Request},
     http::{StatusCode, header},
+    middleware::{self, Next},
     response::{IntoResponse, Response},
     routing::get,
+};
+use opentelemetry::{
+    KeyValue,
+    metrics::{Histogram, Meter},
 };
 use serde::Serialize;
 use sqlx::PgPool;
@@ -35,10 +43,13 @@ impl Health {
     }
 }
 
-/// Adds request tracing to `router`, then `/health` and `/alive` (added after the trace layer so
-/// health probes don't create spans, like the .NET ServiceDefaults filter).
+/// Adds request tracing and metrics to `router`, then `/health` and `/alive` (added after the
+/// layers so health probes create neither spans nor data points, like the .NET ServiceDefaults
+/// filter).
 pub fn with_defaults(router: Router, health: Health) -> Router {
-    router
+    static DURATION: LazyLock<Histogram<f64>> =
+        LazyLock::new(|| request_duration(&crate::telemetry::meter("common::http")));
+    with_metrics(router, DURATION.clone())
         .layer(TraceLayer::new_for_http())
         .route(
             "/health",
@@ -56,6 +67,48 @@ pub fn with_defaults(router: Router, health: Health) -> Router {
             }),
         )
         .route("/alive", get(|| async { "Healthy" }))
+}
+
+/// `http.server.request.duration` as ASP.NET Core emits it (seconds, same bucket boundaries), so
+/// one dashboard query covers .NET and Rust.
+fn request_duration(meter: &Meter) -> Histogram<f64> {
+    meter
+        .f64_histogram("http.server.request.duration")
+        .with_unit("s")
+        .with_description("Duration of HTTP server requests.")
+        .with_boundaries(vec![
+            0.005, 0.01, 0.025, 0.05, 0.075, 0.1, 0.25, 0.5, 0.75, 1.0, 2.5, 5.0, 7.5, 10.0,
+        ])
+        .build()
+}
+
+/// Records every request's duration with its method, route template (`/sessions/{id}`, never
+/// the raw path, which would hold ids) and status code. Unmatched requests carry no route.
+fn with_metrics(router: Router, duration: Histogram<f64>) -> Router {
+    router.layer(middleware::from_fn(move |req: Request, next: Next| {
+        let duration = duration.clone();
+        async move {
+            let start = Instant::now();
+            let method = req.method().as_str().to_owned();
+            let route = req
+                .extensions()
+                .get::<MatchedPath>()
+                .map(|p| p.as_str().to_owned());
+            let res = next.run(req).await;
+            let mut attributes = vec![
+                KeyValue::new("http.request.method", method),
+                KeyValue::new(
+                    "http.response.status_code",
+                    i64::from(res.status().as_u16()),
+                ),
+            ];
+            if let Some(route) = route {
+                attributes.push(KeyValue::new("http.route", route));
+            }
+            duration.record(start.elapsed().as_secs_f64(), &attributes);
+            res
+        }
+    }))
 }
 
 /// Serves `router` on `0.0.0.0:port` until Ctrl+C or SIGTERM.
@@ -172,6 +225,61 @@ mod tests {
                 .unwrap();
             assert_eq!(res.status(), StatusCode::OK, "{path}");
         }
+    }
+
+    #[tokio::test]
+    async fn requests_are_measured_by_route_template() {
+        use opentelemetry::metrics::MeterProvider as _;
+        use opentelemetry_sdk::metrics::{
+            InMemoryMetricExporter, SdkMeterProvider,
+            data::{AggregatedMetrics, MetricData},
+        };
+
+        let exporter = InMemoryMetricExporter::default();
+        let provider = SdkMeterProvider::builder()
+            .with_periodic_exporter(exporter.clone())
+            .build();
+        let duration = request_duration(&provider.meter("test"));
+        let router = Router::new().route("/sessions/{id}", get(|| async { "ok" }));
+        let app = with_metrics(router, duration).route("/alive", get(|| async { "Healthy" }));
+        for path in ["/sessions/a1", "/sessions/b2", "/alive"] {
+            let res = app
+                .clone()
+                .oneshot(Request::get(path).body(Body::empty()).unwrap())
+                .await
+                .unwrap();
+            assert_eq!(res.status(), StatusCode::OK, "{path}");
+        }
+        provider.force_flush().unwrap();
+
+        let metrics = exporter.get_finished_metrics().unwrap();
+        let metric = metrics
+            .iter()
+            .flat_map(|r| r.scope_metrics())
+            .flat_map(|s| s.metrics())
+            .find(|m| m.name() == "http.server.request.duration")
+            .expect("the histogram is exported");
+        assert_eq!(metric.unit(), "s");
+        let AggregatedMetrics::F64(MetricData::Histogram(histogram)) = metric.data() else {
+            panic!("not an f64 histogram");
+        };
+        // One series: both ids share the template, and /alive is not measured.
+        let points: Vec<_> = histogram.data_points().collect();
+        assert_eq!(points.len(), 1);
+        assert_eq!(points[0].count(), 2);
+        let mut attributes: Vec<_> = points[0]
+            .attributes()
+            .map(|kv| format!("{}={}", kv.key, kv.value))
+            .collect();
+        attributes.sort();
+        assert_eq!(
+            attributes,
+            [
+                "http.request.method=GET",
+                "http.response.status_code=200",
+                "http.route=/sessions/{id}",
+            ]
+        );
     }
 
     #[tokio::test]

@@ -26,7 +26,7 @@ jsonwebtoken = { version = "12.0.0", default-features = false, features = ["rust
 jsonschema = { version = "0.33", default-features = false }
 opentelemetry = "0.33.1"
 opentelemetry-appender-tracing = "0.33.1"
-opentelemetry-otlp = { version = "0.33.1", default-features = false, features = ["grpc-tonic", "tls-ring", "tls-roots", "http-proto", "reqwest-blocking-client", "trace", "logs"] }
+opentelemetry-otlp = { version = "0.33.1", default-features = false, features = ["grpc-tonic", "tls-ring", "tls-roots", "http-proto", "reqwest-blocking-client", "trace", "logs", "metrics"] }
 # TLS for the OTLP/HTTP exporter (reqwest) without a second crypto provider: `ring` (used by tonic,
 # sqlx and async-nats) stays the only one, and `common::telemetry::init` installs it as the process
 # default, which reqwest's `rustls-no-provider` requires.
