@@ -38,6 +38,14 @@ fn exercise(id: &str, station: &str, skill: &str, kind: &str) -> Value {
             "answer": { "tokens": ["Wann", "fährt", "der", "Zug", "ab", "?"] }, "note": "abfahren"
         });
     }
+    if kind == "listen" {
+        return json!({
+            "id": id, "stationId": station, "kind": "listen", "skill": skill,
+            "instruction": "What did you hear?", "text": "Wir wohnen in Hamburg.", "hint": null,
+            "options": ["We live in Hamburg.", "We come from Hamburg."], "answer": { "index": 0 },
+            "note": null, "audioUrl": "https://audio.example/5f1c.mp3"
+        });
+    }
     json!({
         "id": id, "stationId": station, "kind": kind, "skill": skill,
         "instruction": "Pick", "text": "Ich ___ eine Fahrkarte.", "hint": null,
@@ -339,7 +347,20 @@ async fn listening_exercises_follow_the_setting(pool: PgPool) {
     let with = sessions::start(&pool, &peers, user, "hoeren", "en")
         .await
         .unwrap();
-    assert!(kinds(&with).contains(&"listen".to_string()));
+    // The clip stands in for the sentence, which only the answer result reveals.
+    let listen = with.questions.iter().find(|q| q.kind == "listen").unwrap();
+    assert_eq!(listen.text, None);
+    assert_eq!(
+        listen.audio_url.as_deref(),
+        Some("https://audio.example/5f1c.mp3")
+    );
+    for q in &with.questions {
+        let result = sessions::answer(&pool, user, with.id, q.n, None)
+            .await
+            .unwrap();
+        let expected = (q.kind == "listen").then(|| "Wir wohnen in Hamburg.".to_string());
+        assert_eq!(result.transcript, expected);
+    }
     sessions::abandon(&pool, user, with.id).await.unwrap();
 
     let off = Envelope::new(

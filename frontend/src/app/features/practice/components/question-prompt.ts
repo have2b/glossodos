@@ -63,6 +63,11 @@ const kinds: Record<QuestionKind, string> = {
           }
         } @else {
           {{ q.instruction }}
+          @if (hidden()) {
+            <span class="sr-only" i18n="@@practice.listen.hidden"
+              >The sentence shows once you answer.</span
+            >
+          }
         }
       </h2>
     </div>
@@ -81,13 +86,19 @@ export class QuestionPrompt {
   readonly lang = input.required<string>();
   /** The right answer, once checked. */
   readonly answer = input<string | null>(null);
+  /** For `listen`: the sentence that was spoken, from the answer result. */
+  readonly transcript = input<string | null>(null);
 
   protected readonly kind = computed(() => kinds[this.question().kind]);
 
-  /** The sentence split at its blanks, for the kinds that show one; null shows the instruction. */
+  /**
+   * The sentence split at its blanks, for the kinds that show one; null shows the instruction. A
+   * listening question has no text until answered (the clip stands in for it), then its transcript.
+   */
   protected readonly sentence = computed(() => {
     const q = this.question();
-    return q.text && q.kind !== 'choice' && q.kind !== 'build' ? q.text.split('___') : null;
+    const text = q.text ?? (q.kind === 'listen' ? this.transcript() : null);
+    return text && q.kind !== 'choice' && q.kind !== 'build' ? text.split('___') : null;
   });
 
   protected readonly hidden = computed(
@@ -95,7 +106,7 @@ export class QuestionPrompt {
   );
 
   play(): void {
-    const text = this.question().text;
-    if (text) this.audio.speak(text, this.lang());
+    const q = this.question();
+    this.audio.say({ url: q.audioUrl, text: q.text, language: this.lang() });
   }
 }

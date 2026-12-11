@@ -12,11 +12,16 @@ export interface Question {
   skill: Skill;
   /** What to do, already in the UI language ("How do you say "thank you"?"). */
   instruction: string;
-  /** The sentence (`___` marks the gap), or for `listen` what is spoken (hidden until answered). */
+  /**
+   * The sentence (`___` marks the gap). A `listen` question comes without it: its clip is played
+   * and the answer result brings the transcript.
+   */
   text: string | null;
   hint: string | null;
   /** The choices, or for `build` the word bank. */
   options: string[];
+  /** `listen` only: the generated clip of the sentence (its name doesn't give the sentence away). */
+  audioUrl?: string | null;
 }
 
 /** The station a session is at. `name` is in the target language ("Am Bahnhof"). */
@@ -59,6 +64,8 @@ export interface AnswerResult {
   skipped: boolean;
   correctAnswer: string;
   note: string | null;
+  /** `listen` only: the sentence that was spoken. */
+  transcript?: string | null;
 }
 
 /** `POST /api/practice/sessions/{id}/finish`. */

@@ -149,6 +149,7 @@ export class Flashcard {
   protected speak(event: Event): void {
     event.stopPropagation();
     const c = this.card();
-    this.audio.speak(c.article ? `${c.article} ${c.word}` : c.word, this.lang());
+    const text = c.article ? `${c.article} ${c.word}` : c.word;
+    this.audio.say({ url: c.audioUrl, text, language: this.lang() });
   }
 }

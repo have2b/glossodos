@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { apiInterceptor } from '../../core/api/api.interceptor';
+import { AudioService } from '../../core/audio/audio.service';
 import { provideFakeAuth } from '../../core/auth/testing';
 import {
   PRACTICE_KEYS_FIXTURE,
@@ -157,12 +158,20 @@ describe('PracticePage', () => {
     expect(line().map((b) => b.textContent?.trim())).toEqual(['fährt']);
   });
 
-  it('blurs a listening sentence until it is answered', async () => {
+  it('plays a listening clip and shows its sentence only once answered', async () => {
+    const audio = TestBed.inject(AudioService);
+    const say = vi.spyOn(audio, 'say').mockImplementation(() => {});
     await open({ ...PRACTICE_SESSION_FIXTURE, position: 4, answered: answered(4) });
-    const sentence = () => el().querySelector('h2 [lang="de"]')!;
+    const sentence = () => el().querySelector('h2 [lang="de"]');
 
-    expect(sentence().className).toContain('blur-[5px]');
-    expect(sentence().getAttribute('aria-hidden')).toBe('true');
+    // The question opens playing its clip; the sentence isn't in the page yet.
+    expect(say).toHaveBeenCalledWith({
+      url: 'https://audio.example/7c2e9a41d0b35f68e1a4c9b2.mp3',
+      text: null,
+      language: 'de',
+    });
+    expect(sentence()).toBeNull();
+    expect(el().querySelector('h2')!.textContent).toContain('What did you hear?');
     expect(el().querySelector('[aria-label="Play the sentence"]')).not.toBeNull();
     // Meanings are in the UI language.
     expect(options()[0].querySelector('[lang]')).toBeNull();
@@ -171,7 +180,8 @@ describe('PracticePage', () => {
     key('Enter');
     backend.expectOne(`${sessions}/${id}/items/4/answer`).flush(PRACTICE_KEYS_FIXTURE[4].result);
     await settle();
-    expect(sentence().className).not.toContain('blur-[5px]');
+    expect(sentence()!.textContent).toContain('Der Zug hat zehn Minuten Verspätung.');
+    expect(sentence()!.className).not.toContain('blur-[5px]');
   });
 
   it('finishes after the last answer and shows the result with the next station', async () => {

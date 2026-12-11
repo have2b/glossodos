@@ -34,6 +34,15 @@ pub fn without_sound(exercises: Vec<Exercise>) -> Vec<Exercise> {
     if rest.is_empty() { sound } else { rest }
 }
 
+/// The exercises without `listen` ones that have no recorded clip: their sentence would have to reach
+/// the browser to be spoken, which gives the answer away. A station made only of those keeps them.
+pub fn audible(exercises: Vec<Exercise>) -> Vec<Exercise> {
+    let (silent, rest): (Vec<_>, Vec<_>) = exercises
+        .into_iter()
+        .partition(|x| x.kind == "listen" && x.audio_url.is_none());
+    if rest.is_empty() { silent } else { rest }
+}
+
 /// A lesson: the station's exercises in authored order, each with its options shuffled.
 pub fn lesson(exercises: Vec<Exercise>, rng: &mut StdRng) -> Vec<Exercise> {
     exercises
@@ -122,7 +131,24 @@ mod tests {
             },
             note: None,
             zone_id: None,
+            audio_url: None,
         }
+    }
+
+    #[test]
+    fn listening_without_a_clip_is_left_out() {
+        let kinds = |list: Vec<Exercise>| list.into_iter().map(|x| x.kind).collect::<Vec<_>>();
+        let mut heard = exercise("x2", "listen", "listening");
+        heard.audio_url = Some("https://audio.example/a1b2.mp3".into());
+        let mixed = vec![
+            exercise("x1", "choice", "reading"),
+            heard,
+            exercise("x3", "listen", "listening"),
+        ];
+        assert_eq!(kinds(audible(mixed)), ["choice", "listen"]);
+
+        let only = vec![exercise("x1", "listen", "listening")];
+        assert_eq!(kinds(audible(only)), ["listen"]);
     }
 
     #[test]

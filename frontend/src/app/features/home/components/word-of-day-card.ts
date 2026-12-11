@@ -49,7 +49,7 @@ const formLabels: Record<WordForm['kind'], string> = {
             <p class="mt-1 text-muted">{{ w.translation }}</p>
           }
         </div>
-        @if (audio.supported || w.audioUrl) {
+        @if (audio.canSay({ url: w.audioUrl, text: w.word })) {
           <button
             appIconButton
             type="button"
@@ -128,7 +128,8 @@ export class WordOfDayCard {
 
   protected listen(): void {
     const w = this.word();
-    this.audio.speak(w.article ? `${w.article} ${w.word}` : w.word, this.lang());
+    const text = w.article ? `${w.article} ${w.word}` : w.word;
+    this.audio.say({ url: w.audioUrl, text, language: this.lang() });
   }
 
   protected async add(): Promise<void> {

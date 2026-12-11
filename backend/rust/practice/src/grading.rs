@@ -112,6 +112,7 @@ mod tests {
             },
             note: None,
             zone_id: None,
+            audio_url: None,
         }
     }
 

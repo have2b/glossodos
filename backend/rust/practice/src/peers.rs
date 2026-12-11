@@ -56,6 +56,9 @@ pub struct Exercise {
     /// Placement questions only: the zone the question tests (set by practice, not catalog).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub zone_id: Option<String>,
+    /// `listen` only: the generated clip of `text`, whose URL doesn't reveal it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub audio_url: Option<String>,
 }
 
 /// The index of the right option, or for `build` the words in order.

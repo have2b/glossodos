@@ -33,6 +33,10 @@ public sealed class PracticeFlowTests(AppFixture fixture)
             Assert.False(q.TryGetProperty("answer", out _));
             Assert.False(q.TryGetProperty("note", out _));
         });
+        // Nor the sentence of a listening question: a clip with an opaque name stands in for it.
+        var listen = Assert.Single(questions.EnumerateArray(), q => q.GetProperty("kind").GetString() == "listen");
+        Assert.Equal(JsonValueKind.Null, listen.GetProperty("text").ValueKind);
+        Assert.Matches("/[0-9a-f]{24}\\.mp3$", listen.GetProperty("audioUrl").GetString());
 
         // Starting again resumes the same session.
         var again = await (await browser.PostAsync("/api/practice/sessions", new { stationId = "de-a1-hallo" }, language: Language)).JsonAsync();

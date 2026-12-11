@@ -234,6 +234,12 @@ from an nginx container (`audio`). Deployed, the clips live in a public Cloudfla
 clips the bucket lacks, cached for a year: a clip never changes, because its name changes with its
 text. The web server allows `AUDIO_URL` in its CSP (`media-src`).
 
+A listening question reaches the browser with its clip (`audioUrl`) and without its sentence (`text` is
+null); the answer result brings the sentence as `transcript`. Practice leaves out listening exercises
+that have no clip, because speaking them in the browser would need the sentence. The app's
+`AudioService` plays clips through a small cache, preloads a lesson's listening clips, and falls back
+to the browser's speech synthesis for words without a clip.
+
 ## Environments and deployment
 
 No code checks "am I local or deployed". Every service reads its database, NATS and peer addresses from

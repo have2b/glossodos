@@ -80,11 +80,14 @@ pub struct Question {
     pub skill: String,
     /// What to do, in the UI language ("How do you say \"thank you\"?").
     pub instruction: String,
-    /// The sentence (`___` marks a gap), or for `listen` what is spoken (hidden until answered).
+    /// The sentence (`___` marks a gap). Never sent for a `listen` question with a clip: the
+    /// answer result carries it as `transcript`.
     pub text: Option<String>,
     pub hint: Option<String>,
     /// Choices, or for `build` the word bank.
     pub options: Vec<String>,
+    /// `listen` only: the clip to play.
+    pub audio_url: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, ToSchema, PartialEq)]
@@ -94,6 +97,20 @@ pub struct AnswerResult {
     pub skipped: bool,
     pub correct_answer: String,
     pub note: Option<String>,
+    /// `listen` only: the sentence that was spoken, shown once answered.
+    pub transcript: Option<String>,
+}
+
+impl AnswerResult {
+    fn new(x: &Exercise, correct: bool, skipped: bool) -> Self {
+        Self {
+            correct,
+            skipped,
+            correct_answer: grading::correct_answer(x),
+            note: x.note.clone(),
+            transcript: (x.kind == "listen").then(|| x.text.clone()).flatten(),
+        }
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema, PartialEq)]
@@ -154,12 +171,7 @@ impl ItemRow {
     }
 
     fn result(&self) -> AnswerResult {
-        AnswerResult {
-            correct: self.correct == Some(true),
-            skipped: self.skipped,
-            correct_answer: grading::correct_answer(&self.snapshot),
-            note: self.snapshot.note.clone(),
-        }
+        AnswerResult::new(&self.snapshot, self.correct == Some(true), self.skipped)
     }
 }
 
@@ -227,9 +239,15 @@ fn view(row: &SessionRow, items: &[ItemRow]) -> SessionView {
                     kind: x.kind.clone(),
                     skill: x.skill.clone(),
                     instruction: x.instruction.clone(),
-                    text: x.text.clone(),
+                    // A clip stands in for the sentence (sessions from before clips keep it).
+                    text: if x.kind == "listen" && x.audio_url.is_some() {
+                        None
+                    } else {
+                        x.text.clone()
+                    },
                     hint: x.hint.clone(),
                     options: x.options.clone(),
+                    audio_url: x.audio_url.clone(),
                 }
             })
             .collect(),
@@ -306,6 +324,7 @@ pub async fn start(
     let mut rng = building::rng_for(id);
     let listening = crate::prefs::listening_on(pool, user).await?;
     let fit = |exercises| {
+        let exercises = building::audible(exercises);
         if listening {
             exercises
         } else {
@@ -390,7 +409,7 @@ pub async fn start_placement(
     let listening = crate::prefs::listening_on(pool, user).await?;
     let mut pools = Vec::with_capacity(zones.len());
     for (zone, _) in &zones {
-        let exercises = peers.zone_exercises(zone, language).await?;
+        let exercises = building::audible(peers.zone_exercises(zone, language).await?);
         let exercises = if listening {
             exercises
         } else {
@@ -576,12 +595,11 @@ pub async fn answer(
     .await?;
     tx.commit().await?;
 
-    Ok(AnswerResult {
+    Ok(AnswerResult::new(
+        &item.snapshot,
         correct,
-        skipped: response.is_none(),
-        correct_answer: grading::correct_answer(&item.snapshot),
-        note: item.snapshot.note.clone(),
-    })
+        response.is_none(),
+    ))
 }
 
 /// Ends a session whose questions are all answered: scores it, and publishes
@@ -914,6 +932,7 @@ mod tests {
                 },
                 note: None,
                 zone_id: None,
+                audio_url: None,
             }),
             response: Some(Json(Response::Choice {
                 choice: if correct { 0 } else { 1 },

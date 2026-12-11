@@ -54,7 +54,8 @@ export const PRACTICE_QUESTIONS_FIXTURE: Question[] = [
     kind: 'listen',
     skill: 'listening',
     instruction: 'What did you hear?',
-    text: 'Der Zug hat zehn Minuten Verspätung.',
+    // The clip stands in for the sentence, which comes with the answer result.
+    text: null,
     hint: null,
     options: [
       'The train is ten minutes late.',
@@ -62,6 +63,7 @@ export const PRACTICE_QUESTIONS_FIXTURE: Question[] = [
       'The train stops for ten minutes.',
       'The next train is in ten minutes.',
     ],
+    audioUrl: 'https://audio.example/7c2e9a41d0b35f68e1a4c9b2.mp3',
   },
 ];
 
@@ -77,7 +79,13 @@ export const PRACTICE_KEYS_FIXTURE: { answer: Answer; result: AnswerResult }[] =
     result: right('Wann fährt der Zug ab?', 'abfahren is separable: the "ab" goes to the end.'),
   },
   { answer: { choice: 2 }, result: right('das', 'das Gleis, die Gleise') },
-  { answer: { choice: 0 }, result: right('The train is ten minutes late.', null) },
+  {
+    answer: { choice: 0 },
+    result: {
+      ...right('The train is ten minutes late.', null),
+      transcript: 'Der Zug hat zehn Minuten Verspätung.',
+    },
+  },
 ];
 
 function right(correctAnswer: string, note: string | null): AnswerResult {

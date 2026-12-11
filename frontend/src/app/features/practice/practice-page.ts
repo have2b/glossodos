@@ -155,6 +155,7 @@ const panel = 'rounded-lg bg-card p-5 shadow-card';
                   [station]="stationName()"
                   [lang]="lang()"
                   [answer]="store.feedback()?.correctAnswer ?? null"
+                  [transcript]="store.feedback()?.transcript ?? null"
                 />
                 @if (q.kind === 'build') {
                   <app-sentence-builder
@@ -325,12 +326,18 @@ export class PracticePage {
       if (feedback) untracked(() => this.sound.play(feedback.correct ? 'right' : 'wrong'));
     });
 
+    // Listening clips load with the session, so each plays at once.
+    effect(() => {
+      const questions = this.store.session()?.questions ?? [];
+      untracked(() => this.audio.preload(questions.map((q) => q.audioUrl)));
+    });
+
     // A listening question plays as it opens.
     effect(() => {
       const q = this.store.question();
-      if (q?.kind !== 'listen' || !q.text || this.store.phase() !== 'answering') return;
-      const text = q.text;
-      untracked(() => this.audio.speak(text, this.lang()));
+      if (q?.kind !== 'listen' || this.store.phase() !== 'answering') return;
+      const speech = { url: q.audioUrl, text: q.text, language: this.lang() };
+      untracked(() => this.audio.say(speech));
     });
   }
 
