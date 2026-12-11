@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["common", "practice", "progress"]
+members = ["common", "practice", "progress", "review"]
 
 [workspace.package]
 version = "0.1.0"
@@ -15,8 +15,12 @@ anyhow = "1.0.105"
 async-nats = "0.53.0"
 axum = "0.8.9"
 chrono = { version = "0.4.45", default-features = false, features = ["clock", "serde", "std"] }
+# IANA time zones: daily limits, streaks and goals follow the learner's local midnight.
+chrono-tz = "0.10.4"
 futures = "0.3"
 # JWT validation against identity's JWKS. Pure-Rust crypto: no second native crypto provider next to ring.
+# In-memory cache of catalog content (review cards), with a time to live.
+moka = { version = "0.12.16", features = ["future"] }
 jsonwebtoken = { version = "12.0.0", default-features = false, features = ["rust_crypto", "use_pem"] }
 # Validates published events against contracts/events in tests. No remote $ref resolution.
 jsonschema = { version = "0.33", default-features = false }
@@ -27,6 +31,8 @@ opentelemetry-otlp = { version = "0.33.1", default-features = false, features = 
 # sqlx and async-nats) stays the only one, and `common::telemetry::init` installs it as the process
 # default, which reqwest's `rustls-no-provider` requires.
 reqwest = { version = "0.13.5", default-features = false, features = ["blocking", "json", "rustls-no-provider"] }
+# FSRS card scheduling (the scheduler only; the `fsrs` crate would pull in the burn optimizer).
+rs-fsrs = "1.2.1"
 rustls = { version = "0.23.47", default-features = false, features = ["ring", "std"] }
 opentelemetry_sdk = { version = "0.33.1", features = ["rt-tokio"] }
 # Per-session shuffles, seeded from the session id so they're reproducible.

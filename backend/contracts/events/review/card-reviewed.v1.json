@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://glossodos/contracts/events/review/card-reviewed.v1.json",
+  "title": "review.card-reviewed v1",
+  "description": "A learner rated a flashcard. Progress turns it into XP, accuracy, time and the heatmap; achievements count reviews. Subject: glossodos.review.card-reviewed.v1. This schema describes the envelope's `data`; the envelope's userId is the same user.",
+  "type": "object",
+  "required": ["userId", "reviewId", "courseId", "cardId", "wordId", "rating", "correct", "durationMs", "state", "localTime"],
+  "additionalProperties": false,
+  "properties": {
+    "userId": { "type": "string", "format": "uuid" },
+    "reviewId": { "type": "string", "format": "uuid", "description": "Unique per rating; consumers can key on it." },
+    "courseId": { "type": "string", "description": "Catalog course id, e.g. de-a1." },
+    "cardId": { "type": "string", "format": "uuid" },
+    "wordId": { "type": "string", "description": "Catalog word id, e.g. de-bahnhof." },
+    "rating": { "type": "integer", "minimum": 1, "maximum": 4, "description": "1 Again, 2 Hard, 3 Good, 4 Easy." },
+    "correct": { "type": "boolean", "description": "rating > 1: the learner remembered the word." },
+    "durationMs": { "type": "integer", "minimum": 0 },
+    "state": { "enum": ["learning", "review", "relearning"], "description": "The card's state after the rating." },
+    "localTime": { "type": "string", "format": "date-time", "description": "When it was rated, on the learner's clock (RFC 3339 with offset), for local-day buckets." }
+  }
+}
