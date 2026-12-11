@@ -38,7 +38,7 @@ run = 'dotnet test --solution backend/Glossodos.slnx -- --filter-not-trait "Cate
 description = "End-to-end backend tests: starts the AppHost (without the web app) in Docker"
 # Build first, with few parallel jobs: compiling Rust and .NET while the stack starts can exhaust WSL's memory.
 run = [
-  "cd backend/rust && cargo build --bin progress --bin practice --jobs 4",
+  "cd backend/rust && cargo build --bin progress --bin practice --bin review --jobs 4",
   "dotnet build backend/Glossodos.slnx -m:4",
   "dotnet test --project backend/tests/Glossodos.Integration.Tests --no-build",
 ]

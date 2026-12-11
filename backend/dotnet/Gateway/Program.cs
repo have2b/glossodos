@@ -87,6 +87,7 @@ app.MapGet("/api/openapi", () => new[]
     new OpenApiLink("catalog", "/api/catalog/openapi/v1.json"),
     new OpenApiLink("learner", "/api/learner/openapi/v1.json"),
     new OpenApiLink("practice", "/api/practice/openapi/v1.json"),
+    new OpenApiLink("review", "/api/review/openapi/v1.json"),
 }).WithName("ListOpenApiDocuments");
 
 // Wakes every service at once (Render's free plan sleeps them); answers before the pings finish.

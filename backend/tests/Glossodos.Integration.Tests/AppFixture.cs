@@ -8,7 +8,7 @@ using System.Text.RegularExpressions;
 namespace Glossodos.Integration.Tests;
 
 /// <summary>
-/// The whole backend from the AppHost (Postgres, NATS, Mailpit, identity, catalog, learner, progress, practice, gateway),
+/// The whole backend from the AppHost (Postgres, NATS, Mailpit, identity, catalog, learner, progress, practice, review, gateway),
 /// started once for all tests. Docker required. The Angular app is left out (tests talk to the gateway),
 /// and the data volumes too, so every run starts empty and never touches the dev database.
 /// </summary>
@@ -42,7 +42,7 @@ public sealed class AppFixture : IAsyncLifetime
 
         App = await builder.BuildAsync(cts.Token);
         await App.StartAsync(cts.Token);
-        foreach (var name in new[] { "identity", "catalog", "learner", "progress", "practice", "gateway" })
+        foreach (var name in new[] { "identity", "catalog", "learner", "progress", "practice", "review", "gateway" })
         {
             await App.ResourceNotifications.WaitForResourceHealthyAsync(name, cts.Token);
         }

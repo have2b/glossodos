@@ -10,6 +10,7 @@ var learnerDb = pg.AddDatabase("learnerdb", databaseName: "learner");
 var progressDb = pg.AddDatabase("progressdb", databaseName: "progress");
 var catalogDb = pg.AddDatabase("catalogdb", databaseName: "catalog");
 var practiceDb = pg.AddDatabase("practicedb", databaseName: "practice");
+var reviewDb = pg.AddDatabase("reviewdb", databaseName: "review");
 
 // Catches every email identity sends (password reset); open its UI from the dashboard.
 var mailpit = builder.AddContainer("mailpit", "axllent/mailpit", "v1.34")
@@ -95,6 +96,24 @@ var practice = builder.AddExecutable("practice", "cargo", "../../rust", "run", "
     .WithEnvironment("Auth__Issuer", issuer).WaitFor(identity)
     .WithEnvironment("Internal__Secret", internalSecret);
 
+// Flashcards scheduled with FSRS. Creates cards from practice's lesson events and reads word content
+// from catalog's /internal endpoints.
+var review = builder.AddExecutable("review", "cargo", "../../rust", "run", "--bin", "review")
+    .WithHttpEndpoint(env: "PORT")
+    .WithHttpHealthCheck("/health")
+    .WithOtlpExporter()
+    .WithDeveloperCertificateTrust(true)
+    .WithCertificateTrustConfiguration(ctx =>
+    {
+        ctx.EnvironmentVariables["OTEL_EXPORTER_OTLP_CERTIFICATE"] = ctx.CertificateBundlePath;
+        return Task.CompletedTask;
+    })
+    .WithReference(reviewDb).WaitFor(reviewDb)
+    .WithReference(nats).WaitFor(nats)
+    .WithReference(catalog.GetEndpoint("http")).WaitFor(catalog)
+    .WithEnvironment("Auth__Issuer", issuer).WaitFor(identity)
+    .WithEnvironment("Internal__Secret", internalSecret);
+
 var gateway = builder.AddDotnetProject("gateway", "../../dotnet/Gateway")
     .WithReference(gatewayDb).WaitFor(gatewayDb)
     .WithReference(identity).WaitFor(identity)
@@ -104,6 +123,7 @@ var gateway = builder.AddDotnetProject("gateway", "../../dotnet/Gateway")
     // Executables can't be referenced directly; referencing the endpoint injects services__progress__http__0.
     .WithReference(progress.GetEndpoint("http")).WaitFor(progress)
     .WithReference(practice.GetEndpoint("http")).WaitFor(practice)
+    .WithReference(review.GetEndpoint("http")).WaitFor(review)
     .WithHttpHealthCheck("/health")
     .WithExternalHttpEndpoints();
 
