@@ -109,7 +109,7 @@ public sealed class LinesFlowTests(AppFixture fixture)
 
         using var service = fixture.Direct("catalog", withSecret: true);
         var exercises = JsonDocument.Parse(await service.GetStringAsync("/internal/stations/de-a1-am-bahnhof/exercises", Ct)).RootElement;
-        Assert.Equal(7, exercises.GetArrayLength());
+        Assert.Equal(8, exercises.GetArrayLength());
         Assert.Equal(0, exercises[0].GetProperty("answer").GetProperty("index").GetInt32());
     }
 

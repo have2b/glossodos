@@ -34,6 +34,13 @@ pub fn without_sound(exercises: Vec<Exercise>) -> Vec<Exercise> {
     if rest.is_empty() { sound } else { rest }
 }
 
+/// The exercises without speaking drills, for a browser that can't recognize speech. A station made
+/// only of those keeps them (they can still be skipped).
+pub fn without_speaking(exercises: Vec<Exercise>) -> Vec<Exercise> {
+    let (speak, rest): (Vec<_>, Vec<_>) = exercises.into_iter().partition(|x| x.kind == "speak");
+    if rest.is_empty() { speak } else { rest }
+}
+
 /// The exercises without `listen` ones that have no recorded clip: their sentence would have to reach
 /// the browser to be spoken, which gives the answer away. A station made only of those keeps them.
 pub fn audible(exercises: Vec<Exercise>) -> Vec<Exercise> {
@@ -133,6 +140,18 @@ mod tests {
             zone_id: None,
             audio_url: None,
         }
+    }
+
+    #[test]
+    fn speaking_is_left_out_without_speech_recognition() {
+        let kinds = |list: Vec<Exercise>| list.into_iter().map(|x| x.kind).collect::<Vec<_>>();
+        let mixed = vec![
+            exercise("a", "speak", "speaking"),
+            exercise("b", "listen", "listening"),
+        ];
+        assert_eq!(kinds(without_speaking(mixed)), ["listen"]);
+        let only = vec![exercise("a", "speak", "speaking")];
+        assert_eq!(kinds(without_speaking(only)), ["speak"]);
     }
 
     #[test]

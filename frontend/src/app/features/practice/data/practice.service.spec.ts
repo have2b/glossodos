@@ -37,11 +37,20 @@ describe('PracticeService', () => {
     const session = firstValueFrom(service.start('de-a1-am-bahnhof'));
     const req = backend.expectOne('/api/practice/sessions');
     expect(req.request.method).toBe('POST');
-    expect(req.request.body).toEqual({ stationId: 'de-a1-am-bahnhof' });
+    expect(req.request.body).toEqual({ stationId: 'de-a1-am-bahnhof', speechRecognition: false });
     expect(req.request.headers.get('X-Glossodos-CSRF')).toBe('1');
     req.flush(PRACTICE_SESSION_FIXTURE);
 
     expect((await session).questions.length).toBe(5);
+  });
+
+  it('says when the browser can recognize speech, so speaking drills are asked', () => {
+    vi.stubGlobal('webkitSpeechRecognition', class {});
+    service.start('de-a1-am-bahnhof').subscribe();
+    vi.unstubAllGlobals();
+    const req = backend.expectOne('/api/practice/sessions');
+    expect(req.request.body).toEqual({ stationId: 'de-a1-am-bahnhof', speechRecognition: true });
+    req.flush(PRACTICE_SESSION_FIXTURE);
   });
 
   it('answers, skips, finishes and abandons by question number', async () => {

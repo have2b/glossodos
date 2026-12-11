@@ -31,6 +31,7 @@ public static partial class CourseBuilder
         ["build"] = new("Build the sentence: \"{0}\"", "Ghép thành câu: \"{0}\"", "Bilde den Satz: „{0}“"),
         ["order"] = new("Put the words in order", "Sắp xếp các từ theo đúng thứ tự", "Bring die Wörter in die richtige Reihenfolge"),
         ["listen"] = new("What did you hear?", "Bạn đã nghe thấy gì?", "Was hast du gehört?"),
+        ["speak"] = new("Say it out loud", "Hãy đọc to câu này", "Sprich den Satz laut"),
     };
 
     public static CourseContent Build(SeedFile file)
@@ -168,7 +169,8 @@ public static partial class CourseBuilder
 
         if (seed.Hint is not null)
         {
-            RequireTranslations(seed.Hint, language, $"{where} hint");
+            // A speaking drill's hint is its translation: none for a learner whose UI is the course's language.
+            RequireTranslations(seed.Hint, language, $"{where} hint", englishFallback: seed.Kind != ExerciseKind.Speak);
         }
 
         if (seed.Note is not null)
@@ -183,7 +185,7 @@ public static partial class CourseBuilder
             _ => template,
         };
 
-        var options = seed.Options.Select((o, i) => o.ValueKind switch
+        var options = (seed.Options ?? []).Select((o, i) => o.ValueKind switch
         {
             JsonValueKind.String => new ExerciseOption(Text: o.GetString()),
             JsonValueKind.Object => new ExerciseOption(Meaning: ToLocalized(OptionMeaning(o, language, $"{where} option {i + 1}"), null)),
@@ -191,7 +193,27 @@ public static partial class CourseBuilder
         }).ToList();
 
         ExerciseAnswer answer;
-        if (seed.Kind == ExerciseKind.Build)
+        if (seed.Kind == ExerciseKind.Speak)
+        {
+            // The text is what to say: it is shown, and is the answer.
+            if (string.IsNullOrWhiteSpace(seed.Text) || seed.Text.Contains("___", StringComparison.Ordinal))
+            {
+                throw new SeedException($"{where}: speak needs the sentence to say.");
+            }
+
+            if (options.Count > 0 || seed.Answer.ValueKind is not (JsonValueKind.Undefined or JsonValueKind.Null))
+            {
+                throw new SeedException($"{where}: speak has no options or answer; the text is the answer.");
+            }
+
+            if (seed.Text.Any(char.IsDigit))
+            {
+                throw new SeedException($"{where}: speak text spells numbers out (recognizers write digits).");
+            }
+
+            answer = new ExerciseAnswer();
+        }
+        else if (seed.Kind == ExerciseKind.Build)
         {
             var tokens = seed.Answer.ValueKind == JsonValueKind.Array
                 ? seed.Answer.EnumerateArray().Select(t => t.GetString() ?? "").ToList()

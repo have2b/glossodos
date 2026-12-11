@@ -3,7 +3,11 @@ import { TestBed } from '@angular/core/testing';
 import { AudioService } from './audio.service';
 
 describe('AudioService', () => {
-  const created: { src: string; play: ReturnType<typeof vi.fn>; pause: ReturnType<typeof vi.fn> }[] = [];
+  const created: {
+    src: string;
+    play: ReturnType<typeof vi.fn>;
+    pause: ReturnType<typeof vi.fn>;
+  }[] = [];
   let fail = false;
 
   beforeEach(() => {

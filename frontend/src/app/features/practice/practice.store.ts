@@ -41,6 +41,8 @@ export class PracticeStore {
   readonly selection = signal<number | null>(null);
   /** Word-bank indexes placed on the answer line, in order. */
   readonly built = signal<number[]>([]);
+  /** What the speech recognizer heard, for a speaking drill. */
+  readonly spoken = signal<string | null>(null);
   /** Results of the questions answered so far, in order. */
   readonly results = signal<AnswerResult[]>([]);
   readonly result = signal<SessionResult | null>(null);
@@ -57,7 +59,9 @@ export class PracticeStore {
   readonly canCheck = computed(() => {
     const q = this.question();
     if (!q || this.phase() !== 'answering') return false;
-    return q.kind === 'build' ? this.built().length > 0 : this.selection() !== null;
+    if (q.kind === 'build') return this.built().length > 0;
+    if (q.kind === 'speak') return !!this.spoken()?.trim();
+    return this.selection() !== null;
   });
   /** Answered something already, so closing loses progress. */
   readonly started = computed(() => this.results().length > 0 || this.phase() === 'checking');
@@ -91,6 +95,11 @@ export class PracticeStore {
     if (this.phase() === 'answering') this.selection.set(option);
   }
 
+  /** A speaking drill's answer: what the recognizer heard (said again, it replaces the last). */
+  say(transcript: string): void {
+    if (this.phase() === 'answering') this.spoken.set(transcript);
+  }
+
   /** Puts word-bank token `i` at the end of the answer line. */
   place(i: number): void {
     if (this.phase() !== 'answering' || this.built().includes(i)) return;
@@ -107,7 +116,11 @@ export class PracticeStore {
     const q = this.question();
     if (!this.canCheck() || !q) return Promise.resolve();
     const answer: Answer =
-      q.kind === 'build' ? { tokens: this.built() } : { choice: this.selection()! };
+      q.kind === 'build'
+        ? { tokens: this.built() }
+        : q.kind === 'speak'
+          ? { transcript: this.spoken()!.trim() }
+          : { choice: this.selection()! };
     return this.grade((session) => this.api.answer(session, this.index(), answer));
   }
 
@@ -206,6 +219,7 @@ export class PracticeStore {
   private clearAnswer(): void {
     this.selection.set(null);
     this.built.set([]);
+    this.spoken.set(null);
     this.actionFailed.set(false);
   }
 

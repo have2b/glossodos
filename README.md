@@ -123,6 +123,15 @@ practice service:
    transaction. Learner consumes it, records the attempt and moves "you are here"; a passed interchange
    opens the next zone, and the last station publishes `learner.course-completed`.
 
+**Speaking drills** (`speak`, one per lesson) show a sentence to say, with its clip as a model. The app
+starts a session with `speechRecognition: true` when the browser has the Web Speech API
+(`SpeechRecognition` or `webkitSpeechRecognition`); otherwise, or with listening exercises off,
+practice leaves the drills out. The app records the answer with the browser's recognizer in the course
+language and sends `{ "transcript": "…" }`. Practice grades it: lowercase, punctuation dropped and
+`ß` read as `ss`, then the drill passes at a similarity of at least 0.8 (1 − edit distance / length).
+Speaking sentences spell numbers out, because recognizers write digits; catalog refuses digits in
+them.
+
 A lesson earns the station's XP; an exam (20 questions drawn across skills) only when the share of right
 answers reaches its pass mark. In the dashboard's **Traces** a lesson is one trace: gateway → practice →
 learner and catalog, then practice → NATS → learner.

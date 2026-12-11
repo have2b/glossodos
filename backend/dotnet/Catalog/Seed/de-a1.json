@@ -63,7 +63,9 @@
                 { "en": "please", "vi": "làm ơn" },
                 { "en": "thank you", "vi": "cảm ơn" },
                 { "en": "no", "vi": "không" }
-              ], "answer": 0 }
+              ], "answer": 0 },
+            { "kind": "speak", "skill": "speaking", "prompt": "speak", "text": "Tschüss, bis morgen!",
+              "hint": { "en": "Bye, see you tomorrow!", "vi": "Tạm biệt, hẹn gặp lại ngày mai!" } }
           ]
         },
         {
@@ -142,7 +144,9 @@
                 { "en": "to speak", "vi": "nói" },
                 { "en": "to live", "vi": "sống" },
                 { "en": "to come", "vi": "đến" }
-              ], "answer": 0 }
+              ], "answer": 0 },
+            { "kind": "speak", "skill": "speaking", "prompt": "speak", "text": "Ich komme aus Vietnam.",
+              "hint": { "en": "I come from Vietnam.", "vi": "Tôi đến từ Việt Nam." } }
           ]
         },
         {
@@ -219,7 +223,9 @@
                 "en": "zählen (to count) has an umlaut; zahlen means to pay.",
                 "vi": "zählen (đếm) có dấu umlaut; zahlen nghĩa là trả tiền.",
                 "de": "zählen hat einen Umlaut; zahlen bedeutet bezahlen."
-              } }
+              } },
+            { "kind": "speak", "skill": "speaking", "prompt": "speak", "text": "Zwei Kaffee, bitte.",
+              "hint": { "en": "Two coffees, please.", "vi": "Cho hai ly cà phê." } }
           ]
         },
         {
@@ -330,7 +336,9 @@
                 { "en": "to drink", "vi": "uống" },
                 { "en": "to pay", "vi": "trả tiền" },
                 { "en": "to order", "vi": "gọi món" }
-              ], "answer": 0 }
+              ], "answer": 0 },
+            { "kind": "speak", "skill": "speaking", "prompt": "speak", "text": "Ein Glas Wasser, bitte.",
+              "hint": { "en": "A glass of water, please.", "vi": "Cho một cốc nước." } }
           ]
         },
         {
@@ -429,7 +437,9 @@
                 { "en": "the departure", "vi": "sự khởi hành" },
                 { "en": "the arrival", "vi": "sự đến nơi" },
                 { "en": "the timetable", "vi": "lịch chạy tàu" }
-              ], "answer": 0 }
+              ], "answer": 0 },
+            { "kind": "speak", "skill": "speaking", "prompt": "speak", "text": "Der Zug ist pünktlich.",
+              "hint": { "en": "The train is on time.", "vi": "Tàu đến đúng giờ." } }
           ]
         },
         {
@@ -510,7 +520,9 @@
                 { "en": "A kilo of apples, please.", "vi": "Cho một ký táo." },
                 { "en": "One apple, please.", "vi": "Cho một quả táo." },
                 { "en": "A kilo of eggs, please.", "vi": "Cho một ký trứng." }
-              ], "answer": 0 }
+              ], "answer": 0 },
+            { "kind": "speak", "skill": "speaking", "prompt": "speak", "text": "Das Brot ist noch warm.",
+              "hint": { "en": "The bread is still warm.", "vi": "Bánh mì vẫn còn ấm." } }
           ]
         },
         {
@@ -628,7 +640,9 @@
                 { "en": "There is a sofa in the living room.", "vi": "Trong phòng khách có một chiếc ghế sofa." },
                 { "en": "There is a bed in the bedroom.", "vi": "Trong phòng ngủ có một cái giường." },
                 { "en": "There is a table in the kitchen.", "vi": "Trong bếp có một cái bàn." }
-              ], "answer": 0 }
+              ], "answer": 0 },
+            { "kind": "speak", "skill": "speaking", "prompt": "speak", "text": "Das Zimmer ist hell.",
+              "hint": { "en": "The room is bright.", "vi": "Căn phòng sáng sủa." } }
           ]
         },
         {
@@ -711,7 +725,9 @@
                 { "en": "I'll call you this evening.", "vi": "Tối nay tôi sẽ gọi cho bạn." },
                 { "en": "I'll visit you this evening.", "vi": "Tối nay tôi sẽ đến thăm bạn." },
                 { "en": "I called you yesterday evening.", "vi": "Tối qua tôi đã gọi cho bạn." }
-              ], "answer": 0 }
+              ], "answer": 0 },
+            { "kind": "speak", "skill": "speaking", "prompt": "speak", "text": "Wir frühstücken zusammen.",
+              "hint": { "en": "We have breakfast together.", "vi": "Chúng tôi ăn sáng cùng nhau." } }
           ]
         },
         {

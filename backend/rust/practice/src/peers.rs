@@ -42,7 +42,7 @@ impl CatalogStation {
 pub struct Exercise {
     pub id: String,
     pub station_id: String,
-    /// `choice`, `gap`, `article`, `build` or `listen`.
+    /// `choice`, `gap`, `article`, `build`, `listen` or `speak`.
     pub kind: String,
     pub skill: String,
     pub instruction: String,

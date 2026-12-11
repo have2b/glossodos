@@ -37,7 +37,7 @@ public sealed class AudioTests
 
             foreach (var exercise in course.Course.Zones.SelectMany(z => z.Stations).SelectMany(s => s.Exercises))
             {
-                if (exercise.Kind == ExerciseKind.Listen)
+                if (exercise.Kind is ExerciseKind.Listen or ExerciseKind.Speak)
                 {
                     Expect(language, exercise.Prompt.Text!);
                 }

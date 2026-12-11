@@ -75,7 +75,7 @@ pub struct Question {
     pub n: usize,
     /// Catalog's exercise id (exams draw from the whole zone, so this says which one it is).
     pub exercise_id: String,
-    /// `choice`, `gap`, `article`, `build` or `listen`.
+    /// `choice`, `gap`, `article`, `build`, `listen` or `speak`.
     pub kind: String,
     pub skill: String,
     /// What to do, in the UI language ("How do you say \"thank you\"?").
@@ -288,12 +288,14 @@ fn not_found() -> Problem {
 // Operations
 
 /// Starts `station_id`, or resumes the learner's running session there.
+/// `speaking`: the browser can recognize speech, so `speak` drills can be asked.
 pub async fn start(
     pool: &PgPool,
     peers: &Peers,
     user: Uuid,
     station_id: &str,
     language: &str,
+    speaking: bool,
 ) -> Result<SessionView, Problem> {
     if let Some(view) = resume_active(pool, user, station_id).await? {
         return Ok(view);
@@ -325,6 +327,11 @@ pub async fn start(
     let listening = crate::prefs::listening_on(pool, user).await?;
     let fit = |exercises| {
         let exercises = building::audible(exercises);
+        let exercises = if speaking {
+            exercises
+        } else {
+            building::without_speaking(exercises)
+        };
         if listening {
             exercises
         } else {
@@ -371,6 +378,7 @@ pub async fn start_placement(
     user: Uuid,
     course: &str,
     language: &str,
+    speaking: bool,
 ) -> Result<SessionView, Problem> {
     let station_id = placement::station_id(course);
     if let Some(view) = resume_active(pool, user, &station_id).await? {
@@ -410,6 +418,11 @@ pub async fn start_placement(
     let mut pools = Vec::with_capacity(zones.len());
     for (zone, _) in &zones {
         let exercises = building::audible(peers.zone_exercises(zone, language).await?);
+        let exercises = if speaking {
+            exercises
+        } else {
+            building::without_speaking(exercises)
+        };
         let exercises = if listening {
             exercises
         } else {

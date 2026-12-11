@@ -262,7 +262,7 @@ describe('PracticePage', () => {
     ]);
     await harness.fixture.whenStable();
     const start = backend.expectOne(sessions);
-    expect(start.request.body).toEqual({ stationId: 'de-a1-am-bahnhof' });
+    expect(start.request.body).toEqual({ stationId: 'de-a1-am-bahnhof', speechRecognition: false });
     start.flush(PRACTICE_SESSION_FIXTURE);
     await settle();
 

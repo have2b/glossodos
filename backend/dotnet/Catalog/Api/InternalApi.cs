@@ -175,7 +175,7 @@ public sealed record InternalExercise(
 {
     /// <summary>
     /// <paramref name="language"/> is the UI language; <paramref name="spoken"/> the course's, for the
-    /// clip of a <c>listen</c> sentence.
+    /// clip of a <c>listen</c> sentence (or the model of a <c>speak</c> one).
     /// </summary>
     public static InternalExercise From(Exercise x, string language, AudioClips audio, string spoken) => new(
         x.Id,
@@ -184,9 +184,9 @@ public sealed record InternalExercise(
         x.Skill,
         x.Prompt.Instruction.Pick(language),
         x.Prompt.Text,
-        x.Prompt.Hint?.Pick(language),
+        x.Prompt.Hint?.Pick(language) is { Length: > 0 } hint ? hint : null,
         [.. x.Options.Select(o => o.Text ?? o.Meaning?.Pick(language) ?? "")],
         x.Answer,
         x.Note?.Pick(language),
-        x.Kind == ExerciseKind.Listen ? audio.Url(spoken, x.Prompt.Text) : null);
+        x.Kind is ExerciseKind.Listen or ExerciseKind.Speak ? audio.Url(spoken, x.Prompt.Text) : null);
 }

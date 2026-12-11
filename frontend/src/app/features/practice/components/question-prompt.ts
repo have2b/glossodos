@@ -2,6 +2,7 @@ import { Component, computed, inject, input } from '@angular/core';
 import { LucideVolume2 } from '@lucide/angular';
 import { AudioService } from '../../../core/audio/audio.service';
 import type { Question, QuestionKind } from '../../../core/api/models';
+import { IconButton } from '../../../shared/ui/icon-button/icon-button';
 
 const kinds: Record<QuestionKind, string> = {
   choice: $localize`:@@practice.kind.choice:Choose the translation`,
@@ -9,6 +10,7 @@ const kinds: Record<QuestionKind, string> = {
   article: $localize`:@@practice.kind.article:Pick the article`,
   build: $localize`:@@practice.kind.build:Build the sentence`,
   listen: $localize`:@@practice.kind.listen:What did you hear?`,
+  speak: $localize`:@@practice.kind.speak:Say it`,
 };
 
 /**
@@ -17,7 +19,7 @@ const kinds: Record<QuestionKind, string> = {
  * once checked. A listening sentence stays blurred, and hidden from screen readers, until then.
  */
 @Component({
-  imports: [LucideVolume2],
+  imports: [IconButton, LucideVolume2],
   selector: 'app-question-prompt',
   host: { class: 'block' },
   template: `
@@ -35,6 +37,17 @@ const kinds: Record<QuestionKind, string> = {
           (click)="play()"
         >
           <svg lucideVolume2 [size]="22" aria-hidden="true"></svg>
+        </button>
+      } @else if (q.kind === 'speak' && q.audioUrl) {
+        <button
+          appIconButton
+          type="button"
+          class="shrink-0"
+          i18n-aria-label="@@practice.speak.model"
+          aria-label="Hear how it sounds"
+          (click)="play()"
+        >
+          <svg lucideVolume2 [size]="18" aria-hidden="true"></svg>
         </button>
       }
       <h2 class="min-w-0 text-2xl leading-tight font-bold [overflow-wrap:anywhere] sm:text-[30px]">

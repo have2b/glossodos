@@ -51,7 +51,7 @@ public sealed record SeedExercise(
     string Kind,
     string Skill,
     string Prompt,
-    IReadOnlyList<JsonElement> Options,
+    IReadOnlyList<JsonElement>? Options,
     JsonElement Answer,
     string? Text = null,
     Dictionary<string, string>? Meaning = null,

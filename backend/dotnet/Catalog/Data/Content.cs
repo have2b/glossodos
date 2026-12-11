@@ -144,7 +144,10 @@ public static class ExerciseKind
     public const string Build = "build";
     public const string Listen = "listen";
 
-    public static readonly IReadOnlyList<string> All = [Choice, Gap, Article, Build, Listen];
+    /// <summary>Say <see cref="ExercisePrompt.Text"/> out loud; practice grades the speech recognizer's transcript.</summary>
+    public const string Speak = "speak";
+
+    public static readonly IReadOnlyList<string> All = [Choice, Gap, Article, Build, Listen, Speak];
 }
 
 public static class Skill

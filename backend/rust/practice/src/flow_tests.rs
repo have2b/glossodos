@@ -38,6 +38,13 @@ fn exercise(id: &str, station: &str, skill: &str, kind: &str) -> Value {
             "answer": { "tokens": ["Wann", "fährt", "der", "Zug", "ab", "?"] }, "note": "abfahren"
         });
     }
+    if kind == "speak" {
+        return json!({
+            "id": id, "stationId": station, "kind": "speak", "skill": skill,
+            "instruction": "Say it out loud", "text": "Der Zug ist pünktlich.", "hint": "The train is on time.",
+            "options": [], "answer": {}, "note": null, "audioUrl": "https://audio.example/9d0e.mp3"
+        });
+    }
     if kind == "listen" {
         return json!({
             "id": id, "stationId": station, "kind": "listen", "skill": skill,
@@ -97,6 +104,7 @@ async fn spawn_peers() -> (Peers, Fake) {
                 ];
                 if id == "hoeren" {
                     list.push(exercise("x4", &id, "listening", "listen"));
+                    list.push(exercise("x5", &id, "speaking", "speak"));
                 }
                 Json(Value::Array(list))
             }),
@@ -159,7 +167,7 @@ async fn a_lesson_from_start_to_finish(pool: PgPool) {
     let (peers, _) = spawn_peers().await;
     let user = Uuid::now_v7();
 
-    let started = sessions::start(&pool, &peers, user, "lesson", "en")
+    let started = sessions::start(&pool, &peers, user, "lesson", "en", false)
         .await
         .unwrap();
     assert_eq!(started.questions.len(), 3);
@@ -167,7 +175,7 @@ async fn a_lesson_from_start_to_finish(pool: PgPool) {
     assert_eq!(started.station.name, "Am Bahnhof");
 
     // Starting again resumes the same session.
-    let again = sessions::start(&pool, &peers, user, "lesson", "en")
+    let again = sessions::start(&pool, &peers, user, "lesson", "en", false)
         .await
         .unwrap();
     assert_eq!(again.id, started.id);
@@ -265,11 +273,11 @@ async fn locked_and_unknown_stations_cannot_start(pool: PgPool) {
     fake.locked.lock().unwrap().push("exam".into());
     let user = Uuid::now_v7();
 
-    let err = sessions::start(&pool, &peers, user, "exam", "en")
+    let err = sessions::start(&pool, &peers, user, "exam", "en", false)
         .await
         .unwrap_err();
     assert_eq!((err.status, err.code.as_deref()), (403, Some("locked")));
-    let err = sessions::start(&pool, &peers, user, "nowhere", "en")
+    let err = sessions::start(&pool, &peers, user, "nowhere", "en", false)
         .await
         .unwrap_err();
     assert_eq!(
@@ -283,7 +291,7 @@ async fn locked_and_unknown_stations_cannot_start(pool: PgPool) {
 async fn a_failed_exam_earns_nothing(pool: PgPool) {
     let (peers, _) = spawn_peers().await;
     let user = Uuid::now_v7();
-    let exam = sessions::start(&pool, &peers, user, "exam", "en")
+    let exam = sessions::start(&pool, &peers, user, "exam", "en", false)
         .await
         .unwrap();
     assert_eq!(exam.kind, "exam");
@@ -315,7 +323,7 @@ async fn a_failed_exam_earns_nothing(pool: PgPool) {
 async fn abandoning_lets_the_learner_start_over(pool: PgPool) {
     let (peers, _) = spawn_peers().await;
     let user = Uuid::now_v7();
-    let first = sessions::start(&pool, &peers, user, "lesson", "en")
+    let first = sessions::start(&pool, &peers, user, "lesson", "en", false)
         .await
         .unwrap();
     sessions::abandon(&pool, user, first.id).await.unwrap();
@@ -325,7 +333,7 @@ async fn abandoning_lets_the_learner_start_over(pool: PgPool) {
         .unwrap_err();
     assert_eq!(err.code.as_deref(), Some("session-closed"));
 
-    let second = sessions::start(&pool, &peers, user, "lesson", "en")
+    let second = sessions::start(&pool, &peers, user, "lesson", "en", false)
         .await
         .unwrap();
     assert_ne!(second.id, first.id);
@@ -337,6 +345,69 @@ async fn abandoning_lets_the_learner_start_over(pool: PgPool) {
 
 #[sqlx::test(migrations = "./migrations")]
 #[ignore = "needs Postgres (DATABASE_URL); CI runs it with --include-ignored"]
+async fn speaking_drills_need_speech_recognition_and_grade_the_transcript(pool: PgPool) {
+    let (peers, _) = spawn_peers().await;
+    let user = Uuid::now_v7();
+    let speak = |view: &SessionView| {
+        view.questions
+            .iter()
+            .find(|q| q.kind == "speak")
+            .map(|q| q.n)
+    };
+
+    let without = sessions::start(&pool, &peers, user, "hoeren", "en", false)
+        .await
+        .unwrap();
+    assert_eq!(speak(&without), None);
+    sessions::abandon(&pool, user, without.id).await.unwrap();
+
+    let with = sessions::start(&pool, &peers, user, "hoeren", "en", true)
+        .await
+        .unwrap();
+    let n = speak(&with).expect("a speaking drill");
+    // The sentence to say is shown, with a clip of how it sounds.
+    let q = &with.questions[n];
+    assert_eq!(q.text.as_deref(), Some("Der Zug ist pünktlich."));
+    assert_eq!(
+        q.audio_url.as_deref(),
+        Some("https://audio.example/9d0e.mp3")
+    );
+
+    for i in 0..n {
+        sessions::answer(&pool, user, with.id, i, None)
+            .await
+            .unwrap();
+    }
+    let too_long = sessions::answer(
+        &pool,
+        user,
+        with.id,
+        n,
+        Some(Response::Spoken {
+            transcript: "x".repeat(crate::grading::MAX_TRANSCRIPT + 1),
+        }),
+    )
+    .await
+    .unwrap_err();
+    assert_eq!(too_long.status, 422);
+
+    let result = sessions::answer(
+        &pool,
+        user,
+        with.id,
+        n,
+        Some(Response::Spoken {
+            transcript: "der zug ist pünktlich".into(),
+        }),
+    )
+    .await
+    .unwrap();
+    assert!(result.correct);
+    assert_eq!(result.correct_answer, "Der Zug ist pünktlich.");
+}
+
+#[sqlx::test(migrations = "./migrations")]
+#[ignore = "needs Postgres (DATABASE_URL); CI runs it with --include-ignored"]
 async fn listening_exercises_follow_the_setting(pool: PgPool) {
     let (peers, _) = spawn_peers().await;
     let user = Uuid::now_v7();
@@ -344,7 +415,7 @@ async fn listening_exercises_follow_the_setting(pool: PgPool) {
         view.questions.iter().map(|q| q.kind.clone()).collect()
     };
 
-    let with = sessions::start(&pool, &peers, user, "hoeren", "en")
+    let with = sessions::start(&pool, &peers, user, "hoeren", "en", false)
         .await
         .unwrap();
     // The clip stands in for the sentence, which only the answer result reveals.
@@ -371,7 +442,7 @@ async fn listening_exercises_follow_the_setting(pool: PgPool) {
     );
     events::handle(&pool, off.clone()).await.unwrap();
     events::handle(&pool, off).await.unwrap();
-    let without = sessions::start(&pool, &peers, user, "hoeren", "en")
+    let without = sessions::start(&pool, &peers, user, "hoeren", "en", false)
         .await
         .unwrap();
     assert_eq!(without.questions.len(), 3);
@@ -398,14 +469,14 @@ async fn a_placement_test_picks_the_start_zone(pool: PgPool) {
     let (peers, fake) = spawn_peers().await;
     let user = Uuid::now_v7();
 
-    let started = sessions::start_placement(&pool, &peers, user, "de-a1", "en")
+    let started = sessions::start_placement(&pool, &peers, user, "de-a1", "en", false)
         .await
         .unwrap();
     assert_eq!(started.kind, "placement");
     // Three questions from each of the two zones, the first zone first.
     assert_eq!(started.questions.len(), 2 * crate::placement::PER_ZONE);
     assert_eq!(started.station.xp, 0);
-    let again = sessions::start_placement(&pool, &peers, user, "de-a1", "en")
+    let again = sessions::start_placement(&pool, &peers, user, "de-a1", "en", false)
         .await
         .unwrap();
     assert_eq!(again.id, started.id);
@@ -459,7 +530,7 @@ async fn a_placement_test_picks_the_start_zone(pool: PgPool) {
 
     // Past the first station (learner no longer says "now"), there is no placement test.
     fake.locked.lock().unwrap().push("lesson".into());
-    let err = sessions::start_placement(&pool, &peers, Uuid::now_v7(), "de-a1", "en")
+    let err = sessions::start_placement(&pool, &peers, Uuid::now_v7(), "de-a1", "en", false)
         .await
         .unwrap_err();
     assert_eq!(err.code.as_deref(), Some("placement-closed"));

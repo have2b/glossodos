@@ -9,6 +9,7 @@ import type {
   PracticeSession,
   SessionResult,
 } from '../../../core/api/models';
+import { canRecognizeSpeech } from '../../../core/speech/speech-recognition';
 
 /**
  * Practice sessions (`/api/practice/sessions/…`). The server grades: questions come without answers,
@@ -21,12 +22,20 @@ export class PracticeService {
 
   /** Starts a station, or resumes the learner's running session there. */
   start(stationId: string): Observable<PracticeSession> {
-    return this.http.post<PracticeSession>(`${this.base}/practice/sessions`, { stationId });
+    const speechRecognition = canRecognizeSpeech();
+    return this.http.post<PracticeSession>(`${this.base}/practice/sessions`, {
+      stationId,
+      speechRecognition,
+    });
   }
 
   /** Starts a placement test for a line the learner has just joined, or resumes it. */
   placement(courseId: string): Observable<PracticeSession> {
-    return this.http.post<PracticeSession>(`${this.base}/practice/placements`, { courseId });
+    const speechRecognition = canRecognizeSpeech();
+    return this.http.post<PracticeSession>(`${this.base}/practice/placements`, {
+      courseId,
+      speechRecognition,
+    });
   }
 
   /** The session as it is now: after a reload, or to re-sync after a conflict. */

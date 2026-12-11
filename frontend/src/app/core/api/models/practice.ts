@@ -1,5 +1,5 @@
 /** What a question asks for. `choice` translates, `gap` fills a blank, `listen` picks the meaning. */
-export type QuestionKind = 'choice' | 'gap' | 'article' | 'build' | 'listen';
+export type QuestionKind = 'choice' | 'gap' | 'article' | 'build' | 'listen' | 'speak';
 
 export type Skill = 'reading' | 'writing' | 'listening' | 'speaking';
 
@@ -56,7 +56,8 @@ export interface PracticeSession {
 }
 
 /** Index of the chosen option, or the word-bank indexes in the order placed. */
-export type Answer = { choice: number } | { tokens: number[] };
+/** A choice, a built sentence (word-bank indexes in order), or what the speech recognizer heard. */
+export type Answer = { choice: number } | { tokens: number[] } | { transcript: string };
 
 /** `POST …/items/{n}/answer` and `…/skip`. */
 export interface AnswerResult {

@@ -264,7 +264,9 @@ export class SettingsCard {
   protected readonly nextReminderAt = computed(() => {
     const s = this.settings();
     const at = this.nextReminder();
-    return s?.reminderEnabled && at ? reminderLabel(at, s.reminderTime, s.timezone, this.locale) : null;
+    return s?.reminderEnabled && at
+      ? reminderLabel(at, s.reminderTime, s.timezone, this.locale)
+      : null;
   });
 
   protected readonly methodsSummary = computed(() => {
@@ -301,10 +303,20 @@ export class SettingsCard {
 }
 
 /** `at` as weekday, date and time in `timeZone`, or null when it isn't at `time` (`HH:mm`) there. */
-export function reminderLabel(at: string, time: string, timeZone: string, locale: string): string | null {
+export function reminderLabel(
+  at: string,
+  time: string,
+  timeZone: string,
+  locale: string,
+): string | null {
   try {
     const when = new Date(at);
-    const clock = new Intl.DateTimeFormat('en-GB', { timeZone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+    const clock = new Intl.DateTimeFormat('en-GB', {
+      timeZone,
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    });
     if (clock.format(when) !== time) return null;
     return new Intl.DateTimeFormat(locale, {
       timeZone,

@@ -22,6 +22,7 @@ import { QuestionPrompt } from './components/question-prompt';
 import { QuizHeader } from './components/quiz-header';
 import { ResultScreen } from './components/result-screen';
 import { SentenceBuilder } from './components/sentence-builder';
+import { SpeechInput } from './components/speech-input';
 import { PracticeStore } from './practice.store';
 
 const panel = 'rounded-lg bg-card p-5 shadow-card';
@@ -44,6 +45,7 @@ const panel = 'rounded-lg bg-card p-5 shadow-card';
     ResultScreen,
     RouterLink,
     SentenceBuilder,
+    SpeechInput,
   ],
   providers: [PracticeStore],
   selector: 'app-practice-page',
@@ -166,6 +168,14 @@ const panel = 'rounded-lg bg-card p-5 shadow-card';
                     [lang]="lang()"
                     (place)="store.place($event)"
                     (unplace)="store.unplace($event)"
+                  />
+                } @else if (q.kind === 'speak') {
+                  <app-speech-input
+                    [lang]="lang()"
+                    [transcript]="store.spoken()"
+                    [result]="store.feedback()"
+                    [disabled]="busy()"
+                    (heard)="store.say($event)"
                   />
                 } @else {
                   <app-choice-options
@@ -381,7 +391,7 @@ export class PracticePage {
     const phase = this.store.phase();
     if (!q || (phase !== 'answering' && phase !== 'checked')) return;
 
-    if (q.kind !== 'build' && /^[1-9]$/.test(event.key)) {
+    if (q.kind !== 'build' && q.kind !== 'speak' && /^[1-9]$/.test(event.key)) {
       const option = Number(event.key) - 1;
       if (option < q.options.length && phase === 'answering') {
         event.preventDefault();

@@ -74,7 +74,9 @@
                 { "en": "to change jobs", "vi": "đổi việc", "de": "den Job wechseln" }
               ], "answer": 0 },
             { "kind": "gap", "skill": "writing", "prompt": "gap", "text": "She ___ a new project at lunch.",
-              "options": ["mentioned", "chatted", "commuted"], "answer": 0 }
+              "options": ["mentioned", "chatted", "commuted"], "answer": 0 },
+            { "kind": "speak", "skill": "speaking", "prompt": "speak", "text": "Did you have a nice weekend?",
+              "hint": { "vi": "Cuối tuần của bạn vui chứ?", "de": "Hattest du ein schönes Wochenende?" } }
           ]
         },
         {
@@ -151,7 +153,9 @@
             { "kind": "build", "skill": "writing", "prompt": "order",
               "options": ["your", "really", "I", "help", "appreciate", "."], "answer": ["I", "really", "appreciate", "your", "help", "."] },
             { "kind": "listen", "skill": "listening", "prompt": "listen", "text": "Could you confirm the time?",
-              "options": ["Could you confirm the time?", "Could you confirm the line?", "Could you form the team?"], "answer": 0 }
+              "options": ["Could you confirm the time?", "Could you confirm the line?", "Could you form the team?"], "answer": 0 },
+            { "kind": "speak", "skill": "speaking", "prompt": "speak", "text": "Please see the attachment.",
+              "hint": { "vi": "Vui lòng xem tệp đính kèm.", "de": "Bitte beachten Sie den Anhang." } }
           ]
         },
         {
@@ -234,7 +238,9 @@
                 { "en": "to arrive late", "vi": "đến muộn", "de": "zu spät kommen" }
               ], "answer": 0 },
             { "kind": "listen", "skill": "listening", "prompt": "listen", "text": "Can you set up a call for Tuesday?",
-              "options": ["Can you set up a call for Tuesday?", "Can you set up a call for Thursday?", "Can you sit up and call on Tuesday?"], "answer": 0 }
+              "options": ["Can you set up a call for Tuesday?", "Can you set up a call for Thursday?", "Can you sit up and call on Tuesday?"], "answer": 0 },
+            { "kind": "speak", "skill": "speaking", "prompt": "speak", "text": "I'll follow up with an email.",
+              "hint": { "vi": "Tôi sẽ liên hệ lại bằng email.", "de": "Ich hake per E-Mail nach." } }
           ]
         },
         {
@@ -312,7 +318,9 @@
                 { "en": "a long argument", "vi": "một cuộc tranh cãi dài", "de": "ein langer Streit" }
               ], "answer": 0 },
             { "kind": "listen", "skill": "listening", "prompt": "listen", "text": "The meeting is postponed until Friday.",
-              "options": ["The meeting is postponed until Friday.", "The meeting is posted on Friday.", "The meeting is cancelled on Friday."], "answer": 0 }
+              "options": ["The meeting is postponed until Friday.", "The meeting is posted on Friday.", "The meeting is cancelled on Friday."], "answer": 0 },
+            { "kind": "speak", "skill": "speaking", "prompt": "speak", "text": "I agree with you completely.",
+              "hint": { "vi": "Tôi hoàn toàn đồng ý với bạn.", "de": "Ich stimme dir völlig zu." } }
           ]
         },
         {
@@ -417,7 +425,9 @@
                 "en": "\"Customs\" at the airport is always plural; \"a custom\" is a tradition.",
                 "vi": "\"Customs\" ở sân bay luôn ở dạng số nhiều; \"a custom\" là một phong tục.",
                 "de": "„Customs“ am Flughafen steht immer im Plural; „a custom“ ist ein Brauch."
-              } }
+              } },
+            { "kind": "speak", "skill": "speaking", "prompt": "speak", "text": "You can check in online.",
+              "hint": { "vi": "Bạn có thể làm thủ tục trực tuyến.", "de": "Du kannst online einchecken." } }
           ]
         },
         {
@@ -493,7 +503,9 @@
                 "en": "between two things; among more than two.",
                 "vi": "between dùng cho hai vật; among dùng cho nhiều hơn hai.",
                 "de": "between = zwischen zwei Dingen; among = zwischen mehreren."
-              } }
+              } },
+            { "kind": "speak", "skill": "speaking", "prompt": "speak", "text": "The café is next to the cinema.",
+              "hint": { "vi": "Quán cà phê ở bên cạnh rạp chiếu phim.", "de": "Das Café ist neben dem Kino." } }
           ]
         },
         {

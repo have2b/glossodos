@@ -116,6 +116,28 @@ describe('PracticeStore', () => {
     expect(api.calls).toContain('answer 2 {"tokens":[2,0,1,4,3,5]}');
   });
 
+  it('sends what was heard for a speaking drill', async () => {
+    const speak = {
+      n: 0,
+      exerciseId: 'de-a1-am-bahnhof-8',
+      kind: 'speak' as const,
+      skill: 'speaking' as const,
+      instruction: 'Say it out loud',
+      text: 'Der Zug ist pünktlich.',
+      hint: 'The train is on time.',
+      options: [],
+    };
+    api.session = { ...PRACTICE_SESSION_FIXTURE, questions: [speak] };
+    await store.start('de-a1-am-bahnhof');
+    expect(store.canCheck()).toBe(false);
+
+    store.say('der Zug ist pünklich');
+    store.say(' der Zug ist pünktlich ');
+    expect(store.canCheck()).toBe(true);
+    await store.check();
+    expect(api.calls).toContain('answer 0 {"transcript":"der Zug ist pünktlich"}');
+  });
+
   it('counts a skip as wrong and still shows the answer', async () => {
     await store.start('de-a1-am-bahnhof');
     await store.skip();

@@ -68,6 +68,9 @@ struct ApiDoc;
 #[serde(rename_all = "camelCase")]
 pub struct StartRequest {
     station_id: String,
+    /// Whether the browser can recognize speech: without it, no `speak` drills.
+    #[serde(default)]
+    speech_recognition: bool,
 }
 
 #[derive(Debug, Default, Deserialize, ToSchema)]
@@ -94,6 +97,7 @@ async fn start(
         user.id,
         &body.station_id,
         &language,
+        body.speech_recognition,
     )
     .await
     .map(Json)
@@ -103,6 +107,9 @@ async fn start(
 #[serde(rename_all = "camelCase")]
 pub struct PlacementRequest {
     course_id: String,
+    /// As for a lesson.
+    #[serde(default)]
+    speech_recognition: bool,
 }
 
 /// Starts a placement test for a course the learner just enrolled in, or resumes it. Answer,
@@ -122,6 +129,7 @@ async fn start_placement(
         user.id,
         &body.course_id,
         &language,
+        body.speech_recognition,
     )
     .await
     .map(Json)
@@ -137,7 +145,8 @@ async fn load(
     sessions::load(&state.pool, user.id, id).await.map(Json)
 }
 
-/// Answers question `n`: `{ "choice": 1 }`, or `{ "tokens": [2, 0, 1] }` for build questions.
+/// Answers question `n`: `{ "choice": 1 }`, `{ "tokens": [2, 0, 1] }` for build questions, or
+/// `{ "transcript": "…" }` for speaking drills.
 #[utoipa::path(post, path = "/sessions/{id}/items/{n}/answer", request_body = Response,
     responses((status = 200, body = AnswerResult), (status = 409, description = "out-of-order, already-answered or session-closed"), (status = 422, description = "invalid-response")))]
 async fn answer(

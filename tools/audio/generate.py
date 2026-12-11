@@ -8,7 +8,7 @@ Runs in the image built from tools/audio/Dockerfile (`mise run audio`), with the
     python generate.py --upload     # then upload clips the bucket doesn't have yet
 
 What is spoken: every word (nouns with their article), each word's example sentence and the sentence of
-every `listen` exercise. Clips are MP3 (mono, 40 kbps), which every browser plays.
+every `listen` and `speak` exercise. Clips are MP3 (mono, 40 kbps), which every browser plays.
 
 A clip's file name is a salted hash of voice and text, so the URL a listening question carries says
 nothing about the sentence. Catalog/Seed/audio/<course>.json maps each text to its file; catalog reads
@@ -50,7 +50,7 @@ def spoken_texts(course: dict) -> list[str]:
                 if word.get("ex", {}).get("text"):
                     texts.append(word["ex"]["text"])
             for exercise in station.get("exercises", []):
-                if exercise.get("kind") == "listen" and exercise.get("text"):
+                if exercise.get("kind") in ("listen", "speak") and exercise.get("text"):
                     texts.append(exercise["text"])
     return list(dict.fromkeys(t.strip() for t in texts if t.strip()))
 

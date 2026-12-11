@@ -48,6 +48,32 @@ public sealed class CourseBuilderTests
         Assert.Throws<SeedException>(() => CourseBuilder.Build(File(build)));
     }
 
+    private static SeedExercise Speak(string? text, IReadOnlyList<JsonElement>? options = null) => new(
+        ExerciseKind.Speak, "speaking", "speak", options, default, Text: text,
+        Hint: new() { ["en"] = "The train is on time.", ["vi"] = "Tàu đến đúng giờ." });
+
+    [Fact]
+    public void ASpeakingDrillShowsTheSentenceItGrades()
+    {
+        var exercise = CourseBuilder.Build(File(Speak("Der Zug ist pünktlich."))).Course.Zones[0].Stations[0].Exercises[0];
+        Assert.Equal("Say it out loud", exercise.Prompt.Instruction.En);
+        Assert.Equal("Der Zug ist pünktlich.", exercise.Prompt.Text);
+        Assert.Equal("Tàu đến đúng giờ.", exercise.Prompt.Hint!.Vi);
+        Assert.Empty(exercise.Options);
+        Assert.Equal(new ExerciseAnswer(), exercise.Answer);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("Der Zug ___ pünktlich.")]
+    [InlineData("Gleis 4, bitte.")]
+    public void RejectsASpeakingDrillWithoutASayableSentence(string? text) =>
+        Assert.Throws<SeedException>(() => CourseBuilder.Build(File(Speak(text))));
+
+    [Fact]
+    public void RejectsASpeakingDrillWithOptions() =>
+        Assert.Throws<SeedException>(() => CourseBuilder.Build(File(Speak("Hallo!", [JsonSerializer.SerializeToElement("Hallo")]))));
+
     [Fact]
     public void RejectsAWordWithoutAVietnameseTranslation()
     {

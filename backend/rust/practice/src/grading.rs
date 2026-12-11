@@ -5,14 +5,22 @@ use utoipa::ToSchema;
 
 use crate::peers::Exercise;
 
-/// What the learner sent: the chosen option, or for `build` the indexes of the word-bank tokens in
-/// the order they were placed.
+/// What the learner sent: the chosen option, for `build` the indexes of the word-bank tokens in
+/// the order they were placed, or for `speak` what the browser's speech recognizer heard.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, ToSchema)]
 #[serde(untagged)]
 pub enum Response {
     Choice { choice: usize },
     Tokens { tokens: Vec<usize> },
+    Spoken { transcript: String },
 }
+
+/// How close a transcript must be to the sentence (1 − edit distance / length, after
+/// [`loose`]): recognizers drop or mishear a letter here and there.
+pub const SPOKEN_PASS: f64 = 0.8;
+
+/// Longer than any sentence to say; a longer transcript is refused rather than compared.
+pub const MAX_TRANSCRIPT: usize = 300;
 
 #[derive(Debug, thiserror::Error, PartialEq)]
 pub enum GradeError {
@@ -22,6 +30,8 @@ pub enum GradeError {
     NoSuchOption(usize),
     #[error("token {0} is used twice")]
     TokenTwice(usize),
+    #[error("a transcript is at most {MAX_TRANSCRIPT} characters")]
+    TranscriptTooLong,
 }
 
 /// Is `response` right for `exercise`?
@@ -43,6 +53,16 @@ pub fn grade(exercise: &Exercise, response: &Response) -> Result<bool, GradeErro
             Ok(normalize(&join_tokens(&words)) == normalize(&join_tokens(expected)))
         }
         ("build", _) => Err(GradeError::WrongShape { expected: "tokens" }),
+        ("speak", Response::Spoken { transcript }) => {
+            if transcript.chars().count() > MAX_TRANSCRIPT {
+                return Err(GradeError::TranscriptTooLong);
+            }
+            let expected = exercise.text.as_deref().unwrap_or_default();
+            Ok(similarity(&loose(transcript), &loose(expected)) >= SPOKEN_PASS)
+        }
+        ("speak", _) => Err(GradeError::WrongShape {
+            expected: "transcript",
+        }),
         (_, Response::Choice { choice }) => {
             if *choice >= options.len() {
                 return Err(GradeError::NoSuchOption(*choice));
@@ -53,8 +73,11 @@ pub fn grade(exercise: &Exercise, response: &Response) -> Result<bool, GradeErro
     }
 }
 
-/// The right answer as text: the right option, or the built sentence.
+/// The right answer as text: the right option, the built sentence, or the sentence to say.
 pub fn correct_answer(exercise: &Exercise) -> String {
+    if exercise.kind == "speak" {
+        return exercise.text.clone().unwrap_or_default();
+    }
     match (&exercise.answer.index, &exercise.answer.tokens) {
         (_, Some(tokens)) => join_tokens(tokens),
         (Some(i), None) => exercise.options.get(*i).cloned().unwrap_or_default(),
@@ -91,6 +114,37 @@ fn normalize(sentence: &str) -> String {
     }
 }
 
+/// Speech compared as words only: lowercase, punctuation and dashes gone, `ß` as `ss`, single spaces.
+pub fn loose(sentence: &str) -> String {
+    let lower = sentence.to_lowercase().replace('ß', "ss");
+    let words: String = lower
+        .chars()
+        .map(|c| if c.is_alphanumeric() { c } else { ' ' })
+        .collect();
+    words.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
+/// 1 − Levenshtein distance / the longer length, over characters: 1 for equal, 0 for nothing alike.
+pub fn similarity(a: &str, b: &str) -> f64 {
+    let a: Vec<char> = a.chars().collect();
+    let b: Vec<char> = b.chars().collect();
+    let longest = a.len().max(b.len());
+    if longest == 0 {
+        return 1.0;
+    }
+    let mut previous: Vec<usize> = (0..=b.len()).collect();
+    let mut current = vec![0; b.len() + 1];
+    for (i, ca) in a.iter().enumerate() {
+        current[0] = i + 1;
+        for (j, cb) in b.iter().enumerate() {
+            let substitute = previous[j] + usize::from(ca != cb);
+            current[j + 1] = substitute.min(previous[j + 1] + 1).min(current[j] + 1);
+        }
+        std::mem::swap(&mut previous, &mut current);
+    }
+    1.0 - previous[b.len()] as f64 / longest as f64
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -125,6 +179,66 @@ mod tests {
             },
             ..choice("build", bank, 0)
         }
+    }
+
+    fn speak(text: &str) -> Exercise {
+        Exercise {
+            kind: "speak".into(),
+            text: Some(text.into()),
+            answer: ExerciseAnswer::default(),
+            ..choice("speak", &[], 0)
+        }
+    }
+
+    fn said(transcript: &str) -> Response {
+        Response::Spoken {
+            transcript: transcript.into(),
+        }
+    }
+
+    #[test]
+    fn speech_is_compared_loosely() {
+        let x = speak("Der Zug ist pünktlich.");
+        assert_eq!(grade(&x, &said("der Zug ist pünktlich")), Ok(true));
+        // A misheard letter or two passes; another sentence doesn't.
+        assert_eq!(grade(&x, &said("Der Zug ist pünklich")), Ok(true));
+        assert_eq!(grade(&x, &said("Der Bus ist spät")), Ok(false));
+        assert_eq!(grade(&x, &said("")), Ok(false));
+        assert_eq!(
+            grade(&speak("Tschüss, bis morgen!"), &said("tschuess bis morgen")),
+            Ok(true)
+        );
+        assert_eq!(correct_answer(&x), "Der Zug ist pünktlich.");
+    }
+
+    #[test]
+    fn speech_needs_a_transcript_of_sensible_length() {
+        let x = speak("Hallo!");
+        assert_eq!(
+            grade(&x, &Response::Choice { choice: 0 }),
+            Err(GradeError::WrongShape {
+                expected: "transcript"
+            })
+        );
+        assert_eq!(
+            grade(&x, &said(&"a".repeat(MAX_TRANSCRIPT + 1))),
+            Err(GradeError::TranscriptTooLong)
+        );
+        assert_eq!(
+            grade(&choice("choice", &["a", "b"], 0), &said("a")),
+            Err(GradeError::WrongShape { expected: "choice" })
+        );
+    }
+
+    #[test]
+    fn loose_keeps_only_words() {
+        assert_eq!(
+            loose("  Eins, zwei – drei!  Straße "),
+            "eins zwei drei strasse"
+        );
+        assert_eq!(similarity("", ""), 1.0);
+        assert_eq!(similarity("abc", "abd"), 1.0 - 1.0 / 3.0);
+        assert_eq!(similarity("abc", ""), 0.0);
     }
 
     #[test]
