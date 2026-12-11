@@ -111,6 +111,7 @@ mod tests {
                 tokens: None,
             },
             note: None,
+            zone_id: None,
         }
     }
 

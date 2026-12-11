@@ -2,7 +2,8 @@
 //!
 //! Starts a session after asking learner whether the station is open and catalog for its
 //! exercises, grades every answer, and on finish publishes `practice.lesson-completed` or
-//! `practice.exam-finished` through the outbox.
+//! `practice.exam-finished` through the outbox. Placement tests (a few questions per zone) publish
+//! `practice.placement-finished`, from which learner moves a new learner forward.
 
 use std::{sync::Arc, time::Duration};
 
@@ -13,6 +14,7 @@ mod building;
 mod events;
 mod grading;
 mod peers;
+mod placement;
 mod prefs;
 mod routes;
 mod sessions;

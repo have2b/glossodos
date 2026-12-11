@@ -35,7 +35,8 @@ export interface PracticeStation {
 /** `POST /api/practice/sessions` and `GET /api/practice/sessions/{id}`. */
 export interface PracticeSession {
   id: string;
-  kind: 'lesson' | 'exam';
+  /** A placement test asks a few questions per zone; its station is a stand-in with no name. */
+  kind: 'lesson' | 'exam' | 'placement';
   status: 'active' | 'finished' | 'abandoned';
   station: PracticeStation;
   questions: Question[];
@@ -69,8 +70,19 @@ export interface SessionResult {
   durationSec: number;
   /** Exams only. */
   passed: boolean | null;
-  /** The next stop; null after a failed exam or at the end of the line. */
+  /** The next stop; null after a failed exam or at the end of the line. After a placement test, where the learner now starts. */
   nextStation: { id: string; name: string } | null;
+  /** Placement tests only. */
+  placement?: Placement | null;
+}
+
+/** What a placement test decided: the learner starts at the first station of `startZoneNumber`. */
+export interface Placement {
+  startZoneId: string;
+  /** 1 for the line's first zone. */
+  startZoneNumber: number;
+  zonesPassed: number;
+  zoneScores: Record<string, number>;
 }
 
 /** Running XP per correct answer, as the server counts it. */

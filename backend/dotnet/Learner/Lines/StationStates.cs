@@ -67,6 +67,22 @@ public static class StationStates
         };
     }
 
+    /// <summary>
+    /// Where a placement test into <paramref name="zoneId"/> puts the learner: that zone's first station, when it is
+    /// further along than <paramref name="currentStationId"/>. Null when it would move them back (or nowhere), or the
+    /// zone isn't on the line.
+    /// </summary>
+    public static string? AfterPlacement(CourseOutline outline, string currentStationId, string zoneId)
+    {
+        var start = outline.Stations.Select((s, i) => (s, i)).FirstOrDefault(x => x.s.ZoneId == zoneId);
+        if (start.s is null)
+        {
+            return null;
+        }
+
+        return start.i > Math.Max(0, IndexOf(outline.Stations, currentStationId)) ? start.s.Id : null;
+    }
+
     /// <summary>The stop after <paramref name="stationId"/>, or null at the end of the line (or off it).</summary>
     public static string? Next(CourseOutline outline, string stationId)
     {

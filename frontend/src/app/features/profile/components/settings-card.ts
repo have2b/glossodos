@@ -16,6 +16,7 @@ import { LanguageSwitcher } from '../../../shared/ui/language-switcher/language-
 import { Segmented, type SegmentedOption } from '../../../shared/ui/segmented/segmented';
 import { Switch } from '../../../shared/ui/switch/switch';
 import { ThemeSwitcher } from '../../../shared/ui/theme-switcher/theme-switcher';
+import { GOAL_NAMES } from '../../../core/settings/goal-names';
 
 // A settings row as on a dashboard's settings page: what it is on the left, the control on the right.
 const row =
@@ -24,13 +25,6 @@ const rowLabel = 'text-sm font-medium';
 const rowHint = 'mt-0.5 text-[13px] text-muted';
 const group = 'block overflow-hidden rounded-lg bg-card shadow-card';
 const groupLabel = 'label px-4 pt-3.5 pb-1';
-
-const GOAL_NAMES: Record<DailyGoalXp, string> = {
-  10: $localize`:@@settings.goal.casual:Casual`,
-  30: $localize`:@@settings.goal.regular:Regular`,
-  50: $localize`:@@settings.goal.serious:Serious`,
-  80: $localize`:@@settings.goal.intense:Intense`,
-};
 
 /**
  * The settings, in three groups: Learning (goal, new cards, listening, reminder), App (theme,

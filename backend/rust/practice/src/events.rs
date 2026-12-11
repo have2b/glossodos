@@ -61,6 +61,27 @@ impl ExamFinished {
     pub const KIND: &str = "practice.exam-finished";
 }
 
+/// `practice.placement-finished` v1: a placement test was finished. Learner moves "you are here" to
+/// the first station of `start_zone_id` if that is further along the line.
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PlacementFinished {
+    pub user_id: Uuid,
+    pub session_id: Uuid,
+    pub course_id: String,
+    pub start_zone_id: String,
+    pub start_zone_number: i32,
+    pub zones_passed: i32,
+    /// Share of correct answers per zone asked.
+    pub zone_scores: BTreeMap<String, f64>,
+    pub correct: i32,
+    pub total: i32,
+}
+
+impl PlacementFinished {
+    pub const KIND: &str = "practice.placement-finished";
+}
+
 /// `identity.account-deleted` v1.
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -177,6 +198,29 @@ mod tests {
                 duration_sec: 600,
                 xp: 50,
                 local_time: "2026-12-04T12:00:00+00:00".into(),
+            },
+        );
+    }
+
+    #[test]
+    fn placement_finished_matches_its_schema() {
+        validate(
+            "placement-finished.v1.json",
+            &PlacementFinished {
+                user_id: Uuid::now_v7(),
+                session_id: Uuid::now_v7(),
+                course_id: "de-a1".into(),
+                start_zone_id: "de-a1-zone-3".into(),
+                start_zone_number: 3,
+                zones_passed: 2,
+                zone_scores: [
+                    ("de-a1-zone-1".to_owned(), 1.0),
+                    ("de-a1-zone-3".to_owned(), 0.333),
+                ]
+                .into_iter()
+                .collect(),
+                correct: 7,
+                total: 12,
             },
         );
     }

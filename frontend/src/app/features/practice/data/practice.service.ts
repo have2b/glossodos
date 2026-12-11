@@ -24,6 +24,11 @@ export class PracticeService {
     return this.http.post<PracticeSession>(`${this.base}/practice/sessions`, { stationId });
   }
 
+  /** Starts a placement test for a line the learner has just joined, or resumes it. */
+  placement(courseId: string): Observable<PracticeSession> {
+    return this.http.post<PracticeSession>(`${this.base}/practice/placements`, { courseId });
+  }
+
   /** The session as it is now: after a reload, or to re-sync after a conflict. */
   load(sessionId: string): Observable<PracticeSession> {
     return this.http.get<PracticeSession>(`${this.base}/practice/sessions/${sessionId}`);

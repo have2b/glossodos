@@ -78,3 +78,15 @@ export const NEW_CARDS_PER_DAY = [5, 10, 20] as const;
 export type NewCardsPerDay = (typeof NEW_CARDS_PER_DAY)[number];
 
 export type UiLanguage = 'vi' | 'en' | 'de';
+
+/** `GET /api/learner/me`: the learner row (404 until identity's sign-up event has arrived). */
+export interface LearnerMe {
+  userId: string;
+  passNumber: string;
+  displayName: string;
+  nativeLanguage: UiLanguage;
+  uiLanguage: UiLanguage;
+  since: string;
+  /** Finished or skipped the first-run flow (`/welcome`). */
+  onboarded: boolean;
+}

@@ -6,6 +6,7 @@ import { App } from './app';
 import { routes } from './app.routes';
 import { PageTitleStrategy } from './core/title/page-title.strategy';
 import { provideFakeAuth } from './core/auth/testing';
+import { provideFakeOnboarding } from './core/onboarding/testing';
 
 describe('App routing', () => {
   let harness: RouterTestingHarness;
@@ -16,6 +17,7 @@ describe('App routing', () => {
         provideRouter(routes),
         { provide: TitleStrategy, useExisting: PageTitleStrategy },
         provideFakeAuth(),
+        provideFakeOnboarding(),
       ],
     });
     harness = await RouterTestingHarness.create();
@@ -65,6 +67,7 @@ describe('App routing, signed out', () => {
         provideRouter(routes),
         { provide: TitleStrategy, useExisting: PageTitleStrategy },
         provideFakeAuth(null),
+        provideFakeOnboarding(),
       ],
     });
     const harness = await RouterTestingHarness.create();

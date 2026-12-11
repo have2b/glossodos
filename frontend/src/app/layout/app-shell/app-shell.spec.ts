@@ -8,6 +8,7 @@ import { PageTitleStrategy } from '../../core/title/page-title.strategy';
 import { SHELL_FIXTURE } from './shell-data.fixtures';
 import { type ShellData, initials } from './shell-data.service';
 import { provideFakeAuth } from '../../core/auth/testing';
+import { provideFakeOnboarding } from '../../core/onboarding/testing';
 
 describe('AppShell', () => {
   let harness: RouterTestingHarness;
@@ -31,6 +32,7 @@ describe('AppShell', () => {
         provideRouter(routes),
         { provide: TitleStrategy, useExisting: PageTitleStrategy },
         provideFakeAuth(),
+        provideFakeOnboarding(),
         provideHttpClient(),
         provideHttpClientTesting(),
       ],

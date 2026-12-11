@@ -3,11 +3,16 @@ import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from '../../app.routes';
 import { TEST_USER, provideFakeAuth } from './testing';
+import { provideFakeOnboarding } from '../onboarding/testing';
 
 describe('auth guards', () => {
-  async function start(signedIn: boolean) {
+  async function start(signedIn: boolean, onboarded = true) {
     TestBed.configureTestingModule({
-      providers: [provideRouter(routes), provideFakeAuth(signedIn ? TEST_USER : null)],
+      providers: [
+        provideRouter(routes),
+        provideFakeAuth(signedIn ? TEST_USER : null),
+        provideFakeOnboarding(onboarded),
+      ],
     });
     return RouterTestingHarness.create();
   }
@@ -46,5 +51,13 @@ describe('auth guards', () => {
 
     await harness.navigateByUrl('/auth?returnUrl=%2F%2Fevil.example');
     expect(url()).toBe('/home');
+  });
+
+  it('sends a new learner to the first-run flow', async () => {
+    const harness = await start(true, false);
+
+    await harness.navigateByUrl('/home');
+
+    expect(url()).toBe('/welcome');
   });
 });

@@ -20,6 +20,9 @@ public sealed class LearnerProfile
 
     /// <summary>When the account was created (the pass's "since" date).</summary>
     public DateTimeOffset CreatedAt { get; set; }
+
+    /// <summary>When the learner finished the first-run flow (<c>/welcome</c>); null until then.</summary>
+    public DateTimeOffset? OnboardedAt { get; set; }
 }
 
 public static class EnrollmentStatus
@@ -122,6 +125,7 @@ public sealed class LearnerDbContext(DbContextOptions<LearnerDbContext> options)
             e.Property(l => l.NativeLanguage).HasColumnName("native_language").HasMaxLength(16);
             e.Property(l => l.UiLanguage).HasColumnName("ui_language").HasMaxLength(16);
             e.Property(l => l.CreatedAt).HasColumnName("created_at");
+            e.Property(l => l.OnboardedAt).HasColumnName("onboarded_at");
         });
 
         modelBuilder.Entity<Enrollment>(e =>

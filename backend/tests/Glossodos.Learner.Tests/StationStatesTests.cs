@@ -104,4 +104,14 @@ public sealed class StationStatesTests
     [Fact]
     public void ACompletedLineStaysCompleted() =>
         Assert.Equal(LineMove.Stay, StationStates.AfterFinishing(Line, "exam-2", completed: true, "exam-2", passed: true));
+
+    [Theory]
+    [InlineData("a", "z2", "d")]
+    [InlineData("a", "z1", null)]
+    [InlineData("d", "z2", null)]
+    [InlineData("e", "z1", null)]
+    [InlineData("a", "z9", null)]
+    [InlineData("gone", "z2", "d")]
+    public void APlacementOnlyMovesTheLearnerForward(string current, string zone, string? expected) =>
+        Assert.Equal(expected, StationStates.AfterPlacement(Line, current, zone));
 }

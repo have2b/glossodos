@@ -87,6 +87,23 @@ Learner writes a `learner.ping` event to its outbox, the relay publishes it to N
 consumes it (once, thanks to its inbox). In the dashboard's **Traces**, the whole path is one trace:
 gateway → learner → publish → progress.
 
+## First run and placement
+
+A new learner lands on `/welcome` (the shell's `onboardedGuard` sends them there while
+`GET /api/learner/me` says `onboarded: false`, or the learner row isn't there yet). Bao asks four
+questions, one per step: the learner's language (`PATCH /api/learner/me/profile`), the line
+(`POST /api/learner/me/enrollments`), a daily goal (`PATCH /api/learner/me/settings`, with the browser's
+time zone), and where to start. `POST /api/learner/me/onboarding` then marks the flow done; "Skip for
+now" only does that. Learners from before the flow existed were marked done by the migration.
+
+Starting from the beginning ends on the "ALL ABOARD!" moment. The placement test opens in Practice
+(`/practice?placement=de-a1`): `POST /api/practice/placements` starts a session of three questions per
+zone, easiest zone first, graded like any other. It is only open while the learner is still at the
+line's first station. Finishing it places them at the first zone where they got fewer than 2 of 3
+right (the last zone if they passed every one, so its interchange still counts) and publishes
+`practice.placement-finished`. Learner moves "you are here" to that zone's first station, never
+backwards. A placement test earns no XP and adds no flashcards.
+
 ## Taking a lesson
 
 Open a station on **Lines** and press *Start lesson*, or open **Practice** to start "you are here". The

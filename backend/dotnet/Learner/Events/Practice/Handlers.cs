@@ -25,6 +25,13 @@ public sealed class ExamFinishedHandler(LineProgress line) : IEventHandler<ExamF
             ct);
 }
 
+/// <summary>A placement test: moves the learner to the first station of the zone it picked, never backwards.</summary>
+public sealed class PlacementFinishedHandler(LineProgress line) : IEventHandler<PlacementFinished>
+{
+    public Task HandleAsync(PlacementFinished data, EventEnvelope envelope, CancellationToken ct) =>
+        line.PlacedAsync(data.UserId, data.CourseId, data.StartZoneId, envelope.OccurredAt, ct);
+}
+
 public sealed record FinishedStation(Guid UserId, string CourseId, string StationId, int Correct, int Total, bool Passed);
 
 /// <summary>
@@ -63,6 +70,25 @@ public sealed class LineProgress(LearnerDbContext db, CatalogClient catalog, Out
         {
             enrollment.Status = EnrollmentStatus.Completed;
             outbox.Add(db, new CourseCompleted(finished.UserId, finished.CourseId, at), finished.UserId);
+        }
+    }
+
+    /// <summary>After a placement test: "you are here" jumps to the first station of <paramref name="zoneId"/> if that is ahead.</summary>
+    public async Task PlacedAsync(Guid userId, string courseId, string zoneId, DateTimeOffset at, CancellationToken ct)
+    {
+        var enrollment = await db.Enrollments.FirstOrDefaultAsync(e => e.UserId == userId && e.CourseId == courseId, ct);
+        if (enrollment is null || enrollment.Status == EnrollmentStatus.Completed)
+        {
+            return;
+        }
+
+        // Throws if catalog is down: the dispatcher retries the event later.
+        var outline = await catalog.OutlineAsync(courseId, ct)
+            ?? throw new InvalidOperationException($"Catalog doesn't know course {courseId}.");
+        if (StationStates.AfterPlacement(outline, enrollment.CurrentStationId, zoneId) is { } start)
+        {
+            enrollment.CurrentStationId = start;
+            enrollment.LastActiveAt = at > enrollment.LastActiveAt ? at : enrollment.LastActiveAt;
         }
     }
 

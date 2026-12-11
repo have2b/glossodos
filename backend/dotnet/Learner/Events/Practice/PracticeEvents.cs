@@ -42,3 +42,20 @@ public sealed record ExamFinished(
 
     public static int EventVersion => 1;
 }
+
+/// <summary>Consumed from practice: a placement test was finished. Schema: contracts/events/practice/placement-finished.v1.json</summary>
+public sealed record PlacementFinished(
+    Guid UserId,
+    Guid SessionId,
+    string CourseId,
+    string StartZoneId,
+    int StartZoneNumber,
+    int ZonesPassed,
+    IReadOnlyDictionary<string, double> ZoneScores,
+    int Correct,
+    int Total) : IIntegrationEvent
+{
+    public static string EventType => "practice.placement-finished";
+
+    public static int EventVersion => 1;
+}

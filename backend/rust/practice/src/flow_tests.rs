@@ -74,6 +74,7 @@ async fn spawn_peers() -> (Peers, Fake) {
                     "next" => Json(station("next", "lesson", "Einkaufen")).into_response(),
                     "hoeren" => Json(station("hoeren", "lesson", "Hören")).into_response(),
                     "exam" => Json(station("exam", "exam", "Prüfung")).into_response(),
+                    "zwei" => Json(station("zwei", "lesson", "Im Café")).into_response(),
                     _ => StatusCode::NOT_FOUND.into_response(),
                 }
             }),
@@ -108,7 +109,8 @@ async fn spawn_peers() -> (Peers, Fake) {
                 Json(json!({ "courseId": "de-a1", "stations": [
                     { "id": "lesson", "zoneId": "z", "zoneNumber": 1, "kind": "lesson", "number": 1 },
                     { "id": "next", "zoneId": "z", "zoneNumber": 1, "kind": "lesson", "number": 2 },
-                    { "id": "exam", "zoneId": "z", "zoneNumber": 1, "kind": "exam", "number": 3 }
+                    { "id": "exam", "zoneId": "z", "zoneNumber": 1, "kind": "exam", "number": 3 },
+                    { "id": "zwei", "zoneId": "z2", "zoneNumber": 2, "kind": "lesson", "number": 4 }
                 ]}))
             }),
         )
@@ -367,4 +369,77 @@ async fn listening_exercises_follow_the_setting(pool: PgPool) {
     .await
     .unwrap();
     assert!(!crate::prefs::listening_on(&pool, user).await.unwrap());
+}
+
+#[sqlx::test(migrations = "./migrations")]
+#[ignore = "needs Postgres (DATABASE_URL); CI runs it with --include-ignored"]
+async fn a_placement_test_picks_the_start_zone(pool: PgPool) {
+    let (peers, fake) = spawn_peers().await;
+    let user = Uuid::now_v7();
+
+    let started = sessions::start_placement(&pool, &peers, user, "de-a1", "en")
+        .await
+        .unwrap();
+    assert_eq!(started.kind, "placement");
+    // Three questions from each of the two zones, the first zone first.
+    assert_eq!(started.questions.len(), 2 * crate::placement::PER_ZONE);
+    assert_eq!(started.station.xp, 0);
+    let again = sessions::start_placement(&pool, &peers, user, "de-a1", "en")
+        .await
+        .unwrap();
+    assert_eq!(again.id, started.id);
+
+    // Zone 1 right, zone 2 wrong: start at zone 2.
+    for n in 0..started.questions.len() {
+        let response = if n < crate::placement::PER_ZONE {
+            Some(right_answer(&pool, started.id, n).await)
+        } else {
+            None
+        };
+        sessions::answer(&pool, user, started.id, n, response)
+            .await
+            .unwrap();
+    }
+    let done = sessions::finish(&pool, &peers, user, started.id, 0)
+        .await
+        .unwrap();
+    let placed = done.placement.clone().unwrap();
+    assert_eq!(
+        (
+            placed.start_zone_id.as_str(),
+            placed.start_zone_number,
+            placed.zones_passed
+        ),
+        ("z2", 2, 1)
+    );
+    assert_eq!((done.xp, done.passed), (0, None));
+    assert_eq!(
+        done.next_station.as_ref().map(|s| s.name.as_str()),
+        Some("Im Café")
+    );
+    // The stored result comes back the same.
+    assert_eq!(
+        sessions::load(&pool, user, started.id)
+            .await
+            .unwrap()
+            .result,
+        Some(done)
+    );
+
+    // Only the placement event: no XP, no new words.
+    let events: Vec<(String, Value)> = sqlx::query_as("SELECT type, payload FROM outbox_messages")
+        .fetch_all(&pool)
+        .await
+        .unwrap();
+    assert_eq!(events.len(), 1);
+    assert_eq!(events[0].0, "practice.placement-finished");
+    assert_eq!(events[0].1["data"]["startZoneId"], "z2");
+    assert_eq!(events[0].1["data"]["zoneScores"]["z"], 1.0);
+
+    // Past the first station (learner no longer says "now"), there is no placement test.
+    fake.locked.lock().unwrap().push("lesson".into());
+    let err = sessions::start_placement(&pool, &peers, Uuid::now_v7(), "de-a1", "en")
+        .await
+        .unwrap_err();
+    assert_eq!(err.code.as_deref(), Some("placement-closed"));
 }

@@ -53,6 +53,9 @@ pub struct Exercise {
     pub options: Vec<String>,
     pub answer: ExerciseAnswer,
     pub note: Option<String>,
+    /// Placement questions only: the zone the question tests (set by practice, not catalog).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub zone_id: Option<String>,
 }
 
 /// The index of the right option, or for `build` the words in order.
@@ -74,6 +77,8 @@ pub struct Outline {
 #[serde(rename_all = "camelCase")]
 pub struct OutlineStop {
     pub id: String,
+    #[serde(default)]
+    pub zone_id: String,
 }
 
 impl Outline {

@@ -28,7 +28,8 @@ const panel = 'rounded-lg bg-card p-5 shadow-card';
 
 /**
  * Practice: one lesson or interchange exam, a question at a time. `/practice/:stationId` starts
- * (or resumes) that station; `/practice` starts "you are here" on the learner's line.
+ * (or resumes) that station; `/practice` starts "you are here" on the learner's line, and
+ * `/practice?placement=<course>` the line's placement test.
  *
  * Keys: 1–9 pick an option, Enter checks and continues, Backspace takes back the last word.
  */
@@ -94,6 +95,14 @@ const panel = 'rounded-lg bg-card p-5 shadow-card';
                     You haven't started this line yet.
                   </p>
                 }
+                @case ('placement-closed') {
+                  <p class="font-semibold" i18n="@@practice.error.placementClosed">
+                    The placement test is only for the start of a line.
+                  </p>
+                  <p class="mt-1 text-sm text-muted" i18n="@@practice.error.placementClosedBody">
+                    You've already ridden past the first station, so carry on from where you are.
+                  </p>
+                }
                 @case ('unknown-station') {
                   <p class="font-semibold" i18n="@@practice.error.unknown">
                     There is no such station.
@@ -126,7 +135,7 @@ const panel = 'rounded-lg bg-card p-5 shadow-card';
             [index]="store.index()"
             [done]="finished()"
             [xp]="finished() ? (store.result()?.xp ?? 0) : store.xp()"
-            [station]="session.station.name"
+            [station]="stationName()"
             (close)="close()"
           />
 
@@ -143,7 +152,7 @@ const panel = 'rounded-lg bg-card p-5 shadow-card';
               <div class="flex flex-col gap-4.5" animate.enter="animate-slide-in">
                 <app-question-prompt
                   [question]="q"
-                  [station]="session.station.name"
+                  [station]="stationName()"
                   [lang]="lang()"
                   [answer]="store.feedback()?.correctAnswer ?? null"
                 />
@@ -261,6 +270,19 @@ export class PracticePage {
   private readonly stationId = toSignal(this.route.paramMap.pipe(map((p) => p.get('stationId'))), {
     initialValue: null,
   });
+  /** `/practice?placement=de-a1`: the placement test of that line (from the first-run flow). */
+  private readonly placement = toSignal(
+    this.route.queryParamMap.pipe(map((p) => p.get('placement'))),
+    { initialValue: null },
+  );
+
+  /** A placement test's stand-in station has no name; the header says what it is instead. */
+  protected readonly stationName = computed(() => {
+    const session = this.store.session();
+    return session?.kind === 'placement'
+      ? $localize`:@@practice.placement.name:Placement test`
+      : (session?.station.name ?? '');
+  });
 
   /** The language being learned, from the course id (`de-a1` → `de`). */
   protected readonly lang = computed(
@@ -278,7 +300,10 @@ export class PracticePage {
     // A new station (including "Next station" on the result screen) starts a new session.
     effect(() => {
       const id = this.stationId();
-      untracked(() => void this.store.start(id));
+      const placement = this.placement();
+      untracked(() =>
+        placement && !id ? void this.store.startPlacement(placement) : void this.store.start(id),
+      );
     });
 
     // The Practice tab with no line to practise on: pick one first.
@@ -316,7 +341,9 @@ export class PracticePage {
   }
 
   protected restart(stationId: string | null = this.stationId()): void {
-    void this.store.start(stationId);
+    const placement = this.placement();
+    if (placement && !stationId) void this.store.startPlacement(placement);
+    else void this.store.start(stationId);
   }
 
   /** × in the header: mid-session it asks first, since leaving drops the answers. */

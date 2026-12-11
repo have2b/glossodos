@@ -16,9 +16,10 @@ use uuid::Uuid;
 
 use crate::{
     building,
-    events::{ExamFinished, LessonCompleted},
+    events::{ExamFinished, LessonCompleted, PlacementFinished},
     grading::{self, Response},
     peers::{CatalogStation, Exercise, Peers},
+    placement::{self, Placement},
 };
 
 /// Running XP shown during a session, per correct answer (the final XP is the station's).
@@ -35,7 +36,7 @@ const STALE_AFTER: chrono::TimeDelta = chrono::TimeDelta::hours(24);
 #[serde(rename_all = "camelCase")]
 pub struct SessionView {
     pub id: Uuid,
-    /// `lesson` or `exam`.
+    /// `lesson`, `exam` or `placement`.
     pub kind: String,
     /// `active`, `finished` or `abandoned`.
     pub status: String,
@@ -105,8 +106,11 @@ pub struct SessionResult {
     pub duration_sec: i64,
     /// Exams only.
     pub passed: Option<bool>,
-    /// The stop after this one; none after a failed exam or at the end of the line.
+    /// The stop after this one; none after a failed exam or at the end of the line. After a
+    /// placement test, the station the learner now starts at.
     pub next_station: Option<StationRef>,
+    /// Placement tests only: where the learner starts.
+    pub placement: Option<Placement>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema, PartialEq)]
@@ -133,6 +137,7 @@ struct SessionRow {
     xp: Option<i32>,
     passed: Option<bool>,
     next_station: Option<Json<StationRef>>,
+    placement: Option<Json<Placement>>,
 }
 
 #[derive(Debug, FromRow)]
@@ -167,13 +172,13 @@ async fn session_row(
     let query = if for_update {
         sqlx::query_as(
             "SELECT id, kind, status, station, language, total, started_at, finished_at, correct, xp,
-                    passed, next_station
+                    passed, next_station, placement
              FROM sessions WHERE id = $1 AND user_id = $2 FOR UPDATE",
         )
     } else {
         sqlx::query_as(
             "SELECT id, kind, status, station, language, total, started_at, finished_at, correct, xp,
-                    passed, next_station
+                    passed, next_station, placement
              FROM sessions WHERE id = $1 AND user_id = $2",
         )
     };
@@ -245,6 +250,7 @@ fn stored_result(row: &SessionRow) -> Option<SessionResult> {
         duration_sec: (finished_at - row.started_at).num_seconds(),
         passed: row.passed,
         next_station: row.next_station.as_ref().map(|n| n.0.clone()),
+        placement: row.placement.as_ref().map(|p| p.0.clone()),
     })
 }
 
@@ -338,6 +344,85 @@ pub async fn start(
     load(pool, user, id).await
 }
 
+/// Starts a placement test for `course`, or resumes the running one. Only a learner enrolled in the
+/// course who hasn't left its first station yet may take it.
+pub async fn start_placement(
+    pool: &PgPool,
+    peers: &Peers,
+    user: Uuid,
+    course: &str,
+    language: &str,
+) -> Result<SessionView, Problem> {
+    let station_id = placement::station_id(course);
+    if let Some(view) = resume_active(pool, user, &station_id).await? {
+        return Ok(view);
+    }
+
+    let outline = peers.outline(course).await?.ok_or_else(|| {
+        problem(
+            StatusCode::NOT_FOUND,
+            "unknown-course",
+            format!("There is no course {course}."),
+        )
+    })?;
+    let zones = placement::zones(&outline);
+    let Some((_, first)) = zones.first() else {
+        return Err(problem(
+            StatusCode::CONFLICT,
+            "no-exercises",
+            format!("{course} has no stations yet."),
+        ));
+    };
+    let access = peers.access(user, first).await?;
+    if !access.allowed || access.reason != "now" {
+        let code = if access.reason == "not-enrolled" {
+            "not-enrolled"
+        } else {
+            "placement-closed"
+        };
+        return Err(problem(
+            StatusCode::FORBIDDEN,
+            code,
+            "A placement test is only for learners at the start of the line.",
+        ));
+    }
+
+    let listening = crate::prefs::listening_on(pool, user).await?;
+    let mut pools = Vec::with_capacity(zones.len());
+    for (zone, _) in &zones {
+        let exercises = peers.zone_exercises(zone, language).await?;
+        let exercises = if listening {
+            exercises
+        } else {
+            building::without_sound(exercises)
+        };
+        pools.push((zone.clone(), exercises));
+    }
+    let id = Uuid::now_v7();
+    let questions = placement::pick(pools, &mut building::rng_for(id));
+    if questions.is_empty() {
+        return Err(problem(
+            StatusCode::CONFLICT,
+            "no-exercises",
+            format!("{course} has no exercises yet."),
+        ));
+    }
+
+    let station = placement::station(course, questions.len());
+    match insert(pool, id, user, &station, language, &questions).await {
+        Ok(()) => {}
+        Err(sqlx::Error::Database(e)) if e.is_unique_violation() => {
+            if let Some(view) = resume_active(pool, user, &station_id).await? {
+                return Ok(view);
+            }
+            return Err(Problem::internal());
+        }
+        Err(e) => return Err(e.into()),
+    }
+    tracing::info!(session = %id, course, questions = questions.len(), "placement started");
+    load(pool, user, id).await
+}
+
 /// The running session at this station, if any (one stale for a day is abandoned instead).
 async fn resume_active(
     pool: &PgPool,
@@ -385,7 +470,10 @@ async fn insert(
     .bind(&station.course_id)
     .bind(&station.id)
     .bind(&station.zone_id)
-    .bind(if station.is_exam() { "exam" } else { "lesson" })
+    .bind(match station.kind.as_str() {
+        "exam" | "placement" => station.kind.as_str(),
+        _ => "lesson",
+    })
     .bind(Json(station))
     .bind(language)
     .bind(questions.len() as i32)
@@ -534,7 +622,24 @@ pub async fn finish(
 
     let station = &row.station.0;
     let score = Score::of(station, &items);
-    let next_station = if score.passed != Some(false) {
+    let placed = (row.kind == "placement")
+        .then(|| {
+            let answers: Vec<(String, bool)> = items
+                .iter()
+                .filter_map(|i| Some((i.snapshot.zone_id.clone()?, i.correct == Some(true))))
+                .collect();
+            placement::place(&answers)
+        })
+        .flatten();
+    let next_station = if let Some(placed) = &placed {
+        zone_start(
+            peers,
+            &station.course_id,
+            &placed.start_zone_id,
+            &row.language,
+        )
+        .await
+    } else if score.passed != Some(false) {
         next_station(peers, station, &row.language).await
     } else {
         None
@@ -549,7 +654,7 @@ pub async fn finish(
     }
     let finished_at: DateTime<Utc> = sqlx::query_scalar(
         "UPDATE sessions SET status = 'finished', finished_at = now(), correct = $2, xp = $3,
-             passed = $4, next_station = $5
+             passed = $4, next_station = $5, placement = $6
          WHERE id = $1 RETURNING finished_at",
     )
     .bind(id)
@@ -557,12 +662,30 @@ pub async fn finish(
     .bind(score.xp)
     .bind(score.passed)
     .bind(next_station.as_ref().map(Json))
+    .bind(placed.as_ref().map(Json))
     .fetch_one(&mut *tx)
     .await?;
 
     let duration_sec = (finished_at - row.started_at).num_seconds();
     let local_time = local_time(finished_at, utc_offset_minutes);
-    if station.is_exam() {
+    if row.kind == "placement" {
+        // Nothing asked (impossible: starting needs questions) moves nobody.
+        if let Some(placed) = &placed {
+            let data = PlacementFinished {
+                user_id: user,
+                session_id: id,
+                course_id: station.course_id.clone(),
+                start_zone_id: placed.start_zone_id.clone(),
+                start_zone_number: placed.start_zone_number,
+                zones_passed: placed.zones_passed,
+                zone_scores: placed.zone_scores.clone(),
+                correct: score.correct,
+                total: score.total,
+            };
+            let envelope = events::Envelope::new(PlacementFinished::KIND, 1, data, Some(user));
+            events::add_to_outbox(&mut tx, &envelope).await?;
+        }
+    } else if station.is_exam() {
         let data = ExamFinished {
             user_id: user,
             session_id: id,
@@ -608,6 +731,7 @@ pub async fn finish(
         duration_sec,
         passed: score.passed,
         next_station,
+        placement: placed,
     })
 }
 
@@ -661,6 +785,31 @@ async fn next_station(
     // The result screen can do without it; finishing must not fail because catalog is slow.
     lookup.await.unwrap_or_else(|error| {
         tracing::warn!(%error, "next station unknown");
+        None
+    })
+}
+
+/// The first station of `zone`, for a placement's result screen (none if catalog doesn't answer).
+async fn zone_start(peers: &Peers, course: &str, zone: &str, language: &str) -> Option<StationRef> {
+    let lookup = async {
+        let Some(outline) = peers.outline(course).await? else {
+            return Ok(None);
+        };
+        let Some((_, first)) = placement::zones(&outline)
+            .into_iter()
+            .find(|(z, _)| z == zone)
+        else {
+            return Ok(None);
+        };
+        Ok::<_, crate::peers::PeerError>(peers.station(&first, language).await?.map(|s| {
+            StationRef {
+                id: s.id,
+                name: s.title,
+            }
+        }))
+    };
+    lookup.await.unwrap_or_else(|error| {
+        tracing::warn!(%error, "placement start station unknown");
         None
     })
 }
@@ -764,6 +913,7 @@ mod tests {
                     tokens: None,
                 },
                 note: None,
+                zone_id: None,
             }),
             response: Some(Json(Response::Choice {
                 choice: if correct { 0 } else { 1 },
@@ -828,6 +978,7 @@ mod tests {
             xp: None,
             passed: None,
             next_station: None,
+            placement: None,
         };
         let mut open = item("reading", false);
         open.correct = None;

@@ -21,7 +21,8 @@ export type PracticePhase =
   'loading' | 'answering' | 'checking' | 'checked' | 'finishing' | 'finished' | 'error';
 
 /** Why the session can't go on. */
-export type PracticeProblem = 'locked' | 'not-enrolled' | 'unknown-station' | 'no-line' | 'failed';
+export type PracticeProblem =
+  'locked' | 'not-enrolled' | 'unknown-station' | 'no-line' | 'placement-closed' | 'failed';
 
 /**
  * One practice session as a signal state machine. Provided by the Practice page, so each visit
@@ -71,6 +72,16 @@ export class PracticeStore {
         return;
       }
       this.adopt(await firstValueFrom(this.api.start(id)));
+    } catch (error) {
+      this.fail(problemOf(error));
+    }
+  }
+
+  /** Starts (or resumes) the placement test of `courseId`. */
+  async startPlacement(courseId: string): Promise<void> {
+    this.reset();
+    try {
+      this.adopt(await firstValueFrom(this.api.placement(courseId)));
     } catch (error) {
       this.fail(problemOf(error));
     }
@@ -218,6 +229,7 @@ function problemOf(error: unknown): PracticeProblem {
   if (error instanceof ApiError) {
     if (error.code === 'locked') return 'locked';
     if (error.code === 'not-enrolled') return 'not-enrolled';
+    if (error.code === 'placement-closed') return 'placement-closed';
     if (error.code === 'unknown-station' || error.code === 'unknown-session') {
       return 'unknown-station';
     }

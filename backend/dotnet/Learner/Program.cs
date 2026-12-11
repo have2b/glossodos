@@ -22,7 +22,8 @@ builder.Services.AddEventConsumer<LearnerDbContext>("identity", "learner")
 builder.Services.AddScoped<LineProgress>();
 builder.Services.AddEventConsumer<LearnerDbContext>("practice", "learner")
     .Handle<LessonCompleted, LessonCompletedHandler>()
-    .Handle<ExamFinished, ExamFinishedHandler>();
+    .Handle<ExamFinished, ExamFinishedHandler>()
+    .Handle<PlacementFinished, PlacementFinishedHandler>();
 builder.AddJwtAuthentication();
 builder.Services.AddOpenApi();
 builder.Services.AddSingleton(TimeProvider.System);
@@ -52,9 +53,28 @@ app.MapGet("/", () => "Hello from Learner").RequireAuthorization();
 app.MapGet("/me", async (ClaimsPrincipal user, LearnerDbContext db, CancellationToken ct) =>
     Guid.TryParse(user.FindFirstValue("sub"), out var id)
         && await db.Learners.AsNoTracking().FirstOrDefaultAsync(l => l.UserId == id, ct) is { } learner
-        ? Results.Ok(new LearnerResponse(learner.UserId, learner.PassNumber, learner.DisplayName, learner.NativeLanguage, learner.UiLanguage, learner.CreatedAt))
+        ? Results.Ok(new LearnerResponse(
+            learner.UserId, learner.PassNumber, learner.DisplayName, learner.NativeLanguage, learner.UiLanguage, learner.CreatedAt,
+            learner.OnboardedAt is not null))
         : Results.NotFound())
     .RequireAuthorization();
+
+// The first-run flow is done (or skipped): the app stops sending the learner to /welcome. Idempotent.
+app.MapPost("/me/onboarding", async (ClaimsPrincipal user, LearnerDbContext db, TimeProvider time, CancellationToken ct) =>
+{
+    if (!Guid.TryParse(user.FindFirstValue("sub"), out var id)
+        || await db.Learners.FirstOrDefaultAsync(l => l.UserId == id, ct) is not { } learner)
+    {
+        return Results.Problem(
+            statusCode: StatusCodes.Status404NotFound,
+            detail: "No learner for this account yet.",
+            extensions: new Dictionary<string, object?> { ["code"] = "no-learner" });
+    }
+
+    learner.OnboardedAt ??= time.GetUtcNow();
+    await db.SaveChangesAsync(ct);
+    return Results.NoContent();
+}).RequireAuthorization().WithName("FinishOnboarding");
 
 app.MapEnrollmentEndpoints();
 app.MapSettingsEndpoints();
@@ -74,4 +94,5 @@ await app.RunAsync();
 
 internal sealed record PingRequest(string? Message);
 
-internal sealed record LearnerResponse(Guid UserId, string PassNumber, string DisplayName, string NativeLanguage, string UiLanguage, DateTimeOffset Since);
+internal sealed record LearnerResponse(
+    Guid UserId, string PassNumber, string DisplayName, string NativeLanguage, string UiLanguage, DateTimeOffset Since, bool Onboarded);

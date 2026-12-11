@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard, guestGuard } from './core/auth/auth.guards';
+import { onboardedGuard } from './core/onboarding/onboarding.guard';
 
 // Titles show in the browser tab and the top bar (see PageTitleStrategy).
 const titles = {
@@ -12,6 +13,7 @@ const titles = {
   practice: $localize`:@@route.title.practice:Practice`,
   progress: $localize`:@@route.title.progress:Progress`,
   profile: $localize`:@@route.title.profile:Profile`,
+  welcome: $localize`:@@route.title.welcome:Welcome aboard`,
 };
 
 const linesPage = () => import('./features/lines/lines-page').then((m) => m.LinesPage);
@@ -42,9 +44,17 @@ export const routes: Routes = [
         (m) => m.ResetPassword,
       ),
   },
+  // The first-run flow, full screen like sign-in: language, line, goal and where to start.
+  {
+    path: 'welcome',
+    title: titles.welcome,
+    canMatch: [authGuard],
+    loadComponent: () => import('./features/welcome/welcome-page').then((m) => m.WelcomePage),
+  },
   {
     path: '',
     canMatch: [authGuard],
+    canActivate: [onboardedGuard],
     loadComponent: () => import('./layout/app-shell/app-shell').then((m) => m.AppShell),
     children: [
       {

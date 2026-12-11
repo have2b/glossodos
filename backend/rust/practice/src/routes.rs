@@ -27,6 +27,7 @@ pub struct AppState {
 pub fn router(state: AppState) -> Router {
     Router::new()
         .route("/sessions", post(start))
+        .route("/placements", post(start_placement))
         .route("/sessions/{id}", get(load))
         .route("/sessions/{id}/items/{n}/answer", post(answer))
         .route("/sessions/{id}/items/{n}/skip", post(skip))
@@ -46,9 +47,11 @@ pub fn openapi() -> Router {
 #[derive(OpenApi)]
 #[openapi(
     info(title = "Glossodos practice", version = "v1"),
-    paths(start, load, answer, skip, finish, abandon),
+    paths(start, start_placement, load, answer, skip, finish, abandon),
     components(schemas(
         StartRequest,
+        PlacementRequest,
+        crate::placement::Placement,
         FinishRequest,
         Response,
         SessionView,
@@ -90,6 +93,34 @@ async fn start(
         &state.peers,
         user.id,
         &body.station_id,
+        &language,
+    )
+    .await
+    .map(Json)
+}
+
+#[derive(Debug, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct PlacementRequest {
+    course_id: String,
+}
+
+/// Starts a placement test for a course the learner just enrolled in, or resumes it. Answer,
+/// skip, finish and abandon it like any session; finishing places the learner on the line.
+#[utoipa::path(post, path = "/placements", request_body = PlacementRequest,
+    responses((status = 200, body = SessionView), (status = 403, description = "not-enrolled or placement-closed (already past the first station)"), (status = 404, description = "unknown-course")))]
+async fn start_placement(
+    user: AuthUser,
+    headers: HeaderMap,
+    State(state): State<AppState>,
+    Json(body): Json<PlacementRequest>,
+) -> Result<Json<SessionView>, Problem> {
+    let language = language(&headers, &user);
+    sessions::start_placement(
+        &state.pool,
+        &state.peers,
+        user.id,
+        &body.course_id,
         &language,
     )
     .await
@@ -209,6 +240,7 @@ mod tests {
             "/sessions/{id}/items/{n}/skip",
             "/sessions/{id}/finish",
             "/sessions/{id}/abandon",
+            "/placements",
         ] {
             assert!(paths.contains_key(path), "{path}");
         }

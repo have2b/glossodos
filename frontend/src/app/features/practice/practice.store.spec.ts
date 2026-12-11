@@ -24,6 +24,10 @@ class FakeApi {
     this.calls.push(`start ${id}`);
     return this.startWith();
   }
+  placement(course: string) {
+    this.calls.push(`placement ${course}`);
+    return this.startWith();
+  }
   load(id: string) {
     this.calls.push(`load ${id}`);
     return of(this.session);
@@ -210,3 +214,36 @@ describe('PracticeStore', () => {
 function answered(count: number): AnswerResult[] {
   return PRACTICE_KEYS_FIXTURE.slice(0, count).map((k) => k.result);
 }
+
+describe('PracticeStore placement tests', () => {
+  let api: FakeApi;
+  let store: PracticeStore;
+
+  beforeEach(() => {
+    api = new FakeApi();
+    TestBed.configureTestingModule({
+      providers: [PracticeStore, { provide: PracticeService, useValue: api }],
+    });
+    store = TestBed.inject(PracticeStore);
+  });
+
+  it('starts one like any session', async () => {
+    api.session = { ...PRACTICE_SESSION_FIXTURE, kind: 'placement' };
+
+    await store.startPlacement('de-a1');
+
+    expect(api.calls).toEqual(['placement de-a1']);
+    expect(store.phase()).toBe('answering');
+    expect(store.session()?.kind).toBe('placement');
+  });
+
+  it('says when it is closed', async () => {
+    api.startWith = () =>
+      throwError(() => new ApiError('forbidden', 403, 'no', 'placement-closed'));
+
+    await store.startPlacement('de-a1');
+
+    expect(store.phase()).toBe('error');
+    expect(store.problem()).toBe('placement-closed');
+  });
+});
