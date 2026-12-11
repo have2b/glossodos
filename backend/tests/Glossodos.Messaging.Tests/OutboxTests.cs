@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Diagnostics.Metrics;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -111,5 +112,64 @@ public sealed class OutboxTests : IDisposable
         row = Assert.Single(await RowsAsync());
         Assert.NotNull(row.SentAt);
         Assert.Null(row.LastError);
+    }
+
+    [Fact]
+    public async Task PublishedEventsAreCountedBySubject()
+    {
+        var counted = new List<(long Value, string? Subject)>();
+        using var listener = new MeterListener
+        {
+            InstrumentPublished = (instrument, l) =>
+            {
+                if (instrument.Meter.Name == MessagingTelemetry.Name && instrument.Name == "glossodos.events.published")
+                {
+                    l.EnableMeasurementEvents(instrument);
+                }
+            },
+        };
+        listener.SetMeasurementEventCallback<long>((_, value, tags, _) =>
+        {
+            foreach (var tag in tags)
+            {
+                if (tag.Key == "subject" && tag.Value is "glossodos.learner.test.v2")
+                {
+                    lock (counted)
+                    {
+                        counted.Add((value, (string)tag.Value));
+                    }
+                }
+            }
+        });
+        listener.Start();
+        await AddAsync("one");
+        await AddAsync("two");
+        await AddAsync("three");
+        _publisher.FailWith = new InvalidOperationException("nats down");
+        await _relay.RelayBatchAsync(TestContext.Current.CancellationToken);
+        _publisher.FailWith = null;
+
+        await _relay.RelayBatchAsync(TestContext.Current.CancellationToken);
+
+        // Failed attempts are not counted, only what reached NATS.
+        Assert.Equal(3, counted.Sum(c => c.Value));
+    }
+
+    [Fact]
+    public async Task TheSampleCountsUnsentRowsAndTheOldestWait()
+    {
+        var empty = await _relay.SampleAsync(TestContext.Current.CancellationToken);
+        Assert.Equal(new OutboxSample("learner", 0, TimeSpan.Zero), empty);
+
+        await AddAsync("one");
+        await AddAsync("two");
+        var sample = await _relay.SampleAsync(TestContext.Current.CancellationToken);
+
+        Assert.Equal("learner", sample.Service);
+        Assert.Equal(2, sample.Pending);
+        Assert.InRange(sample.OldestAge, TimeSpan.Zero, TimeSpan.FromMinutes(1));
+
+        await _relay.RelayBatchAsync(TestContext.Current.CancellationToken);
+        Assert.Equal(0, (await _relay.SampleAsync(TestContext.Current.CancellationToken)).Pending);
     }
 }

@@ -11,6 +11,9 @@
 
 use std::{future::Future, time::Duration};
 
+mod metrics;
+pub use metrics::{OutboxSample, Outcome, SAMPLE_EVERY};
+
 use async_nats::{
     HeaderMap,
     jetstream::{self, AckKind, consumer::pull, message::PublishMessage, stream},
@@ -121,9 +124,18 @@ pub async fn run_outbox_relay(
     poll: Duration,
 ) {
     ensure_stream(&js, &service).await;
+    metrics::init();
     let mut failures = 0u32;
     let mut last_prune: Option<std::time::Instant> = None;
+    let mut last_sample: Option<std::time::Instant> = None;
     loop {
+        if last_sample.is_none_or(|at| at.elapsed() >= SAMPLE_EVERY) {
+            match sample_outbox(&pool).await {
+                Ok(sample) => metrics::record_outbox(&service, sample),
+                Err(error) => tracing::warn!(%error, "counting unsent outbox rows failed"),
+            }
+            last_sample = Some(std::time::Instant::now());
+        }
         if last_prune.is_none_or(|at| at.elapsed() >= PRUNE_EVERY) {
             match prune_outbox(&pool, OUTBOX_KEEP).await {
                 Ok(0) => {}
@@ -205,6 +217,20 @@ struct OutboxRow {
     traceparent: Option<String>,
 }
 
+/// Counts unsent rows and how long the oldest has waited (for the outbox gauges).
+pub async fn sample_outbox(pool: &PgPool) -> Result<OutboxSample, sqlx::Error> {
+    let (pending, oldest_age_secs): (i64, f64) = sqlx::query_as(
+        "SELECT count(*), COALESCE(EXTRACT(EPOCH FROM now() - min(created_at)), 0)::float8
+         FROM outbox_messages WHERE sent_at IS NULL",
+    )
+    .fetch_one(pool)
+    .await?;
+    Ok(OutboxSample {
+        pending,
+        oldest_age_secs: oldest_age_secs.max(0.0),
+    })
+}
+
 /// Publishes one batch (locked with `FOR UPDATE SKIP LOCKED`, so several instances can run).
 pub async fn relay_batch(
     pool: &PgPool,
@@ -260,6 +286,7 @@ pub async fn relay_batch(
                 .execute(&mut *tx)
                 .await?;
                 sent += 1;
+                metrics::published(&row.subject);
             }
             Err(error) => {
                 tracing::warn!(id = %row.id, subject = %row.subject, error = %format!("{error:#}"), "publish failed");
@@ -293,7 +320,11 @@ pub async fn mark_processed(
     .bind(kind)
     .execute(conn)
     .await?;
-    Ok(result.rows_affected() == 1)
+    let first = result.rows_affected() == 1;
+    if !first {
+        metrics::mark_duplicate();
+    }
+    Ok(first)
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -381,6 +412,25 @@ async fn dead_letter(
     Ok(())
 }
 
+/// Asks JetStream every [`SAMPLE_EVERY`] how many messages wait for `durable` (its lag).
+async fn sample_lag(mut consumer: jetstream::consumer::Consumer<pull::Config>, durable: String) {
+    loop {
+        if let Ok(info) = consumer.info().await {
+            metrics::record_consumer_pending(&durable, info.num_pending);
+        }
+        tokio::time::sleep(SAMPLE_EVERY).await;
+    }
+}
+
+/// Stops the lag sampler when `consume` returns.
+struct SampleLag(tokio::task::JoinHandle<()>);
+
+impl Drop for SampleLag {
+    fn drop(&mut self) {
+        self.0.abort();
+    }
+}
+
 /// Consumes `stream` with the durable consumer `durable`, calling `handler` for each event inside
 /// a span that continues the producer's trace. Acks on success; on failure, asks for redelivery
 /// after a growing delay ([`after_failure`]), and after [`MAX_DELIVERIES`] (or at once for a message
@@ -416,6 +466,11 @@ where
         )
         .await?;
     ensure_dead_letter_stream(&js).await;
+    metrics::init();
+    let _lag = SampleLag(tokio::spawn(sample_lag(
+        consumer.clone(),
+        durable.to_owned(),
+    )));
     tracing::info!(stream, durable, "consuming");
 
     let mut messages = consumer.messages().await?;
@@ -445,6 +500,8 @@ where
 
         let envelope: Result<Envelope, _> = serde_json::from_slice(&message.payload);
         let delivered = message.info().map(|i| i.delivered).unwrap_or(1);
+        let started = std::time::Instant::now();
+        let mut duplicate = false;
         let failure = match envelope {
             // Redelivering a message that isn't an envelope can never succeed.
             Err(error) => Some((
@@ -453,12 +510,21 @@ where
             )),
             Ok(envelope) => {
                 span.record("messaging.message.id", tracing::field::display(envelope.id));
-                match handler(envelope).instrument(span.clone()).await {
+                let (result, seen) =
+                    metrics::watching_duplicates(handler(envelope).instrument(span.clone())).await;
+                duplicate = seen;
+                match result {
                     Ok(()) => None,
                     Err(error) => Some((after_failure(delivered), format!("{error:#}"))),
                 }
             }
         };
+        let outcome = match (&failure, duplicate) {
+            (Some(_), _) => Outcome::Error,
+            (None, true) => Outcome::Duplicate,
+            (None, false) => Outcome::Ok,
+        };
+        metrics::consumed(&subject, started, outcome);
 
         let ack = match failure {
             None => message.ack().await,
@@ -482,7 +548,10 @@ where
                     )
                 });
                 match dead_letter(&js, durable, &message, delivered, &error).await {
-                    Ok(()) => message.ack_with(AckKind::Term).await,
+                    Ok(()) => {
+                        metrics::dead_lettered(&subject, durable);
+                        message.ack_with(AckKind::Term).await
+                    }
                     // Keep it rather than lose it; try again later.
                     Err(dlq_error) => {
                         tracing::warn!(error = %format!("{dlq_error:#}"), "dead-lettering failed");
@@ -661,6 +730,52 @@ mod tests {
         let mut conn = pool.acquire().await.unwrap();
         assert!(mark_processed(&mut conn, id, "learner.ping").await.unwrap());
         assert!(!mark_processed(&mut conn, id, "learner.ping").await.unwrap());
+    }
+
+    #[sqlx::test(migrations = "../progress/migrations")]
+    #[ignore = "needs Postgres (DATABASE_URL); CI runs it with --include-ignored"]
+    async fn a_redelivered_event_is_counted_as_a_duplicate(pool: PgPool) {
+        let id = Uuid::now_v7();
+        let handle = || async {
+            let mut conn = pool.acquire().await.unwrap();
+            mark_processed(&mut conn, id, "learner.ping").await.unwrap()
+        };
+        assert_eq!(metrics::watching_duplicates(handle()).await, (true, false));
+        assert_eq!(metrics::watching_duplicates(handle()).await, (false, true));
+    }
+
+    #[sqlx::test(migrations = "../progress/migrations")]
+    #[ignore = "needs Postgres (DATABASE_URL); CI runs it with --include-ignored"]
+    async fn the_outbox_sample_counts_unsent_rows(pool: PgPool) {
+        let empty = sample_outbox(&pool).await.unwrap();
+        assert_eq!(
+            empty,
+            OutboxSample {
+                pending: 0,
+                oldest_age_secs: 0.0
+            }
+        );
+
+        // Sent long ago, waiting for 2 minutes, waiting for 1 minute.
+        for (age, sent) in [(600, true), (120, false), (60, false)] {
+            sqlx::query(
+                "INSERT INTO outbox_messages (id, subject, type, version, payload, created_at, sent_at)
+                 VALUES ($1, 's', 't', 1, '{}', now() - make_interval(secs => $2),
+                         CASE WHEN $3 THEN now() END)",
+            )
+            .bind(Uuid::now_v7())
+            .bind(f64::from(age))
+            .bind(sent)
+            .execute(&pool)
+            .await
+            .unwrap();
+        }
+        let sample = sample_outbox(&pool).await.unwrap();
+        assert_eq!(sample.pending, 2);
+        assert!(
+            (119.0..180.0).contains(&sample.oldest_age_secs),
+            "{sample:?}"
+        );
     }
 
     #[sqlx::test(migrations = "../progress/migrations")]

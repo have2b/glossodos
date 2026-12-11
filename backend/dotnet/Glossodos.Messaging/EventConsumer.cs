@@ -30,6 +30,7 @@ public sealed partial class EventConsumer<TDbContext>(
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         var stream = Subjects.StreamFor(subscription.Producer);
+        _ = SamplePendingAsync(stream, stoppingToken);
         while (!stoppingToken.IsCancellationRequested)
         {
             try
@@ -71,6 +72,8 @@ public sealed partial class EventConsumer<TDbContext>(
         activity?.SetTag("messaging.consumer.group.name", subscription.Durable);
 
         var delivered = (long)(message.Metadata?.NumDelivered ?? 1);
+        var subject = MessagingTelemetry.Tag("subject", message.Subject);
+        var started = time.GetTimestamp();
         TimeSpan? retryAfter;
         string error;
         try
@@ -80,6 +83,7 @@ public sealed partial class EventConsumer<TDbContext>(
 
             var result = await dispatcher.DispatchAsync(subscription, envelope, ct);
             activity?.SetTag("glossodos.dispatch", result.ToString());
+            Measure(subject, started, result == DispatchResult.Duplicate ? "duplicate" : "ok");
             await message.AckAsync(cancellationToken: ct);
             return;
         }
@@ -99,6 +103,7 @@ public sealed partial class EventConsumer<TDbContext>(
             error = ex.Message;
         }
 
+        Measure(subject, started, "error");
         if (retryAfter is { } delay)
         {
             await message.NakAsync(new AckOpts { NakDelay = delay }, ct);
@@ -108,6 +113,7 @@ public sealed partial class EventConsumer<TDbContext>(
         try
         {
             await DeadLetterAsync(message, delivered, error, ct);
+            MessagingTelemetry.DeadLettered.Add(1, subject, MessagingTelemetry.Tag("consumer", subscription.Durable));
             LogDeadLettered(message.Subject, delivered);
             await message.AckTerminateAsync(cancellationToken: ct);
         }
@@ -116,6 +122,38 @@ public sealed partial class EventConsumer<TDbContext>(
             // Keep it rather than lose it; try again later.
             LogDeadLetterFailed(ex, message.Subject);
             await message.NakAsync(new AckOpts { NakDelay = RetryPolicy.LongestDelay }, ct);
+        }
+    }
+
+    private void Measure(KeyValuePair<string, object?> subject, long started, string result)
+    {
+        MessagingTelemetry.ConsumeDuration.Record(time.GetElapsedTime(started).TotalSeconds, subject);
+        MessagingTelemetry.Consumed.Add(1, subject, MessagingTelemetry.Tag("result", result));
+    }
+
+    /// <summary>Every 30 s, asks JetStream how many messages wait for this consumer (its lag).</summary>
+    private async Task SamplePendingAsync(string stream, CancellationToken ct)
+    {
+        while (!ct.IsCancellationRequested)
+        {
+            try
+            {
+                var consumer = await js.GetConsumerAsync(stream, subscription.Durable, ct);
+                MessagingTelemetry.RecordConsumerPending(subscription.Durable, (long)consumer.Info.NumPending);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                // Not created yet, or NATS is away: the consume loop logs that already.
+            }
+
+            try
+            {
+                await Task.Delay(MessagingTelemetry.SampleEvery, time, ct);
+            }
+            catch (OperationCanceledException)
+            {
+                return;
+            }
         }
     }
 

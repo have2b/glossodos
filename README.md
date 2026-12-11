@@ -326,7 +326,16 @@ practice, review and gateway:
 `service.version` is set from `RENDER_GIT_COMMIT`, which Render provides. Metrics are exported every
 60 s (`OTEL_METRIC_EXPORT_INTERVAL`, in ms). The Rust services record `http.server.request.duration`
 with the same names, units and buckets as ASP.NET Core, so one query covers both languages. They
-also record `db.client.connection.count` for their Postgres pool.
+also record `db.client.connection.count` for their Postgres pool. Messaging metrics share their
+names across both languages:
+
+- `glossodos.events.published`, `glossodos.events.consumed` (with `result` = `ok`, `error` or
+  `duplicate`) and `glossodos.events.dead_lettered`;
+- `glossodos.events.consume.duration`;
+- `glossodos.outbox.pending` and `glossodos.outbox.oldest_age`;
+- `glossodos.consumer.pending`, the JetStream backlog of each durable consumer.
+
+The gauges are sampled every 30 s.
 
 ### Checks after a deploy and dependency audits
 

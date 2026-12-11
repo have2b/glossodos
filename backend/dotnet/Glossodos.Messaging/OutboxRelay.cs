@@ -40,6 +40,7 @@ public sealed partial class OutboxRelay<TDbContext>(
 
         var failures = 0;
         var nextPrune = time.GetUtcNow();
+        var nextSample = time.GetUtcNow();
         while (!stoppingToken.IsCancellationRequested)
         {
             var result = new RelayResult(0, 0);
@@ -51,6 +52,19 @@ public sealed partial class OutboxRelay<TDbContext>(
             {
                 LogRelayFailed(ex);
                 result = new RelayResult(0, 1);
+            }
+
+            if (time.GetUtcNow() >= nextSample)
+            {
+                nextSample = time.GetUtcNow() + MessagingTelemetry.SampleEvery;
+                try
+                {
+                    MessagingTelemetry.RecordOutbox(await SampleAsync(stoppingToken));
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    LogSampleFailed(ex);
+                }
             }
 
             if (time.GetUtcNow() >= nextPrune)
@@ -99,6 +113,21 @@ public sealed partial class OutboxRelay<TDbContext>(
             return await db.Set<OutboxMessage>()
                 .Where(m => m.SentAt != null && m.SentAt < cutoff)
                 .ExecuteDeleteAsync(ct);
+        }
+    }
+
+    /// <summary>Counts unsent rows and how long the oldest has waited (for the outbox gauges).</summary>
+    public async Task<OutboxSample> SampleAsync(CancellationToken ct)
+    {
+        await using var scope = scopes.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<TDbContext>();
+        using (SuppressInstrumentationScope.Begin())
+        {
+            var unsent = db.Set<OutboxMessage>().Where(m => m.SentAt == null);
+            var pending = await unsent.CountAsync(ct);
+            var oldest = pending == 0 ? null : await unsent.MinAsync(m => (DateTimeOffset?)m.CreatedAt, ct);
+            var age = oldest is { } at ? time.GetUtcNow() - at : TimeSpan.Zero;
+            return new OutboxSample(options.Value.Service, pending, age < TimeSpan.Zero ? TimeSpan.Zero : age);
         }
     }
 
@@ -154,6 +183,7 @@ public sealed partial class OutboxRelay<TDbContext>(
                 message.SentAt = time.GetUtcNow();
                 message.LastError = null;
                 sent++;
+                MessagingTelemetry.Published.Add(1, MessagingTelemetry.Tag("subject", message.Subject));
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
@@ -175,6 +205,9 @@ public sealed partial class OutboxRelay<TDbContext>(
 
     [LoggerMessage(Level = LogLevel.Error, Message = "Outbox relay iteration failed")]
     private partial void LogRelayFailed(Exception ex);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Counting unsent outbox rows failed")]
+    private partial void LogSampleFailed(Exception ex);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Pruned {Count} sent outbox rows")]
     private partial void LogPruned(int count);
