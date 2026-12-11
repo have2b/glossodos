@@ -21,6 +21,7 @@
     "auth.error.passkey": "Dieser Passkey hat nicht funktioniert. Versuch es noch einmal oder nimm dein Passwort.",
     "auth.error.resetToken": "Dieser Link ist ungültig oder abgelaufen. Fordere einen neuen an.",
     "auth.error.notAllowed": "Mit diesem Konto kannst du dich gerade nicht anmelden.",
+    "settings.saveFailed": "Diese Einstellung konnte nicht gespeichert werden. Prüfe deine Verbindung und versuch es noch einmal.",
     "theme.label": "Design",
     "theme.system": "System",
     "theme.light": "Hell",
@@ -316,6 +317,7 @@
     "heatmap.less": "Weniger",
     "heatmap.more": "Mehr",
     "languageSwitcher.label": "Sprache",
-    "ui.missingPart": "Dieser Teil konnte gerade nicht geladen werden. Er ist bald zurück."
+    "ui.missingPart": "Dieser Teil konnte gerade nicht geladen werden. Er ist bald zurück.",
+    "ui.toast.dismiss": "Schließen"
   }
 }

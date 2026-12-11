@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { SettingsStore } from '../../core/settings/settings.store';
 import { SideNav } from './side-nav/side-nav';
 import { TabBar } from './tab-bar/tab-bar';
 import { TopBar } from './top-bar/top-bar';
@@ -43,4 +44,9 @@ import { TopBar } from './top-bar/top-bar';
     </div>
   `,
 })
-export class AppShell {}
+export class AppShell {
+  constructor() {
+    // Settings (IPA, sound, time zone) follow the session on every signed-in page.
+    inject(SettingsStore).start();
+  }
+}

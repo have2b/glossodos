@@ -21,6 +21,7 @@
     "auth.error.passkey": "That passkey didn’t work. Try again or use your password.",
     "auth.error.resetToken": "This reset link is invalid or has expired. Ask for a new one.",
     "auth.error.notAllowed": "This account can’t sign in right now.",
+    "settings.saveFailed": "Couldn't save that setting. Check your connection and try again.",
     "theme.label": "Theme",
     "theme.system": "System",
     "theme.light": "Light",
@@ -316,6 +317,7 @@
     "heatmap.less": "Less",
     "heatmap.more": "More",
     "languageSwitcher.label": "Language",
-    "ui.missingPart": "This part couldn't be loaded just now. It will be back soon."
+    "ui.missingPart": "This part couldn't be loaded just now. It will be back soon.",
+    "ui.toast.dismiss": "Dismiss"
   }
 }

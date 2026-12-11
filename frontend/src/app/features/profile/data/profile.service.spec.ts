@@ -7,12 +7,14 @@ describe('ProfileService (fixtures)', () => {
   it('saves changed settings and returns them with the profile', async () => {
     const service = TestBed.inject(ProfileService);
 
-    const saved = await firstValueFrom(service.updateSettings({ dailyGoal: 30, sound: false }));
+    const saved = await firstValueFrom(
+      service.updateSettings({ dailyGoalXp: 30, soundEffects: false }),
+    );
     const profile = await firstValueFrom(service.profile());
 
-    expect(saved).toMatchObject({ dailyGoal: 30, sound: false, newCardsPerDay: 10 });
+    expect(saved).toMatchObject({ dailyGoalXp: 30, soundEffects: false, newCardsPerDay: 10 });
     expect(profile.settings).toEqual(saved);
     // The shared fixture itself stays as the sample has it.
-    expect(PROFILE_FIXTURE.settings.dailyGoal).toBe(50);
+    expect(PROFILE_FIXTURE.settings.dailyGoalXp).toBe(50);
   });
 });

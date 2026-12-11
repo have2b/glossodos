@@ -3,6 +3,7 @@ import { LucideCheck, LucidePlus, LucideVolume2 } from '@lucide/angular';
 import { firstValueFrom } from 'rxjs';
 import type { WordForm, WordOfDay } from '../../../core/api/models';
 import { AudioService } from '../../../core/audio/audio.service';
+import { SettingsStore } from '../../../core/settings/settings.store';
 import { ArticleWord } from '../../../shared/ui/article-word/article-word';
 import { Button } from '../../../shared/ui/button/button';
 import { Card } from '../../../shared/ui/card/card';
@@ -41,7 +42,7 @@ const formLabels: Record<WordForm['kind'], string> = {
               {{ w.word }}
             }
           </p>
-          @if (w.ipa) {
+          @if (showIpa() && w.ipa) {
             <p class="meta mt-0.5" [attr.lang]="lang()">{{ w.ipa }}</p>
           }
           @if (w.translation) {
@@ -112,6 +113,7 @@ export class WordOfDayCard {
   readonly word = input.required<WordOfDay>();
 
   protected readonly audio = inject(AudioService);
+  protected readonly showIpa = inject(SettingsStore).showIpa;
   private readonly review = inject(ReviewService);
 
   protected readonly lang = computed(() => languageOf(this.word().id));

@@ -3,6 +3,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { LucideTriangleAlert } from '@lucide/angular';
 import { catchError, of } from 'rxjs';
 import type { ReviewRating } from '../../core/api/models';
+import { SettingsStore } from '../../core/settings/settings.store';
 import { PageTitleStrategy } from '../../core/title/page-title.strategy';
 import { ShellDataService } from '../../layout/app-shell/shell-data.service';
 import { Button } from '../../shared/ui/button/button';
@@ -106,6 +107,7 @@ import { ReviewStore } from './review.store';
               <app-flashcard
                 animate.enter="animate-slide-in"
                 [card]="card"
+                [showIpa]="showIpa()"
                 [flipped]="store.flipped()"
                 (flip)="store.flip()"
               />
@@ -152,6 +154,7 @@ export class ReviewPage {
   protected readonly store = inject(ReviewStore);
   private readonly shell = inject(ShellDataService);
   protected readonly title = inject(PageTitleStrategy).pageTitle;
+  protected readonly showIpa = inject(SettingsStore).showIpa;
 
   private readonly courses = toSignal(
     inject(LinesService)

@@ -7,6 +7,7 @@ import {
 import express from 'express';
 import { join } from 'node:path';
 import { apiProxy } from './api-proxy';
+import { languageRedirect } from './language-redirect';
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
 
@@ -21,6 +22,11 @@ const gatewayUrl = process.env['GATEWAY_URL'];
 if (gatewayUrl) {
   app.use('/api', apiProxy(gatewayUrl));
 }
+
+/**
+ * `/` goes to the language last used on this device (cookie `glossodos.lang`).
+ */
+app.get('/', languageRedirect);
 
 /**
  * Serve static files from /browser

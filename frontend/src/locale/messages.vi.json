@@ -21,6 +21,7 @@
     "auth.error.passkey": "Passkey không dùng được. Hãy thử lại hoặc dùng mật khẩu.",
     "auth.error.resetToken": "Liên kết đặt lại không hợp lệ hoặc đã hết hạn. Hãy yêu cầu liên kết mới.",
     "auth.error.notAllowed": "Tài khoản này hiện không thể đăng nhập.",
+    "settings.saveFailed": "Không lưu được cài đặt này. Hãy kiểm tra kết nối rồi thử lại.",
     "theme.label": "Giao diện",
     "theme.system": "Theo thiết bị",
     "theme.light": "Sáng",
@@ -316,6 +317,7 @@
     "heatmap.less": "Ít",
     "heatmap.more": "Nhiều",
     "languageSwitcher.label": "Ngôn ngữ",
-    "ui.missingPart": "Phần này tạm thời chưa tải được. Sẽ sớm trở lại."
+    "ui.missingPart": "Phần này tạm thời chưa tải được. Sẽ sớm trở lại.",
+    "ui.toast.dismiss": "Đóng"
   }
 }

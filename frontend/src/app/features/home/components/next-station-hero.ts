@@ -1,7 +1,8 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LucideArrowRight } from '@lucide/angular';
 import type { NextStation } from '../../../core/api/models';
+import { SettingsStore } from '../../../core/settings/settings.store';
 import { Button } from '../../../shared/ui/button/button';
 import { Mascot } from '../../../shared/ui/mascot/mascot';
 import { TransitTrack, type TransitStop } from '../../../shared/ui/transit-track/transit-track';
@@ -28,7 +29,7 @@ import { languageOf } from '../course-language';
         >
           {{ n.station.name }}
         </h2>
-        @if (n.station.ipa) {
+        @if (showIpa() && n.station.ipa) {
           <p class="meta mt-0.5" [attr.lang]="lang()">{{ n.station.ipa }}</p>
         }
         <p class="mt-1 text-rail-muted">{{ n.station.translation }}</p>
@@ -67,6 +68,7 @@ import { languageOf } from '../course-language';
 })
 export class NextStationHero {
   readonly next = input.required<NextStation>();
+  protected readonly showIpa = inject(SettingsStore).showIpa;
 
   protected readonly lang = computed(() => languageOf(this.next().course.id));
 

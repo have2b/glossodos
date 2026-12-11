@@ -12,6 +12,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { LucideTriangleAlert } from '@lucide/angular';
 import { map } from 'rxjs';
 import { AudioService } from '../../core/audio/audio.service';
+import { SoundService } from '../../core/audio/sound.service';
 import { PageTitleStrategy } from '../../core/title/page-title.strategy';
 import { ShellDataService } from '../../layout/app-shell/shell-data.service';
 import { Button } from '../../shared/ui/button/button';
@@ -248,6 +249,7 @@ export class PracticePage {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly audio = inject(AudioService);
+  private readonly sound = inject(SoundService);
   private readonly shell = inject(ShellDataService);
   protected readonly store = inject(PracticeStore);
 
@@ -290,6 +292,12 @@ export class PracticePage {
     // learn of it through events, so the next navigation reads the shell again as well.
     effect(() => {
       if (this.finished()) untracked(() => this.shell.refresh());
+    });
+
+    // A right or wrong answer chimes (when sound effects are on).
+    effect(() => {
+      const feedback = this.store.feedback();
+      if (feedback) untracked(() => this.sound.play(feedback.correct ? 'right' : 'wrong'));
     });
 
     // A listening question plays as it opens.
