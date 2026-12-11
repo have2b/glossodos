@@ -1,4 +1,5 @@
 using Gateway;
+using Gateway.Aggregates;
 using Gateway.Auth;
 using Gateway.Data;
 using Gateway.Lines;
@@ -34,6 +35,8 @@ builder.Services.AddAuthRateLimits();
 PatientResilience(builder.Services.AddHttpClient<IdentityClient>(c => c.BaseAddress = new Uri("https+http://identity/")));
 PatientResilience(builder.Services.AddHttpClient<CatalogApi>(c => c.BaseAddress = new Uri("https+http://catalog/")));
 PatientResilience(builder.Services.AddHttpClient<LearnerApi>(c => c.BaseAddress = new Uri("https+http://learner/")));
+PatientResilience(builder.Services.AddHttpClient<ProgressApi>(c => c.BaseAddress = new Uri("https+http://progress/")));
+PatientResilience(builder.Services.AddHttpClient<ReviewApi>(c => c.BaseAddress = new Uri("https+http://review/")));
 PatientResilience(builder.Services.AddHttpClient(Waker.Client));
 builder.Services.AddSingleton<Waker>();
 
@@ -100,6 +103,7 @@ app.MapPost("/api/wake", (Waker waker, IHostApplicationLifetime life) =>
 
 app.MapAuthEndpoints();
 app.MapLinesEndpoints();
+app.MapAggregateEndpoints();
 app.MapReverseProxy();
 
 await app.RunAsync();

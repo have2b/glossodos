@@ -33,6 +33,7 @@ pub fn router(state: AppState) -> Router {
         .route("/queue", get(queue))
         .route("/summary", get(summary))
         .route("/cards", post(add))
+        .route("/cards/word/{word_id}", get(card_for_word))
         .route("/cards/{id}/review", post(review))
         .with_state(state)
 }
@@ -48,7 +49,7 @@ pub fn openapi() -> Router {
 #[derive(OpenApi)]
 #[openapi(
     info(title = "Glossodos review", version = "v1"),
-    paths(queue, summary, add, review),
+    paths(queue, summary, add, card_for_word, review),
     components(schemas(
         QueueCard,
         Intervals,
@@ -339,6 +340,24 @@ async fn add(
             created: created > 0,
         }),
     ))
+}
+
+/// The learner's card for a word, if it is in their deck (Home's word of the day).
+#[utoipa::path(get, path = "/cards/word/{word_id}",
+    responses((status = 200, body = AddedCard), (status = 404, description = "not in the deck")))]
+async fn card_for_word(
+    State(state): State<AppState>,
+    user: AuthUser,
+    Path(word_id): Path<String>,
+) -> Result<Json<AddedCard>, Problem> {
+    let card = cards::find_by_word(&state.pool, user.id, &word_id)
+        .await?
+        .ok_or_else(|| Problem::not_found("Not in the deck."))?;
+    Ok(Json(AddedCard {
+        id: card.id,
+        word_id: card.word_id,
+        created: false,
+    }))
 }
 
 #[derive(Debug, Deserialize, ToSchema)]

@@ -34,6 +34,16 @@ public sealed class LinesTests
     }
 
     [Fact]
+    public void TheSummaryCarriesTheTimeOnTheLine()
+    {
+        Assert.Equal(1800, LineView.Merge("de-a1", Map, States, 1800).Summary?.Seconds);
+
+        var withoutProgress = LineView.Merge("de-a1", Map, States, null, progressMissing: true);
+        Assert.Equal(["progress"], withoutProgress.Missing);
+        Assert.Null(withoutProgress.Summary?.Seconds);
+    }
+
+    [Fact]
     public void WithoutLearnerTheMapComesWithoutStates()
     {
         var line = LineView.Merge("de-a1", Map, null);

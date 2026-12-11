@@ -3,7 +3,7 @@ using System.Net.Http.Headers;
 using Gateway.Auth;
 using Microsoft.Net.Http.Headers;
 
-namespace Gateway.Lines;
+namespace Gateway.Aggregates;
 
 /// <summary>The outcome of a call to a service: its value, or why there is none.</summary>
 public sealed record Downstream<T>(HttpStatusCode? Status, T? Value) where T : class
@@ -24,8 +24,16 @@ public sealed record Downstream<T>(HttpStatusCode? Status, T? Value) where T : c
 /// </summary>
 public abstract class DownstreamClient(HttpClient http, ILogger logger)
 {
+    /// <summary>
+    /// How long an aggregate waits for one part. A part that takes longer (a service still waking up)
+    /// is left out and reported as missing, so the page shows the rest.
+    /// </summary>
+    public static readonly TimeSpan PartTimeout = TimeSpan.FromSeconds(20);
+
     public async Task<Downstream<T>> GetAsync<T>(HttpContext context, string path, CancellationToken ct) where T : class
     {
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        timeout.CancelAfter(PartTimeout);
         try
         {
             using var request = new HttpRequestMessage(HttpMethod.Get, path);
@@ -40,10 +48,15 @@ public abstract class DownstreamClient(HttpClient http, ILogger logger)
                 request.Headers.TryAddWithoutValidation(HeaderNames.AcceptLanguage, language);
             }
 
-            using var response = await http.SendAsync(request, ct);
+            using var response = await http.SendAsync(request, timeout.Token);
             return response.IsSuccessStatusCode
-                ? new(response.StatusCode, await response.Content.ReadFromJsonAsync<T>(ct))
+                ? new(response.StatusCode, await response.Content.ReadFromJsonAsync<T>(timeout.Token))
                 : new(response.StatusCode, null);
+        }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+        {
+            logger.LogWarning("GET {Path} took longer than {Timeout}", path, PartTimeout);
+            return new(null, null);
         }
         catch (Exception e) when (e is HttpRequestException or Polly.ExecutionRejectedException or System.Text.Json.JsonException)
         {
@@ -56,3 +69,7 @@ public abstract class DownstreamClient(HttpClient http, ILogger logger)
 public sealed class CatalogApi(HttpClient http, ILogger<CatalogApi> logger) : DownstreamClient(http, logger);
 
 public sealed class LearnerApi(HttpClient http, ILogger<LearnerApi> logger) : DownstreamClient(http, logger);
+
+public sealed class ProgressApi(HttpClient http, ILogger<ProgressApi> logger) : DownstreamClient(http, logger);
+
+public sealed class ReviewApi(HttpClient http, ILogger<ReviewApi> logger) : DownstreamClient(http, logger);

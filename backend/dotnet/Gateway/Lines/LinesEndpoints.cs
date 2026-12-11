@@ -1,3 +1,5 @@
+using Gateway.Aggregates;
+
 namespace Gateway.Lines;
 
 // What catalog (GET /courses/{id}/map) and learner (GET /me/courses/{id}/stations) answer.
@@ -18,7 +20,7 @@ public sealed record LearnerStates(string CourseId, string Status, string? Curre
 
 // GET /api/lines/{courseId}: the route map the Lines page draws.
 
-/// <summary><see cref="Seconds"/> (time on the line) arrives with progress in phase 5.</summary>
+/// <summary><see cref="Seconds"/> is the time on the line; null when progress couldn't be reached.</summary>
 public sealed record LineSummary(
     int StationsDone, int Stations, int InterchangesPassed, int Interchanges, int StopsToNextLevel, string? NextLevel, long? Seconds);
 
@@ -29,12 +31,13 @@ public sealed record LineZone(string Id, int Number, string Title, IReadOnlyList
 
 /// <summary>
 /// The line: catalog's map with learner's states. <see cref="Missing"/> names the services that couldn't be
-/// reached (<c>catalog</c>: no course and no zones; <c>learner</c>: no summary and no states).
+/// reached (<c>catalog</c>: no course and no zones; <c>learner</c>: no summary and no states;
+/// <c>progress</c>: no time on the line).
 /// </summary>
 public sealed record LineView(
     string CourseId, CatalogCourse? Course, LineSummary? Summary, IReadOnlyList<LineZone> Zones, IReadOnlyList<string> Missing)
 {
-    public static LineView Merge(string courseId, CatalogMap? map, LearnerStates? states)
+    public static LineView Merge(string courseId, CatalogMap? map, LearnerStates? states, long? seconds = null, bool progressMissing = false)
     {
         var stateById = states?.Stations.ToDictionary(s => s.Id, s => s.State) ?? [];
         var zones = map?.Zones.Select(z => new LineZone(
@@ -44,9 +47,14 @@ public sealed record LineView(
             [.. z.Stations.Select(s => new LineStation(
                 s.Id, s.Number, s.Name, s.Subtitle, s.Minutes, s.NewWords, s.Exam, stateById.GetValueOrDefault(s.Id)))])).ToList() ?? [];
         var summary = states?.Summary is { } sum
-            ? new LineSummary(sum.StationsDone, sum.Stations, sum.InterchangesPassed, sum.Interchanges, sum.StopsToNextLevel, map?.Course.NextLevel, null)
+            ? new LineSummary(sum.StationsDone, sum.Stations, sum.InterchangesPassed, sum.Interchanges, sum.StopsToNextLevel, map?.Course.NextLevel, seconds)
             : null;
-        string[] missing = [.. map is null ? ["catalog"] : Array.Empty<string>(), .. states is null ? ["learner"] : Array.Empty<string>()];
+        string[] missing =
+        [
+            .. map is null ? ["catalog"] : Array.Empty<string>(),
+            .. states is null ? ["learner"] : Array.Empty<string>(),
+            .. progressMissing ? ["progress"] : Array.Empty<string>(),
+        ];
         return new LineView(courseId, map?.Course, summary, zones, missing);
     }
 }
@@ -60,18 +68,20 @@ public static class LinesEndpoints
     }
 
     /// <summary>
-    /// Catalog's map and learner's states, fetched in parallel. If one of them fails the answer still comes,
+    /// Catalog's map, learner's states and progress's time on the line, fetched in parallel. If one of them fails the answer still comes,
     /// with <see cref="LineView.Missing"/> saying what is left out; only both failing is an error.
     /// </summary>
-    private static async Task<IResult> GetLineAsync(string courseId, HttpContext http, CatalogApi catalog, LearnerApi learner, CancellationToken ct)
+    private static async Task<IResult> GetLineAsync(
+        string courseId, HttpContext http, CatalogApi catalog, LearnerApi learner, ProgressApi progress, CancellationToken ct)
     {
         var id = Uri.EscapeDataString(courseId);
         var mapTask = catalog.GetAsync<CatalogMap>(http, $"courses/{id}/map", ct);
         var statesTask = learner.GetAsync<LearnerStates>(http, $"me/courses/{id}/stations", ct);
-        await Task.WhenAll(mapTask, statesTask);
-        var (map, states) = (await mapTask, await statesTask);
+        var timeTask = progress.GetAsync<ProgressCourseTime>(http, $"me/courses/{id}/time", ct);
+        await Task.WhenAll(mapTask, statesTask, timeTask);
+        var (map, states, time) = (await mapTask, await statesTask, await timeTask);
 
-        if (map.Unauthorized || states.Unauthorized)
+        if (map.Unauthorized || states.Unauthorized || time.Unauthorized)
         {
             return Results.Unauthorized();
         }
@@ -91,7 +101,7 @@ public static class LinesEndpoints
             return Problem(StatusCodes.Status503ServiceUnavailable, "lines-unavailable", "Neither the catalog nor your progress could be loaded.");
         }
 
-        return Results.Ok(LineView.Merge(courseId, map.Value, states.Value));
+        return Results.Ok(LineView.Merge(courseId, map.Value, states.Value, time.Value?.Seconds, progressMissing: !time.Ok));
     }
 
     private static IResult Problem(int status, string code, string detail) =>
