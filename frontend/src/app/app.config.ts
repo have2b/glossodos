@@ -9,6 +9,7 @@ import { provideClientHydration } from '@angular/platform-browser';
 import { TitleStrategy, provideRouter } from '@angular/router';
 import { routes } from './app.routes';
 import { apiInterceptor } from './core/api/api.interceptor';
+import { wakingInterceptor } from './core/wake/waking';
 import { AuthService } from './core/auth/auth.service';
 import { withPageTransitions } from './core/motion/view-transitions';
 import { PageTitleStrategy } from './core/title/page-title.strategy';
@@ -20,7 +21,7 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes, withPageTransitions()),
     { provide: TitleStrategy, useExisting: PageTitleStrategy },
     provideClientHydration(),
-    provideHttpClient(withInterceptors([apiInterceptor])),
+    provideHttpClient(withInterceptors([apiInterceptor, wakingInterceptor])),
     // Ask who is signed in as soon as the app starts (browser only), without holding up the first
     // render; the guards wait for the answer.
     provideAppInitializer(() => {

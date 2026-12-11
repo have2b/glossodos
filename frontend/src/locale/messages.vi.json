@@ -59,6 +59,8 @@
     "tickets.comeback.name": "Chào mừng trở lại",
     "tickets.comeback.description": "Quay lại sau một tuần vắng mặt trở lên.",
     "tickets.unknown.name": "Vé mới",
+    "wake.title": "Đang đánh thức các chuyến tàu…",
+    "wake.body": "Máy chủ ngủ trưa khi không có ai đi tàu. Việc này có thể mất đến một phút.",
     "auth.signIn.title": "Chào mừng trở lại",
     "auth.signIn.subtitle": "Tiếp tục ngay tại nơi bạn đã dừng lại.",
     "auth.signUp.title": "Tạo tài khoản của bạn",

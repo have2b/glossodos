@@ -1,10 +1,11 @@
 import { Component, DOCUMENT, LOCALE_ID, afterNextRender, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { rememberLanguage } from './core/i18n/language-cookie';
+import { WakingBanner } from './core/wake/waking-banner';
 import { Toasts } from './shared/ui/toast/toasts';
 
 @Component({
-  imports: [RouterOutlet, Toasts],
+  imports: [RouterOutlet, Toasts, WakingBanner],
   selector: 'app-root',
   host: { class: 'block h-full' },
   templateUrl: './app.html',

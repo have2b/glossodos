@@ -59,6 +59,8 @@
     "tickets.comeback.name": "Willkommen zurück",
     "tickets.comeback.description": "Komm nach einer Woche oder länger wieder.",
     "tickets.unknown.name": "Neues Ticket",
+    "wake.title": "Die Züge werden geweckt…",
+    "wake.body": "Die Server machen ein Nickerchen, wenn niemand fährt. Das kann bis zu einer Minute dauern.",
     "auth.signIn.title": "Willkommen zurück",
     "auth.signIn.subtitle": "Mach genau dort weiter, wo du aufgehört hast.",
     "auth.signUp.title": "Konto erstellen",

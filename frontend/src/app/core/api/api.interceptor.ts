@@ -54,6 +54,6 @@ function sessionEnded(injector: Injector): void {
 }
 
 /** `/api` and `/api/…`, but not `/apis` or `/api-docs`. */
-function isApiUrl(url: string, base: string): boolean {
+export function isApiUrl(url: string, base: string): boolean {
   return url === base || url.startsWith(base.endsWith('/') ? base : `${base}/`);
 }

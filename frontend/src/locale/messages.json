@@ -59,6 +59,8 @@
     "tickets.comeback.name": "Welcome back",
     "tickets.comeback.description": "Come back after a week or more away.",
     "tickets.unknown.name": "New ticket",
+    "wake.title": "Waking up the trains…",
+    "wake.body": " The servers nap when nobody rides. This can take up to a minute. ",
     "auth.signIn.title": " Welcome back ",
     "auth.signIn.subtitle": " Pick up exactly where you left off. ",
     "auth.signUp.title": " Create your account ",
