@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://glossodos/contracts/events/achievements/ticket-earned.v1.json",
+  "title": "achievements.ticket-earned v1",
+  "description": "A learner earned a ticket, once per ticket. The code names it; the app translates names and descriptions. Subject: glossodos.achievements.ticket-earned.v1. This schema describes the envelope's `data`.",
+  "type": "object",
+  "required": ["userId", "code", "earnedAt"],
+  "additionalProperties": false,
+  "properties": {
+    "userId": { "type": "string", "format": "uuid" },
+    "code": {
+      "type": "string",
+      "enum": [
+        "first-station", "interchange-3", "early-train", "rush-hour", "night-line", "terminus",
+        "word-collector", "perfect-run", "review-streak", "goal-week", "two-lines", "comeback"
+      ]
+    },
+    "earnedAt": { "type": "string", "format": "date-time" }
+  }
+}
