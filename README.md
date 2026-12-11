@@ -6,10 +6,10 @@ Monorepo with an Angular frontend and a .NET + Rust backend orchestrated by Aspi
 frontend/              Angular 22 app (SSR, Tailwind 4, i18n en/vi/de)
 backend/
   aspire/              Glossodos.AppHost (orchestration), Glossodos.ServiceDefaults
-  dotnet/              Gateway (YARP, session cookie, lines aggregate), Identity (accounts, tokens),
+  dotnet/              Gateway (YARP, session cookie, aggregates for pages), Identity (accounts, tokens),
                        Catalog (courses, stations, words; seeded from JSON), Learner, Glossodos.Messaging
-  rust/                Cargo workspace: common, progress, practice (lessons and exams, graded on the server),
-                       review (flashcards scheduled with FSRS)
+  rust/                Cargo workspace: common, progress (XP, streaks, skills), practice (lessons and exams,
+                       graded on the server), review (flashcards scheduled with FSRS)
   tests/               .NET unit tests and end-to-end integration tests (Aspire.Hosting.Testing)
   contracts/           OpenAPI documents and event JSON schemas
 ```
@@ -108,6 +108,30 @@ stays in catalog: review fetches it with `POST /internal/words/batch` and caches
 - The daily new-card limit resets at the learner's local midnight: queue and summary send the browser's
   time zone, which review remembers.
 
+## XP, streaks and Home
+
+The progress service keeps the numbers that Home, Progress and the shell show. It consumes
+`practice.lesson-completed`, `practice.exam-finished` and `review.card-reviewed` (1 XP per review) and
+writes each into an XP ledger whose unique source event id makes a redelivered event count once. Days
+are the learner's local days: an event's `localTime` offset, or the time zone the app last sent. From
+the ledger it keeps per day XP, answers and time; the streak (a day counts once it has a finished
+lesson, exam or review, a missed day breaks it); skill scores (moving average per skill and course);
+and time per course. It publishes `progress.daily-xp-changed`, `progress.daily-goal-reached` and
+`progress.streak-changed`.
+
+`/api/progress/me/summary`, `me/xp?range=week|month`, `me/heatmap`, `me/accuracy`, `me/skills` and
+`me/courses/{id}/time` take `?timezone=`. Pages don't call them one by one: the gateway composes
+
+- `GET /api/shell`: name, streak, review cards due and the next-level ticket (learner, progress,
+  review, catalog);
+- `GET /api/home`: greeting, "you are here", daily goal, reviews due, word of the day (and whether it
+  is in the deck), the lines and this week's XP;
+- `GET /api/progress?range=`: tiles, XP chart, level line, heatmap, skills and an insight code;
+
+with calls in parallel rounds, each part limited to 20 s. A part whose service fails is `null` and named
+in `missing`, so the page shows the rest; only a refused token fails the whole answer. The app reads
+the shell on every navigation and after a lesson or a review, never on a timer.
+
 ## Environments and deployment
 
 No code checks "am I local or deployed". Every service reads its database, NATS and peer addresses from
@@ -164,8 +188,10 @@ to the console. Set them on identity, catalog, learner, progress, practice, revi
   [backend/contracts/events](backend/contracts/events). There are matching helpers in .NET
   (`Glossodos.Messaging`) and Rust (`common::events`).
 - Gateway: `/api/<service>/**` → service, with the prefix removed. Pages that need data from several
-  services get an aggregate in the gateway instead (`GET /api/lines/{courseId}`: catalog's map plus
-  learner's station states, with `missing` naming a service that didn't answer).
+  services get an aggregate in the gateway instead (`GET /api/lines/{courseId}`, `/api/shell`,
+  `/api/home`, `/api/progress`; code in `Gateway/Aggregates`), with `missing` naming a service that
+  didn't answer. Composition is pure static code (`Compose`), unit-tested for partial answers. The
+  frontend shows such a card as `app-missing-part`.
 - Waking up: Render's free plan puts a service to sleep after 15 idle minutes, and waking one takes up
   to a minute. The app calls `POST /api/wake` when it starts and every 10 minutes while the tab is
   visible (`core/wake/keep-awake.service.ts`). The gateway answers at once and pings every service in
