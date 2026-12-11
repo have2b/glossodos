@@ -8,7 +8,7 @@ use axum::{
     http::StatusCode,
     routing::{get, post},
 };
-use chrono::{DateTime, Utc};
+use chrono::{DateTime, SubsecRound, Utc};
 use common::{auth::AuthUser, http::Problem};
 use serde::{Deserialize, Serialize};
 use sqlx::PgPool;
@@ -66,6 +66,11 @@ pub fn openapi() -> Router {
 struct ApiDoc;
 
 pub const MAX_QUEUE: i64 = 50;
+
+/// Now, at the database's precision (microseconds), so what a rating returns equals what is stored.
+fn now() -> DateTime<Utc> {
+    Utc::now().trunc_subsecs(6)
+}
 
 #[derive(Debug, Deserialize, IntoParams)]
 #[serde(rename_all = "camelCase")]
@@ -158,7 +163,7 @@ async fn queue(
     if let Some(tz) = &q.timezone {
         cards::set_timezone(&state.pool, user.id, tz).await?;
     }
-    let now = Utc::now();
+    let now = now();
     let prefs = cards::prefs(&state.pool, user.id).await?;
     let new_left = cards::new_left_today(&state.pool, user.id, &prefs, now).await?;
     let limit = q.limit.unwrap_or(20).clamp(1, MAX_QUEUE);
@@ -229,7 +234,7 @@ async fn summary(
     if let Some(tz) = &q.timezone {
         cards::set_timezone(&state.pool, user.id, tz).await?;
     }
-    let now = Utc::now();
+    let now = now();
     let course = q.course_id.as_deref();
     let prefs = cards::prefs(&state.pool, user.id).await?;
     let new_left = cards::new_left_today(&state.pool, user.id, &prefs, now).await?;
@@ -316,7 +321,7 @@ async fn add(
         &body.course_id,
         std::slice::from_ref(&body.word_id),
         Source::Manual,
-        Utc::now(),
+        now(),
     )
     .await?;
     drop(conn);
@@ -374,7 +379,7 @@ async fn review(
         .with_code("bad-rating")
     })?;
     let prefs = cards::prefs(&state.pool, user.id).await?;
-    let now = Utc::now();
+    let now = now();
 
     let review_id = body.review_id.unwrap_or_else(Uuid::now_v7);
 
