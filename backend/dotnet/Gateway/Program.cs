@@ -86,6 +86,7 @@ app.MapGet("/api/openapi", () => new[]
     new OpenApiLink("identity", "/api/auth/openapi/v1.json"),
     new OpenApiLink("catalog", "/api/catalog/openapi/v1.json"),
     new OpenApiLink("learner", "/api/learner/openapi/v1.json"),
+    new OpenApiLink("progress", "/api/progress/openapi/v1.json"),
     new OpenApiLink("practice", "/api/practice/openapi/v1.json"),
     new OpenApiLink("review", "/api/review/openapi/v1.json"),
 }).WithName("ListOpenApiDocuments");

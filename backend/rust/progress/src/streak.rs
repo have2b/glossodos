@@ -36,7 +36,6 @@ pub fn after_activity(previous: Option<Streak>, day: NaiveDate) -> Streak {
 
 /// What the streak shows on `today`: still alive when the last active day is today or yesterday
 /// ("one lesson today keeps it alive"), else 0.
-#[allow(dead_code)] // read by the endpoints (next step)
 pub fn current_on(streak: Option<Streak>, today: NaiveDate) -> i32 {
     match streak {
         Some(s) if s.last_active.checked_add_days(Days::new(1)) >= Some(today) => s.current,

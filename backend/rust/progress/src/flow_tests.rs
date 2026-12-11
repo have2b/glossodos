@@ -190,3 +190,48 @@ async fn deleting_an_account_removes_its_progress(pool: PgPool) {
         assert_eq!(scalar(&pool, sql, user).await, 0, "{sql}");
     }
 }
+
+#[sqlx::test(migrations = "./migrations")]
+#[ignore = "needs Postgres (DATABASE_URL); CI runs it with --include-ignored"]
+async fn reads_days_accuracy_and_totals_back(pool: PgPool) {
+    use chrono::NaiveDate;
+
+    use crate::stats::{self, Day};
+
+    let user = Uuid::now_v7();
+    events::handle(&pool, lesson(user, "2026-12-09T10:00:00+00:00", 20))
+        .await
+        .unwrap();
+    events::handle(&pool, review(user, "2026-12-11T10:00:00+00:00", false))
+        .await
+        .unwrap();
+
+    let d = |day| NaiveDate::from_ymd_opt(2026, 12, day).unwrap();
+    let days = stats::days(&pool, user, d(7), d(13)).await.unwrap();
+    assert_eq!(
+        days.get(&d(9)),
+        Some(&Day {
+            xp: 20,
+            active: true
+        })
+    );
+    assert_eq!(
+        days.get(&d(11)),
+        Some(&Day {
+            xp: 1,
+            active: true
+        })
+    );
+    assert_eq!(days.get(&d(10)), None);
+
+    let (accuracy, answers) = stats::accuracy(&pool, user, d(1), d(11)).await.unwrap();
+    assert_eq!(answers, 9);
+    assert!((accuracy.unwrap() - 6.0 / 9.0 * 100.0).abs() < 1e-9);
+
+    let (xp, seconds, since) = stats::totals(&pool, user).await.unwrap();
+    assert_eq!((xp, seconds, since), (21, 304, Some(d(9))));
+    assert_eq!(
+        stats::course_seconds(&pool, user, "de-a1").await.unwrap(),
+        304
+    );
+}

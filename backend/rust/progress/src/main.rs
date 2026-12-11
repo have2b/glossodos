@@ -6,16 +6,14 @@
 
 use std::{sync::Arc, time::Duration};
 
-use axum::{Json, Router, extract::State, routing::get};
-use common::{
-    auth::{self, AuthUser},
-    config, db, events as bus, http,
-};
-use sqlx::{PgPool, migrate::Migrator};
+use common::{auth, config, db, events as bus, http};
+use sqlx::migrate::Migrator;
 
 mod events;
 mod ledger;
+mod routes;
 mod skills;
+mod stats;
 mod streak;
 
 #[cfg(test)]
@@ -47,14 +45,9 @@ async fn main() -> anyhow::Result<()> {
         tokio::spawn(events::consume(pool.clone(), js.clone(), producer));
     }
 
-    // Every route needs a signed-in user (the extractor answers 401); health endpoints are added
-    // by `with_defaults`, outside this router.
-    let app = Router::new()
-        .route("/", get(|_: AuthUser| async { "Hello from progress" }))
-        .route("/me", get(me))
-        .route("/pings/count", get(pings_count))
-        .with_state(pool.clone())
-        .layer(auth::layer(validator));
+    let app = routes::router(pool.clone())
+        .layer(auth::layer(validator))
+        .merge(routes::openapi());
     let app = http::with_defaults(
         app,
         http::Health {
@@ -64,19 +57,4 @@ async fn main() -> anyhow::Result<()> {
     );
 
     http::serve(app, cfg.port).await
-}
-
-/// Who the gateway says is calling (proves the forwarded token is accepted).
-async fn me(user: AuthUser) -> Json<serde_json::Value> {
-    Json(serde_json::json!({ "userId": user.id, "locale": user.locale }))
-}
-
-async fn pings_count(
-    _: AuthUser,
-    State(pool): State<PgPool>,
-) -> Result<Json<serde_json::Value>, http::Problem> {
-    let count: i64 = sqlx::query_scalar("SELECT count(*) FROM pings_received")
-        .fetch_one(&pool)
-        .await?;
-    Ok(Json(serde_json::json!({ "count": count })))
 }
