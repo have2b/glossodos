@@ -82,13 +82,13 @@ public sealed class OutboxTests : IDisposable
 
         var sent = await _relay.RelayBatchAsync(TestContext.Current.CancellationToken);
 
-        Assert.Equal(2, sent);
+        Assert.Equal(new RelayResult(2, 0), sent);
         Assert.Equal([first.Id, second.Id], _publisher.Published.Select(p => p.Id));
         Assert.All(_publisher.Published, p => Assert.Equal("glossodos.learner.test.v2", p.Subject));
         Assert.All(await RowsAsync(), r => Assert.NotNull(r.SentAt));
 
         // Nothing left: a second pass publishes nothing.
-        Assert.Equal(0, await _relay.RelayBatchAsync(TestContext.Current.CancellationToken));
+        Assert.Equal(new RelayResult(0, 0), await _relay.RelayBatchAsync(TestContext.Current.CancellationToken));
         Assert.Equal(2, _publisher.Published.Count);
     }
 
@@ -98,7 +98,7 @@ public sealed class OutboxTests : IDisposable
         await AddAsync("one");
         _publisher.FailWith = new InvalidOperationException("nats down");
 
-        Assert.Equal(0, await _relay.RelayBatchAsync(TestContext.Current.CancellationToken));
+        Assert.Equal(new RelayResult(0, 1), await _relay.RelayBatchAsync(TestContext.Current.CancellationToken));
 
         var row = Assert.Single(await RowsAsync());
         Assert.Null(row.SentAt);
@@ -107,7 +107,7 @@ public sealed class OutboxTests : IDisposable
 
         // Recovers on the next pass.
         _publisher.FailWith = null;
-        Assert.Equal(1, await _relay.RelayBatchAsync(TestContext.Current.CancellationToken));
+        Assert.Equal(new RelayResult(1, 0), await _relay.RelayBatchAsync(TestContext.Current.CancellationToken));
         row = Assert.Single(await RowsAsync());
         Assert.NotNull(row.SentAt);
         Assert.Null(row.LastError);

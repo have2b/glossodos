@@ -22,6 +22,8 @@ public sealed class MessagingOptions
 /// Publishes unsent outbox rows and marks them sent. If the process dies between publishing and saving,
 /// the row is published again: JetStream drops the duplicate (Nats-Msg-Id) and consumers' inboxes ignore it.
 /// One relay per service for now; use <c>FOR UPDATE SKIP LOCKED</c> before running several instances.
+/// While publishing fails it waits longer between rounds (<see cref="RetryPolicy.RelayBackoff"/>), and once
+/// an hour it deletes rows sent more than <see cref="RetryPolicy.OutboxKeep"/> ago.
 /// </summary>
 public sealed partial class OutboxRelay<TDbContext>(
     IServiceScopeFactory scopes,
@@ -36,22 +38,67 @@ public sealed partial class OutboxRelay<TDbContext>(
         var settings = options.Value;
         await EnsureStreamAsync(settings.Service, stoppingToken);
 
+        var failures = 0;
+        var nextPrune = time.GetUtcNow();
         while (!stoppingToken.IsCancellationRequested)
         {
-            var published = 0;
+            var result = new RelayResult(0, 0);
             try
             {
-                published = await RelayBatchAsync(stoppingToken);
+                result = await RelayBatchAsync(stoppingToken);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
                 LogRelayFailed(ex);
+                result = new RelayResult(0, 1);
             }
 
-            if (published == 0)
+            if (time.GetUtcNow() >= nextPrune)
             {
-                await Task.Delay(settings.PollInterval, time, stoppingToken);
+                nextPrune = time.GetUtcNow() + PruneEvery;
+                try
+                {
+                    var pruned = await PruneAsync(stoppingToken);
+                    if (pruned > 0)
+                    {
+                        LogPruned(pruned);
+                    }
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    LogPruneFailed(ex);
+                }
             }
+
+            if (result.Failed > 0)
+            {
+                failures++;
+                await Task.Delay(RetryPolicy.RelayBackoff(settings.PollInterval, failures), time, stoppingToken);
+            }
+            else
+            {
+                failures = 0;
+                if (result.Sent == 0)
+                {
+                    await Task.Delay(settings.PollInterval, time, stoppingToken);
+                }
+            }
+        }
+    }
+
+    private static readonly TimeSpan PruneEvery = TimeSpan.FromHours(1);
+
+    /// <summary>Deletes rows sent more than <see cref="RetryPolicy.OutboxKeep"/> ago; returns how many.</summary>
+    public async Task<int> PruneAsync(CancellationToken ct)
+    {
+        await using var scope = scopes.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<TDbContext>();
+        var cutoff = time.GetUtcNow() - RetryPolicy.OutboxKeep;
+        using (SuppressInstrumentationScope.Begin())
+        {
+            return await db.Set<OutboxMessage>()
+                .Where(m => m.SentAt != null && m.SentAt < cutoff)
+                .ExecuteDeleteAsync(ct);
         }
     }
 
@@ -72,8 +119,8 @@ public sealed partial class OutboxRelay<TDbContext>(
         }
     }
 
-    /// <summary>Publishes one batch; returns how many messages were sent.</summary>
-    public async Task<int> RelayBatchAsync(CancellationToken ct)
+    /// <summary>Publishes one batch; returns how many messages were sent and how many failed.</summary>
+    public async Task<RelayResult> RelayBatchAsync(CancellationToken ct)
     {
         await using var scope = scopes.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<TDbContext>();
@@ -90,6 +137,7 @@ public sealed partial class OutboxRelay<TDbContext>(
         }
 
         var sent = 0;
+        var failed = 0;
         foreach (var message in batch)
         {
             ActivityContext.TryParse(message.Traceparent, null, out var parent);
@@ -109,6 +157,7 @@ public sealed partial class OutboxRelay<TDbContext>(
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
+                failed++;
                 message.Attempts++;
                 message.LastError = ex.Message;
                 activity?.SetStatus(ActivityStatusCode.Error, ex.Message);
@@ -121,11 +170,17 @@ public sealed partial class OutboxRelay<TDbContext>(
             await db.SaveChangesAsync(ct);
         }
 
-        return sent;
+        return new RelayResult(sent, failed);
     }
 
     [LoggerMessage(Level = LogLevel.Error, Message = "Outbox relay iteration failed")]
     private partial void LogRelayFailed(Exception ex);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Pruned {Count} sent outbox rows")]
+    private partial void LogPruned(int count);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Pruning the outbox failed")]
+    private partial void LogPruneFailed(Exception ex);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Could not set up the JetStream stream for {Service}; retrying")]
     private partial void LogStreamSetupFailed(Exception ex, string service);
@@ -133,3 +188,6 @@ public sealed partial class OutboxRelay<TDbContext>(
     [LoggerMessage(Level = LogLevel.Warning, Message = "Publishing outbox message {MessageId} to {Subject} failed")]
     private partial void LogPublishFailed(Exception ex, Guid messageId, string subject);
 }
+
+/// <summary>One relay round: messages published, and messages that failed and stay unsent.</summary>
+public readonly record struct RelayResult(int Sent, int Failed);

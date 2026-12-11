@@ -18,4 +18,16 @@ public static class Subjects
     /// Must match <c>STREAM_MAX_BYTES</c> in Rust: both sides create the same stream.
     /// </summary>
     public const long StreamMaxBytes = 64L * 1024 * 1024;
+
+    /// <summary>Messages no consumer could handle, kept 30 days (Rust <c>DLQ_STREAM</c>, same config).</summary>
+    public const string DeadLetterStream = "GLOSSODOS_DLQ";
+
+    public const string AllDeadLetters = "glossodos.dlq.>";
+
+    public const long DeadLetterMaxBytes = 16L * 1024 * 1024;
+
+    public static readonly TimeSpan DeadLetterMaxAge = TimeSpan.FromDays(30);
+
+    /// <summary><c>glossodos.dlq.&lt;durable&gt;</c>: which consumer gave up on the message.</summary>
+    public static string DeadLetterFor(string durable) => $"glossodos.dlq.{durable}";
 }

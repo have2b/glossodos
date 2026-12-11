@@ -112,7 +112,8 @@ pub async fn add_to_outbox<T: Serialize>(
     Ok(())
 }
 
-/// Publishes unsent outbox rows of `service` forever (until the task is dropped).
+/// Publishes unsent outbox rows of `service` forever (until the task is dropped). Backs off while
+/// publishing fails (NATS unreachable), and prunes sent rows now and then.
 pub async fn run_outbox_relay(
     pool: PgPool,
     js: jetstream::Context,
@@ -120,16 +121,67 @@ pub async fn run_outbox_relay(
     poll: Duration,
 ) {
     ensure_stream(&js, &service).await;
+    let mut failures = 0u32;
+    let mut last_prune: Option<std::time::Instant> = None;
     loop {
+        if last_prune.is_none_or(|at| at.elapsed() >= PRUNE_EVERY) {
+            match prune_outbox(&pool, OUTBOX_KEEP).await {
+                Ok(0) => {}
+                Ok(n) => tracing::info!(rows = n, "pruned sent outbox messages"),
+                Err(error) => tracing::warn!(%error, "pruning the outbox failed"),
+            }
+            last_prune = Some(std::time::Instant::now());
+        }
         match relay_batch(&pool, &js, 100).await {
-            Ok(0) => tokio::time::sleep(poll).await,
-            Ok(_) => {}
-            Err(error) => {
-                tracing::error!(error = %format!("{error:#}"), "outbox relay iteration failed");
+            Ok(RelayResult { sent: 0, failed: 0 }) => {
+                failures = 0;
                 tokio::time::sleep(poll).await;
+            }
+            Ok(RelayResult { sent: 0, .. }) => {
+                failures += 1;
+                tokio::time::sleep(relay_backoff(poll, failures)).await;
+            }
+            Ok(_) => failures = 0,
+            Err(error) => {
+                failures += 1;
+                tracing::error!(error = %format!("{error:#}"), "outbox relay iteration failed");
+                tokio::time::sleep(relay_backoff(poll, failures)).await;
             }
         }
     }
+}
+
+/// The relay's longest wait between attempts while publishing fails.
+pub const RELAY_MAX_BACKOFF: Duration = Duration::from_secs(30);
+
+/// Sent outbox rows are kept this long (for debugging), then deleted: their payloads can name users.
+pub const OUTBOX_KEEP: Duration = Duration::from_secs(7 * 24 * 60 * 60);
+
+const PRUNE_EVERY: Duration = Duration::from_secs(60 * 60);
+
+/// The wait after `failures` failed rounds in a row: the poll interval, doubled each time, at most
+/// [`RELAY_MAX_BACKOFF`]. Same as .NET `OutboxRelay.Backoff`.
+pub fn relay_backoff(poll: Duration, failures: u32) -> Duration {
+    poll.saturating_mul(2u32.saturating_pow(failures.min(16)))
+        .min(RELAY_MAX_BACKOFF)
+}
+
+/// Deletes outbox rows sent more than `keep` ago; returns how many.
+pub async fn prune_outbox(pool: &PgPool, keep: Duration) -> Result<u64, sqlx::Error> {
+    let result = sqlx::query(
+        "DELETE FROM outbox_messages WHERE sent_at IS NOT NULL AND sent_at < now() - make_interval(secs => $1)",
+    )
+    .bind(keep.as_secs_f64())
+    .execute(pool)
+    .await?;
+    Ok(result.rows_affected())
+}
+
+/// What one relay round did.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct RelayResult {
+    pub sent: usize,
+    pub failed: usize,
 }
 
 async fn ensure_stream(js: &jetstream::Context, service: &str) {
@@ -158,7 +210,7 @@ pub async fn relay_batch(
     pool: &PgPool,
     js: &jetstream::Context,
     limit: i64,
-) -> anyhow::Result<usize> {
+) -> anyhow::Result<RelayResult> {
     let mut tx = pool.begin().await?;
     let rows: Vec<OutboxRow> = sqlx::query_as(
         "SELECT id, subject, payload, traceparent FROM outbox_messages
@@ -169,6 +221,7 @@ pub async fn relay_batch(
     .await?;
 
     let mut sent = 0;
+    let mut failed = 0;
     for row in rows {
         let span = tracing::info_span!(
             "publish",
@@ -215,11 +268,12 @@ pub async fn relay_batch(
                     .bind(error.to_string())
                     .execute(&mut *tx)
                     .await?;
+                failed += 1;
             }
         }
     }
     tx.commit().await?;
-    Ok(sent)
+    Ok(RelayResult { sent, failed })
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -245,10 +299,93 @@ pub async fn mark_processed(
 // ---------------------------------------------------------------------------------------------
 // Consumer
 
+/// Deliveries of one message before it goes to the dead-letter stream. Same as .NET `RetryPolicy`.
+pub const MAX_DELIVERIES: i64 = 8;
+
+/// Waits before redelivery 2, 3, …, 8 (the first delivery is immediate).
+const RETRY_DELAYS: [Duration; 7] = [
+    Duration::from_secs(2),
+    Duration::from_secs(5),
+    Duration::from_secs(15),
+    Duration::from_secs(30),
+    Duration::from_secs(60),
+    Duration::from_secs(120),
+    Duration::from_secs(300),
+];
+
+/// Messages no consumer could handle, kept for a look (and a manual replay) for 30 days.
+pub const DLQ_STREAM: &str = "GLOSSODOS_DLQ";
+pub const DLQ_MAX_BYTES: i64 = 16 * 1024 * 1024;
+pub const DLQ_MAX_AGE: Duration = Duration::from_secs(30 * 24 * 60 * 60);
+
+/// `glossodos.dlq.<durable>`: which consumer gave up on the message.
+pub fn dead_letter_subject(durable: &str) -> String {
+    format!("glossodos.dlq.{durable}")
+}
+
+/// What to do after handling failed on delivery `delivered` (1 for the first).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AfterFailure {
+    Retry(Duration),
+    DeadLetter,
+}
+
+pub fn after_failure(delivered: i64) -> AfterFailure {
+    if delivered >= MAX_DELIVERIES {
+        return AfterFailure::DeadLetter;
+    }
+    let i = (delivered.max(1) - 1) as usize;
+    AfterFailure::Retry(RETRY_DELAYS[i.min(RETRY_DELAYS.len() - 1)])
+}
+
+async fn ensure_dead_letter_stream(js: &jetstream::Context) {
+    let config = stream::Config {
+        name: DLQ_STREAM.to_owned(),
+        subjects: vec!["glossodos.dlq.>".to_owned()],
+        max_bytes: DLQ_MAX_BYTES,
+        max_age: DLQ_MAX_AGE,
+        ..Default::default()
+    };
+    while let Err(error) = js.get_or_create_stream(config.clone()).await {
+        tracing::warn!(%error, "could not set up the dead-letter stream; retrying");
+        tokio::time::sleep(Duration::from_secs(2)).await;
+    }
+}
+
+/// Copies `message` to the dead-letter stream with why it failed. The id makes a repeat a no-op.
+async fn dead_letter(
+    js: &jetstream::Context,
+    durable: &str,
+    message: &jetstream::Message,
+    deliveries: i64,
+    error: &str,
+) -> anyhow::Result<()> {
+    let mut headers = message.headers.clone().unwrap_or_default();
+    headers.insert("Glossodos-Original-Subject", message.subject.as_str());
+    headers.insert("Glossodos-Deliveries", deliveries.to_string().as_str());
+    let error: String = error.chars().take(500).collect();
+    headers.insert("Glossodos-Error", error.replace(['\r', '\n'], " ").as_str());
+    let id = match message.info() {
+        Ok(info) => format!("{durable}:{}:{}", info.stream, info.stream_sequence),
+        Err(_) => format!("{durable}:{}", Uuid::now_v7()),
+    };
+    js.send_publish(
+        dead_letter_subject(durable),
+        PublishMessage::build()
+            .payload(message.payload.clone())
+            .message_id(id)
+            .headers(headers),
+    )
+    .await?
+    .await?;
+    Ok(())
+}
+
 /// Consumes `stream` with the durable consumer `durable`, calling `handler` for each event inside
 /// a span that continues the producer's trace. Acks on success; on failure, asks for redelivery
-/// after a delay. Waits for the stream to exist (the producer creates it). Runs until the
-/// subscription ends.
+/// after a growing delay ([`after_failure`]), and after [`MAX_DELIVERIES`] (or at once for a message
+/// that isn't an envelope) moves it to the dead-letter stream. Waits for the stream to exist (the
+/// producer creates it). Runs until the subscription ends.
 pub async fn consume<H, Fut>(
     js: jetstream::Context,
     stream: &str,
@@ -278,6 +415,7 @@ where
             },
         )
         .await?;
+    ensure_dead_letter_stream(&js).await;
     tracing::info!(stream, durable, "consuming");
 
     let mut messages = consumer.messages().await?;
@@ -305,22 +443,54 @@ where
             }));
         }
 
-        let outcome = async {
-            let envelope: Envelope = serde_json::from_slice(&message.payload)?;
-            tracing::Span::current()
-                .record("messaging.message.id", tracing::field::display(envelope.id));
-            handler(envelope).await
-        }
-        .instrument(span.clone())
-        .await;
+        let envelope: Result<Envelope, _> = serde_json::from_slice(&message.payload);
+        let delivered = message.info().map(|i| i.delivered).unwrap_or(1);
+        let failure = match envelope {
+            // Redelivering a message that isn't an envelope can never succeed.
+            Err(error) => Some((
+                AfterFailure::DeadLetter,
+                format!("malformed envelope: {error}"),
+            )),
+            Ok(envelope) => {
+                span.record("messaging.message.id", tracing::field::display(envelope.id));
+                match handler(envelope).instrument(span.clone()).await {
+                    Ok(()) => None,
+                    Err(error) => Some((after_failure(delivered), format!("{error:#}"))),
+                }
+            }
+        };
 
-        let ack = match outcome {
-            Ok(()) => message.ack().await,
-            Err(error) => {
-                span.in_scope(|| tracing::error!(error = %format!("{error:#}"), "handling event failed; will retry"));
-                message
-                    .ack_with(AckKind::Nak(Some(Duration::from_secs(5))))
-                    .await
+        let ack = match failure {
+            None => message.ack().await,
+            Some((AfterFailure::Retry(delay), error)) => {
+                span.in_scope(|| {
+                    tracing::error!(
+                        error,
+                        delivered,
+                        ?delay,
+                        "handling event failed; will retry"
+                    )
+                });
+                message.ack_with(AckKind::Nak(Some(delay))).await
+            }
+            Some((AfterFailure::DeadLetter, error)) => {
+                span.in_scope(|| {
+                    tracing::error!(
+                        error,
+                        delivered,
+                        "giving up on event; moving it to the dead-letter stream"
+                    )
+                });
+                match dead_letter(&js, durable, &message, delivered, &error).await {
+                    Ok(()) => message.ack_with(AckKind::Term).await,
+                    // Keep it rather than lose it; try again later.
+                    Err(dlq_error) => {
+                        tracing::warn!(error = %format!("{dlq_error:#}"), "dead-lettering failed");
+                        message
+                            .ack_with(AckKind::Nak(Some(RETRY_DELAYS[RETRY_DELAYS.len() - 1])))
+                            .await
+                    }
+                }
             }
         };
         if let Err(error) = ack {
@@ -423,6 +593,64 @@ mod tests {
         ] {
             assert!(back.get(key).is_some(), "missing {key}");
         }
+    }
+
+    #[test]
+    fn retries_slow_down_then_dead_letter() {
+        assert_eq!(
+            after_failure(1),
+            AfterFailure::Retry(Duration::from_secs(2))
+        );
+        assert_eq!(
+            after_failure(2),
+            AfterFailure::Retry(Duration::from_secs(5))
+        );
+        assert_eq!(
+            after_failure(7),
+            AfterFailure::Retry(Duration::from_secs(300))
+        );
+        assert_eq!(after_failure(MAX_DELIVERIES), AfterFailure::DeadLetter);
+        assert_eq!(after_failure(MAX_DELIVERIES + 3), AfterFailure::DeadLetter);
+        // A missing delivery count counts as the first.
+        assert_eq!(
+            after_failure(0),
+            AfterFailure::Retry(Duration::from_secs(2))
+        );
+        assert_eq!(dead_letter_subject("progress"), "glossodos.dlq.progress");
+    }
+
+    #[test]
+    fn the_relay_backs_off_up_to_thirty_seconds() {
+        let poll = Duration::from_secs(1);
+        assert_eq!(relay_backoff(poll, 0), poll);
+        assert_eq!(relay_backoff(poll, 1), Duration::from_secs(2));
+        assert_eq!(relay_backoff(poll, 4), Duration::from_secs(16));
+        assert_eq!(relay_backoff(poll, 5), RELAY_MAX_BACKOFF);
+        assert_eq!(relay_backoff(poll, 1000), RELAY_MAX_BACKOFF);
+    }
+
+    #[sqlx::test(migrations = "../progress/migrations")]
+    #[ignore = "needs Postgres (DATABASE_URL); CI runs it with --include-ignored"]
+    async fn only_old_sent_outbox_rows_are_pruned(pool: PgPool) {
+        // Sent 8 days ago, sent yesterday, not sent yet.
+        for days_ago in [Some(8), Some(1), None::<i32>] {
+            sqlx::query(
+                "INSERT INTO outbox_messages (id, subject, type, version, payload, created_at, sent_at)
+                 VALUES ($1, 's', 't', 1, '{}', now() - interval '9 days',
+                         now() - make_interval(days => $2))",
+            )
+            .bind(Uuid::now_v7())
+            .bind(days_ago)
+            .execute(&pool)
+            .await
+            .unwrap();
+        }
+        assert_eq!(prune_outbox(&pool, OUTBOX_KEEP).await.unwrap(), 1);
+        let left: i64 = sqlx::query_scalar("SELECT count(*) FROM outbox_messages")
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+        assert_eq!(left, 2);
     }
 
     /// Needs Postgres: runs with `DATABASE_URL` set (CI service container, or `sqlx` locally).
