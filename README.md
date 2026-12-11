@@ -455,3 +455,14 @@ What each part keeps about a user, and how deleting the account removes it:
     (tones incl. `attention`, `progress`, `complete`), `appIconButton`, `app-theme-switcher` (system /
     light / dark, also in Profile → App settings), `app-mascot`, `app-speech-bubble`, `app-sfx`, and the
     others there. The full spec is in `plans/ui-capy-style/README.md` (local, not in git).
+  - Page states come from the kit too:
+    - while loading, `app-skeleton` blocks in the shape of what comes, inside one
+      `role="status"` with a hidden label;
+    - when loading fails, `app-error-state` with the page's own message, `[error]` (it explains
+      offline, busy and server errors and waits out Retry-After) and a retry;
+    - when there is nothing yet, `app-empty-state` (Bao, a heading, a line, at most one press
+      action).
+    A part of an aggregate that didn't load is `app-missing-part`. The waking banner (root
+    component) covers cold starts, so pages need no slow-request handling of their own.
+  - Focus: the shell focuses each new page's h1, so every page needs exactly one `h1` (`sr-only` if
+    it shows no title). Programmatic focus targets (`tabindex="-1"`) draw no ring.
