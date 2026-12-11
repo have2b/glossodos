@@ -24,6 +24,7 @@ import { ResultScreen } from './components/result-screen';
 import { SentenceBuilder } from './components/sentence-builder';
 import { SpeechInput } from './components/speech-input';
 import { PracticeStore } from './practice.store';
+import { Skeleton } from '../../shared/ui/skeleton/skeleton';
 
 const panel = 'rounded-lg bg-card p-5 shadow-card';
 
@@ -45,6 +46,7 @@ const panel = 'rounded-lg bg-card p-5 shadow-card';
     ResultScreen,
     RouterLink,
     SentenceBuilder,
+    Skeleton,
     SpeechInput,
   ],
   providers: [PracticeStore],
@@ -61,14 +63,14 @@ const panel = 'rounded-lg bg-card p-5 shadow-card';
         <div class="flex flex-col gap-4.5" role="status" aria-busy="true">
           <span class="sr-only" i18n="@@practice.loading">Loading…</span>
           <div class="flex items-center gap-3" aria-hidden="true">
-            <span class="size-10 shrink-0 animate-pulse rounded-full bg-soft"></span>
-            <span class="h-1 flex-1 animate-pulse rounded-xs bg-soft"></span>
+            <app-skeleton shape="round" class="size-10 shrink-0" />
+            <app-skeleton shape="text" class="h-1 flex-1" />
           </div>
-          <span class="h-3 w-40 animate-pulse rounded bg-soft" aria-hidden="true"></span>
-          <span class="h-8 w-3/4 animate-pulse rounded bg-soft" aria-hidden="true"></span>
+          <app-skeleton shape="text" class="h-3 w-40" />
+          <app-skeleton shape="text" class="h-8 w-3/4" />
           <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2" aria-hidden="true">
             @for (i of [1, 2, 3, 4]; track i) {
-              <span class="h-13 animate-pulse rounded-lg bg-soft"></span>
+              <app-skeleton class="h-13" />
             }
           </div>
         </div>

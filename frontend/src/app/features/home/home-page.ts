@@ -1,11 +1,9 @@
 import { Component, computed, inject } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
-import { LucideTriangleAlert } from '@lucide/angular';
 import { PageTitleStrategy } from '../../core/title/page-title.strategy';
 import { ShellDataService } from '../../layout/app-shell/shell-data.service';
 import { Button } from '../../shared/ui/button/button';
-import { Card } from '../../shared/ui/card/card';
 import { MissingPart } from '../../shared/ui/missing-part/missing-part';
 import { EnrollDialog } from '../lines/components/enroll-dialog';
 import { DailyGoalCard } from './components/daily-goal-card';
@@ -17,6 +15,8 @@ import { WordOfDayCard } from './components/word-of-day-card';
 import { YourLinesCard } from './components/your-lines-card';
 import { languageOf } from './course-language';
 import { HomeService } from './data/home.service';
+import { Skeleton } from '../../shared/ui/skeleton/skeleton';
+import { ErrorState } from '../../shared/ui/error-state/error-state';
 
 /**
  * Home: the greeting, "you are here" on the active line, today's goal and reviews, the word of the
@@ -28,14 +28,14 @@ import { HomeService } from './data/home.service';
 @Component({
   imports: [
     Button,
-    Card,
     DailyGoalCard,
     EnrollDialog,
+    ErrorState,
     GreetingHeader,
-    LucideTriangleAlert,
     MissingPart,
     NextStationHero,
     ReviewTile,
+    Skeleton,
     WeekChartCard,
     WordOfDayCard,
     YourLinesCard,
@@ -129,22 +129,12 @@ import { HomeService } from './data/home.service';
         }
       </div>
     } @else if (home.error()) {
-      <app-card role="alert">
-        <div class="flex items-start gap-3">
-          <svg
-            lucideTriangleAlert
-            [size]="20"
-            class="mt-0.5 shrink-0 text-accent-ink"
-            aria-hidden="true"
-          ></svg>
-          <div>
-            <p class="font-semibold" i18n="@@home.error">Home couldn't be loaded.</p>
-            <button appButton type="button" class="mt-3" (click)="home.reload()">
-              <ng-container i18n="@@home.retry">Try again</ng-container>
-            </button>
-          </div>
-        </div>
-      </app-card>
+      <app-error-state
+        i18n-message="@@home.error"
+        message="Home couldn't be loaded."
+        [error]="home.error()"
+        (retry)="home.reload()"
+      />
     } @else {
       <div
         class="grid gap-4 sm:grid-cols-2 lg:grid-cols-12 lg:gap-6"
@@ -152,14 +142,14 @@ import { HomeService } from './data/home.service';
         aria-busy="true"
       >
         <span class="sr-only" i18n="@@home.loading">Loading your day…</span>
-        <span class="h-18 rounded-lg sm:col-span-2 lg:col-span-12" aria-hidden="true"></span>
-        <span
-          class="h-60 animate-pulse rounded-2xl bg-soft sm:col-span-2 lg:col-span-8"
-          aria-hidden="true"
-        ></span>
-        <span class="h-60 animate-pulse rounded-lg bg-soft lg:col-span-4" aria-hidden="true"></span>
-        <span class="h-40 animate-pulse rounded-lg bg-soft lg:col-span-4" aria-hidden="true"></span>
-        <span class="h-40 animate-pulse rounded-lg bg-soft lg:col-span-8" aria-hidden="true"></span>
+        <div class="flex h-18 flex-col justify-end gap-2 sm:col-span-2 lg:col-span-12">
+          <app-skeleton shape="text" class="h-3 w-36" />
+          <app-skeleton shape="text" class="h-7 w-64 max-w-full" />
+        </div>
+        <app-skeleton shape="hero" class="h-60 sm:col-span-2 lg:col-span-8" />
+        <app-skeleton class="h-60 lg:col-span-4" />
+        <app-skeleton class="h-40 lg:col-span-4" />
+        <app-skeleton class="h-40 lg:col-span-8" />
       </div>
     }
 

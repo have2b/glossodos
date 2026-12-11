@@ -1,10 +1,7 @@
 import { Component, inject, linkedSignal, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { LucideTriangleAlert } from '@lucide/angular';
 import type { ProgressData } from '../../core/api/models';
 import { PageTitleStrategy } from '../../core/title/page-title.strategy';
-import { Button } from '../../shared/ui/button/button';
-import { Card } from '../../shared/ui/card/card';
 import { MissingPart } from '../../shared/ui/missing-part/missing-part';
 import { ActivityCard } from './components/activity-card';
 import { LevelLineCard } from './components/level-line-card';
@@ -12,6 +9,8 @@ import { SkillsCard } from './components/skills-card';
 import { StatTiles } from './components/stat-tiles';
 import { XpChartCard } from './components/xp-chart-card';
 import { ProgressService, type ProgressRange } from './data/progress.service';
+import { Skeleton } from '../../shared/ui/skeleton/skeleton';
+import { ErrorState } from '../../shared/ui/error-state/error-state';
 
 /**
  * Progress: four numbers, XP over a week or a month, the level line, the activity heatmap and the
@@ -21,11 +20,10 @@ import { ProgressService, type ProgressRange } from './data/progress.service';
 @Component({
   imports: [
     ActivityCard,
-    Button,
-    Card,
+    ErrorState,
     LevelLineCard,
-    LucideTriangleAlert,
     MissingPart,
+    Skeleton,
     SkillsCard,
     StatTiles,
     XpChartCard,
@@ -76,33 +74,23 @@ import { ProgressService, type ProgressRange } from './data/progress.service';
         </div>
       </div>
     } @else if (progress.error()) {
-      <app-card role="alert">
-        <div class="flex items-start gap-3">
-          <svg
-            lucideTriangleAlert
-            [size]="20"
-            class="mt-0.5 shrink-0 text-accent-ink"
-            aria-hidden="true"
-          ></svg>
-          <div>
-            <p class="font-semibold" i18n="@@progress.error">Your progress couldn't be loaded.</p>
-            <button appButton type="button" class="mt-3" (click)="progress.reload()">
-              <ng-container i18n="@@progress.retry">Try again</ng-container>
-            </button>
-          </div>
-        </div>
-      </app-card>
+      <app-error-state
+        i18n-message="@@progress.error"
+        message="Your progress couldn't be loaded."
+        [error]="progress.error()"
+        (retry)="progress.reload()"
+      />
     } @else {
       <div class="flex flex-col gap-4 lg:gap-6" role="status" aria-busy="true">
         <span class="sr-only" i18n="@@progress.loading">Loading your progress…</span>
         <div class="grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-6" aria-hidden="true">
           @for (i of [1, 2, 3, 4]; track i) {
-            <span class="h-24 animate-pulse rounded-lg bg-soft"></span>
+            <app-skeleton class="h-24" />
           }
         </div>
         <div class="grid gap-4 lg:grid-cols-12 lg:gap-6" aria-hidden="true">
-          <span class="h-64 animate-pulse rounded-lg bg-soft lg:col-span-7"></span>
-          <span class="h-64 animate-pulse rounded-lg bg-soft lg:col-span-5"></span>
+          <app-skeleton class="h-64 lg:col-span-7" />
+          <app-skeleton class="h-64 lg:col-span-5" />
         </div>
       </div>
     }

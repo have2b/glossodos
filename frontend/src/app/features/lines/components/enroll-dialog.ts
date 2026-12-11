@@ -13,6 +13,7 @@ import { firstValueFrom } from 'rxjs';
 import { Button } from '../../../shared/ui/button/button';
 import { LinesService } from '../data/lines.service';
 import { lineColor } from '../line-color';
+import { Skeleton } from '../../../shared/ui/skeleton/skeleton';
 
 /**
  * "New line": a modal listing the courses the learner doesn't follow yet. Picking one enrolls them
@@ -23,7 +24,7 @@ import { lineColor } from '../line-color';
  * <button (click)="enroll.open()">New line</button>
  */
 @Component({
-  imports: [Button],
+  imports: [Button, Skeleton],
   selector: 'app-enroll-dialog',
   template: `
     <dialog
@@ -40,7 +41,12 @@ import { lineColor } from '../line-color';
       </p>
 
       @if (courses.isLoading()) {
-        <p class="mt-4 text-sm text-muted" role="status" i18n="@@lines.loading">Loading…</p>
+        <div class="mt-4 flex flex-col gap-2" role="status" aria-busy="true">
+          <span class="sr-only" i18n="@@lines.loading">Loading…</span>
+          @for (i of [1, 2]; track i) {
+            <app-skeleton class="h-18" />
+          }
+        </div>
       } @else if (courses.error()) {
         <p class="mt-4 text-sm text-bad" role="alert" i18n="@@lines.enroll.loadFailed">
           The courses couldn't be loaded. Try again in a moment.

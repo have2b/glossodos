@@ -4,6 +4,7 @@ import { LucideArrowRight, LucideLock, LucideRotateCcw } from '@lucide/angular';
 import type { Station, StationDetail as Detail, Zone } from '../../../core/api/models';
 import { ArticleWord } from '../../../shared/ui/article-word/article-word';
 import { Button } from '../../../shared/ui/button/button';
+import { Skeleton } from '../../../shared/ui/skeleton/skeleton';
 
 const eyebrow = 'text-[11px] font-bold tracking-[0.08em] uppercase';
 // German compounds ("Fahrkartenautomat") must break rather than overflow the 360px panel.
@@ -18,7 +19,15 @@ const factLabel = 'text-[11px] text-muted';
  * fills in when `detail` (the catalog's station) has loaded.
  */
 @Component({
-  imports: [ArticleWord, Button, LucideArrowRight, LucideLock, LucideRotateCcw, RouterLink],
+  imports: [
+    ArticleWord,
+    Button,
+    LucideArrowRight,
+    LucideLock,
+    LucideRotateCcw,
+    RouterLink,
+    Skeleton,
+  ],
   selector: 'app-station-detail',
   host: { class: 'block overflow-hidden rounded-xl bg-card shadow-card' },
   template: `
@@ -88,8 +97,8 @@ const factLabel = 'text-[11px] text-muted';
           </p>
         } @else {
           <div class="flex flex-col gap-2" aria-hidden="true">
-            <span class="h-3.5 w-full animate-pulse rounded bg-soft"></span>
-            <span class="h-3.5 w-2/3 animate-pulse rounded bg-soft"></span>
+            <app-skeleton shape="text" class="h-3.5 w-full" />
+            <app-skeleton shape="text" class="h-3.5 w-2/3" />
           </div>
         }
 

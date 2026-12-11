@@ -1,11 +1,8 @@
 import { Component, effect, inject, linkedSignal, signal, untracked } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { LucideTriangleAlert } from '@lucide/angular';
 import type { Profile } from '../../core/api/models';
 import { SettingsStore } from '../../core/settings/settings.store';
 import { PageTitleStrategy } from '../../core/title/page-title.strategy';
-import { Button } from '../../shared/ui/button/button';
-import { Card } from '../../shared/ui/card/card';
 import { MissingPart } from '../../shared/ui/missing-part/missing-part';
 import { DeleteAccountDialog } from './components/delete-account-dialog';
 import { PassCard } from './components/pass-card';
@@ -13,6 +10,8 @@ import { SettingsCard } from './components/settings-card';
 import { SignInMethodsDialog } from './components/sign-in-methods-dialog';
 import { TicketsCard } from './components/tickets-card';
 import { ProfileService } from './data/profile.service';
+import { Skeleton } from '../../shared/ui/skeleton/skeleton';
+import { ErrorState } from '../../shared/ui/error-state/error-state';
 
 /**
  * Profile: the pass and tickets on the left (380px on desktop), the settings on the right; one
@@ -21,14 +20,13 @@ import { ProfileService } from './data/profile.service';
  */
 @Component({
   imports: [
-    Button,
-    Card,
     DeleteAccountDialog,
-    LucideTriangleAlert,
+    ErrorState,
     MissingPart,
     PassCard,
     SettingsCard,
     SignInMethodsDialog,
+    Skeleton,
     TicketsCard,
   ],
   selector: 'app-profile-page',
@@ -80,30 +78,20 @@ import { ProfileService } from './data/profile.service';
         [(open)]="deleteOpen"
       />
     } @else if (profile.error()) {
-      <app-card role="alert">
-        <div class="flex items-start gap-3">
-          <svg
-            lucideTriangleAlert
-            [size]="20"
-            class="mt-0.5 shrink-0 text-accent-ink"
-            aria-hidden="true"
-          ></svg>
-          <div>
-            <p class="font-semibold" i18n="@@profile.error">Your profile couldn't be loaded.</p>
-            <button appButton type="button" class="mt-3" (click)="profile.reload()">
-              <ng-container i18n="@@progress.retry">Try again</ng-container>
-            </button>
-          </div>
-        </div>
-      </app-card>
+      <app-error-state
+        i18n-message="@@profile.error"
+        message="Your profile couldn't be loaded."
+        [error]="profile.error()"
+        (retry)="profile.reload()"
+      />
     } @else {
       <div class="grid gap-4 lg:grid-cols-[380px_1fr] lg:gap-6" role="status" aria-busy="true">
         <span class="sr-only" i18n="@@profile.loading">Loading your profile…</span>
         <div class="flex flex-col gap-4" aria-hidden="true">
-          <span class="h-72 animate-pulse rounded-xl bg-soft"></span>
-          <span class="h-64 animate-pulse rounded-lg bg-soft"></span>
+          <app-skeleton shape="panel" class="h-72" />
+          <app-skeleton class="h-64" />
         </div>
-        <span class="h-96 animate-pulse rounded-lg bg-soft" aria-hidden="true"></span>
+        <app-skeleton class="h-96" />
       </div>
     }
   `,

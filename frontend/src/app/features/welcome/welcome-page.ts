@@ -26,6 +26,7 @@ import { Sfx } from '../../shared/ui/sfx/sfx';
 import { SpeechBubble } from '../../shared/ui/speech-bubble/speech-bubble';
 import { LinesService } from '../lines/data/lines.service';
 import { lineColor } from '../lines/line-color';
+import { Skeleton } from '../../shared/ui/skeleton/skeleton';
 
 export type WelcomeStep = 'language' | 'line' | 'goal' | 'start' | 'aboard';
 const STEPS: readonly WelcomeStep[] = ['language', 'line', 'goal', 'start'];
@@ -50,9 +51,11 @@ const choice =
  * "Skip for now" marks the flow done without choosing anything.
  */
 @Component({
-  imports: [Button, Mascot, Segmented, Sfx, SpeechBubble],
+  imports: [Button, Mascot, Segmented, Sfx, Skeleton, SpeechBubble],
   selector: 'app-welcome-page',
-  host: { class: 'flex min-h-full flex-col items-center bg-bg px-4 py-6 sm:py-10 lg:justify-center' },
+  host: {
+    class: 'flex min-h-full flex-col items-center bg-bg px-4 py-6 sm:py-10 lg:justify-center',
+  },
   template: `
     <h1 class="sr-only" i18n="@@welcome.title">Welcome aboard</h1>
 
@@ -169,7 +172,7 @@ const choice =
                   <div class="flex flex-col gap-2" role="status" aria-busy="true">
                     <span class="sr-only" i18n="@@welcome.loading">Loading…</span>
                     @for (i of [1, 2]; track i) {
-                      <span class="h-16 animate-pulse rounded-lg bg-soft" aria-hidden="true"></span>
+                      <app-skeleton class="h-16" />
                     }
                   </div>
                 } @else if (courses.error()) {

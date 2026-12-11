@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -14,6 +15,9 @@ import { RouteMap } from './components/route-map';
 import { StationDetail } from './components/station-detail';
 import { LinesService } from './data/lines.service';
 import { lineColor } from './line-color';
+import { Skeleton } from '../../shared/ui/skeleton/skeleton';
+import { ErrorState } from '../../shared/ui/error-state/error-state';
+import { EmptyState } from '../../shared/ui/empty-state/empty-state';
 
 const panel = 'rounded-lg bg-card p-5 shadow-card';
 
@@ -27,11 +31,15 @@ const panel = 'rounded-lg bg-card p-5 shadow-card';
     BottomSheet,
     Button,
     CourseTabs,
+    EmptyState,
     EnrollDialog,
+    ErrorState,
     LineSummary,
     LucideTriangleAlert,
+    NgTemplateOutlet,
     RouteMap,
     RouterLink,
+    Skeleton,
     StationDetail,
   ],
   selector: 'app-lines-page',
@@ -40,31 +48,30 @@ const panel = 'rounded-lg bg-card p-5 shadow-card';
 
     @if (!courseId()) {
       @if (enrollments.error()) {
-        <div [class]="panel" role="alert">
-          <p i18n="@@lines.enrollmentsFailed">Your lines couldn't be loaded.</p>
-          <button
-            appButton
-            variant="secondary"
-            type="button"
-            class="mt-3 px-4"
-            (click)="enrollments.reload()"
-          >
-            <ng-container i18n="@@lines.retry">Try again</ng-container>
-          </button>
-        </div>
+        <app-error-state
+          class="max-w-xl"
+          i18n-message="@@lines.enrollmentsFailed"
+          message="Your lines couldn't be loaded."
+          [error]="enrollments.error()"
+          (retry)="enrollments.reload()"
+        />
       } @else if (enrollments.hasValue() && enrollments.value().length === 0) {
-        <div class="max-w-lg" [class]="panel">
-          <h2 class="text-lg font-semibold" i18n="@@lines.empty.title">No lines yet</h2>
-          <p class="mt-1 text-sm text-muted" i18n="@@lines.empty.body">
+        <app-empty-state
+          class="max-w-xl"
+          i18n-heading="@@lines.empty.title"
+          heading="No lines yet"
+          pose="conductor"
+        >
+          <ng-container i18n="@@lines.empty.body">
             Each course is a transit line: short lessons are stations, tests are interchanges. Pick
             a line to start at its first station.
-          </p>
-          <button appButton variant="press" type="button" class="mt-4" (click)="enroll.open()">
+          </ng-container>
+          <button empty-action appButton variant="press" type="button" (click)="enroll.open()">
             <ng-container i18n="@@lines.empty.cta">Start a new line</ng-container>
           </button>
-        </div>
+        </app-empty-state>
       } @else {
-        <p class="text-sm text-muted" role="status" i18n="@@lines.loading">Loading…</p>
+        <ng-container [ngTemplateOutlet]="loading" />
       }
     } @else {
       @if (enrollments.value()?.length) {
@@ -149,6 +156,14 @@ const panel = 'rounded-lg bg-card p-5 shadow-card';
             }
           </div>
         }
+      } @else if (lineProblem() === 'failed') {
+        <app-error-state
+          class="max-w-xl"
+          i18n-message="@@lines.failed"
+          message="This line couldn't be loaded."
+          [error]="line.error()"
+          (retry)="line.reload()"
+        />
       } @else if (lineProblem(); as problem) {
         <div class="max-w-lg" [class]="panel" role="alert">
           @switch (problem) {
@@ -173,24 +188,24 @@ const panel = 'rounded-lg bg-card p-5 shadow-card';
                 <ng-container i18n="@@lines.unknownCourse.cta">Back to your lines</ng-container>
               </a>
             }
-            @default {
-              <p i18n="@@lines.failed">This line couldn't be loaded.</p>
-              <button
-                appButton
-                variant="secondary"
-                type="button"
-                class="mt-3 px-4"
-                (click)="line.reload()"
-              >
-                <ng-container i18n="@@lines.retry">Try again</ng-container>
-              </button>
-            }
           }
         </div>
       } @else {
-        <p class="text-sm text-muted" role="status" i18n="@@lines.loading">Loading…</p>
+        <ng-container [ngTemplateOutlet]="loading" />
       }
     }
+
+    <ng-template #loading>
+      <div class="flex flex-col gap-3.5" role="status" aria-busy="true">
+        <span class="sr-only" i18n="@@lines.loading">Loading…</span>
+        <app-skeleton shape="control" class="h-9 w-full max-w-80" />
+        <app-skeleton class="h-24" />
+        <div class="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
+          <app-skeleton shape="panel" class="h-96" />
+          <app-skeleton class="hidden h-72 lg:block" />
+        </div>
+      </div>
+    </ng-template>
 
     <app-enroll-dialog #enroll [enrolled]="enrolledIds()" (enrolled)="onEnrolled($event)" />
   `,

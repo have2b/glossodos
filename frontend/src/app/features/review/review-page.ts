@@ -1,6 +1,5 @@
 import { Component, computed, effect, inject, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { LucideTriangleAlert } from '@lucide/angular';
 import { catchError, of } from 'rxjs';
 import type { ReviewRating } from '../../core/api/models';
 import { SettingsStore } from '../../core/settings/settings.store';
@@ -14,6 +13,8 @@ import { Flashcard } from './components/flashcard';
 import { RatingBar } from './components/rating-bar';
 import { ReviewSummaryPanel } from './components/review-summary';
 import { ReviewStore } from './review.store';
+import { Skeleton } from '../../shared/ui/skeleton/skeleton';
+import { ErrorState } from '../../shared/ui/error-state/error-state';
 
 /**
  * Review: due flashcards one at a time, the four ratings, and today's counts beside them (below on
@@ -25,11 +26,12 @@ import { ReviewStore } from './review.store';
   imports: [
     Button,
     DoneCard,
+    ErrorState,
     Flashcard,
-    LucideTriangleAlert,
     ProgressBar,
     RatingBar,
     ReviewSummaryPanel,
+    Skeleton,
   ],
   providers: [ReviewStore],
   selector: 'app-review-page',
@@ -49,36 +51,22 @@ import { ReviewStore } from './review.store';
         @case ('loading') {
           <div class="flex flex-col gap-4.5" role="status" aria-busy="true">
             <span class="sr-only" i18n="@@review.loading">Loading your cards…</span>
-            <span class="h-1.5 w-full animate-pulse rounded-full bg-soft" aria-hidden="true"></span>
-            <span class="h-80 animate-pulse rounded-2xl bg-soft" aria-hidden="true"></span>
+            <app-skeleton shape="round" class="h-1.5 w-full" />
+            <app-skeleton shape="hero" class="h-80" />
             <div class="grid grid-cols-2 gap-2 sm:grid-cols-4" aria-hidden="true">
               @for (i of [1, 2, 3, 4]; track i) {
-                <span class="h-15 animate-pulse rounded-md bg-soft"></span>
+                <app-skeleton shape="control" class="h-15" />
               }
             </div>
           </div>
         }
         @case ('error') {
-          <div
-            class="rounded-lg bg-card p-5 shadow-card"
-            role="alert"
+          <app-error-state
             animate.enter="animate-rise-in"
-          >
-            <div class="flex items-start gap-3">
-              <svg
-                lucideTriangleAlert
-                [size]="20"
-                class="mt-0.5 shrink-0 text-accent-ink"
-                aria-hidden="true"
-              ></svg>
-              <div>
-                <p class="font-semibold" i18n="@@review.error">Your cards couldn't be loaded.</p>
-                <button appButton type="button" class="mt-3" (click)="store.start()">
-                  <ng-container i18n="@@review.retry">Try again</ng-container>
-                </button>
-              </div>
-            </div>
-          </div>
+            i18n-message="@@review.error"
+            message="Your cards couldn't be loaded."
+            (retry)="store.start()"
+          />
         }
         @case ('done') {
           <app-done-card
