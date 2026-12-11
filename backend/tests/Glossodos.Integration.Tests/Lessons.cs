@@ -10,8 +10,12 @@ internal static class Lessons
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
-    /// <summary>Starts a station and answers every question (right ones correctly, the rest skipped), then finishes.</summary>
-    public static async Task<JsonElement> TakeAsync(AppFixture fixture, Browser browser, string stationId, Func<int, bool> right)
+    /// <summary>
+    /// Starts a station and answers every question (right ones correctly, the rest skipped), then finishes.
+    /// <paramref name="utcOffsetMinutes"/> is the browser's offset, which decides the lesson's local day.
+    /// </summary>
+    public static async Task<JsonElement> TakeAsync(
+        AppFixture fixture, Browser browser, string stationId, Func<int, bool> right, int utcOffsetMinutes = 0)
     {
         var start = await browser.PostAsync("/api/practice/sessions", new { stationId }, language: Language);
         Assert.Equal(HttpStatusCode.OK, start.StatusCode);
@@ -31,7 +35,7 @@ internal static class Lessons
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         }
 
-        var finish = await browser.PostAsync($"/api/practice/sessions/{id}/finish", new { utcOffsetMinutes = 0 });
+        var finish = await browser.PostAsync($"/api/practice/sessions/{id}/finish", new { utcOffsetMinutes });
         Assert.Equal(HttpStatusCode.OK, finish.StatusCode);
         return await finish.JsonAsync();
     }

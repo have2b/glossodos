@@ -58,7 +58,8 @@ public sealed class HomeFlowTests(AppFixture fixture)
     public async Task ALessonAndAReviewMoveHomeAndProgress()
     {
         using var browser = await Lessons.EnrolledAsync(fixture);
-        await Lessons.TakeAsync(fixture, browser, "de-a1-hallo", right: _ => true);
+        // The same clock as the Zone the pages are read in, so the lesson lands on their "today".
+        await Lessons.TakeAsync(fixture, browser, "de-a1-hallo", right: _ => true, utcOffsetMinutes: 7 * 60);
 
         // practice.lesson-completed reaches progress (XP, streak) and review (cards) on its own time.
         var home = await Lessons.EventuallyAsync(async () =>
