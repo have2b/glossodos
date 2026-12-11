@@ -7,7 +7,8 @@ frontend/              Angular 22 app (SSR, Tailwind 4, i18n en/vi/de)
 backend/
   aspire/              Glossodos.AppHost (orchestration), Glossodos.ServiceDefaults
   dotnet/              Gateway (YARP, session cookie, aggregates for pages), Identity (accounts, tokens),
-                       Catalog (courses, stations, words; seeded from JSON), Learner, Glossodos.Messaging
+                       Catalog (courses, stations, words; seeded from JSON), Learner,
+                       Achievements (tickets), Glossodos.Messaging
   rust/                Cargo workspace: common, progress (XP, streaks, skills), practice (lessons and exams,
                        graded on the server), review (flashcards scheduled with FSRS)
   tests/               .NET unit tests and end-to-end integration tests (Aspire.Hosting.Testing)
@@ -22,7 +23,7 @@ mise run dev          # everything, with the Aspire dashboard
 ```
 
 `mise run dev` runs `aspire run`. It starts Postgres (with pgAdmin), NATS JetStream, Mailpit, the identity,
-catalog and learner (.NET) and progress, practice and review (Rust) services, the gateway, and the Angular app, and prints the
+catalog, learner and achievements (.NET) and progress, practice and review (Rust) services, the gateway, and the Angular app, and prints the
 dashboard login URL. The first run installs the frontend packages and compiles the Rust services, so it
 takes a while.
 
@@ -145,18 +146,21 @@ environment variables, and whoever starts the process sets them:
   `appsettings*.json` or the repo.
 
 Hosting: frontend and services on Render (free web services, Docker), Postgres on Neon (project
-`glossodos`, databases `identity`, `gateway`, `catalog`, `learner`, `progress`, `practice` and `review`, direct endpoint, not the pooler:
+`glossodos`, databases `identity`, `gateway`, `catalog`, `learner`, `achievements`, `progress`, `practice` and
+`review`, direct endpoint, not the pooler:
 migrations take session advisory locks), NATS JetStream on Synadia Cloud, password reset emails through
 Brevo. Each image builds from `backend/`: `docker build -f dotnet/Learner/Dockerfile backend` (also
-`dotnet/Identity/Dockerfile`, `dotnet/Gateway/Dockerfile`, `dotnet/Catalog/Dockerfile`, and `rust/Dockerfile`
+`dotnet/Identity/Dockerfile`, `dotnet/Gateway/Dockerfile`, `dotnet/Catalog/Dockerfile`,
+`dotnet/Achievements/Dockerfile`, and `rust/Dockerfile`
 with `--build-arg BIN=progress`, `BIN=practice` or `BIN=review`).
 
 | Service | Environment variables |
 |---|---|
 | web (`frontend/`) | `NG_ALLOWED_HOSTS=<web host>`, `GATEWAY_URL=https://<gateway host>` (SSR proxies `/api`) |
 | identity | `ConnectionStrings__identitydb` (as for learner, `Database=identity`), `Database__MigrateOnStartup=true`, `ConnectionStrings__nats`, `NATS_CREDS_FILE`, `Identity__Issuer=https://<identity host>`, `Identity__PublicOrigin=https://<web host>`, `Identity__GatewayClientSecret` (secret), `Identity__SigningKeyFile=/etc/secrets/signing.pem`, `Identity__EncryptionKeyFile=/etc/secrets/encryption.pem`, `Email__Provider=brevo`, `Email__Brevo__ApiKey` (secret), `Email__From` (a verified Brevo sender), `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true` (otherwise the discovery document behind Render's TLS proxy points at `http://…/jwks`, which the .NET services refuse) |
-| gateway | `services__identity__https__0`, `services__catalog__https__0`, `services__learner__https__0`, `services__progress__https__0`, `services__practice__https__0`, `services__review__https__0` (`https://<host>` each; `POST /api/wake` wakes every service listed), `ConnectionStrings__gatewaydb` (`Database=gateway`), `Database__MigrateOnStartup=true`, `Auth__GatewayClientSecret` (same value as identity's) |
+| gateway | `services__identity__https__0`, `services__catalog__https__0`, `services__learner__https__0`, `services__progress__https__0`, `services__practice__https__0`, `services__review__https__0`, `services__achievements__https__0` (`https://<host>` each; `POST /api/wake` wakes every service listed), `ConnectionStrings__gatewaydb` (`Database=gateway`), `Database__MigrateOnStartup=true`, `Auth__GatewayClientSecret` (same value as identity's) |
 | learner | `ConnectionStrings__learnerdb=Host=<neon host>;Database=learner;Username=…;Password=…;SSL Mode=Require;GSS Encryption Mode=Disable`, `Database__MigrateOnStartup=true`, `ConnectionStrings__nats=tls://connect.ngs.global`, `NATS_CREDS_FILE=/etc/secrets/nats.creds`, `Auth__Issuer=https://<identity host>`, `services__catalog__https__0=https://<catalog host>`, `Internal__Secret` (secret, same value as catalog's) |
+| achievements | `ConnectionStrings__achievementsdb` (as for learner, `Database=achievements`), `Database__MigrateOnStartup=true`, `ConnectionStrings__nats`, `NATS_CREDS_FILE` and `Auth__Issuer` as for learner |
 | catalog | `ConnectionStrings__catalogdb` (as for learner, `Database=catalog`), `Database__MigrateOnStartup=true`, `Catalog__SeedOnStartup=true` (loads the course JSON on every start; idempotent), `Auth__Issuer` as for learner, `Internal__Secret` (secret) |
 | progress | `DATABASE_URL=postgresql://…@<neon host>/progress?sslmode=require` (migrates on startup), `ConnectionStrings__nats`, `NATS_CREDS_FILE` as for learner, `Auth__Issuer` as for learner |
 | practice | `DATABASE_URL=postgresql://…@<neon host>/practice?sslmode=require` (migrates on startup), `ConnectionStrings__nats`, `NATS_CREDS_FILE` and `Auth__Issuer` as for learner, `services__catalog__https__0=https://<catalog host>`, `services__learner__https__0=https://<learner host>`, `Internal__Secret` (secret, same value as catalog's and learner's) |
@@ -164,19 +168,20 @@ with `--build-arg BIN=progress`, `BIN=practice` or `BIN=review`).
 
 `NATS_CREDS_FILE` points at the Synadia `.creds` file, added as a Render secret file named `nats.creds`.
 The signing and encryption keys are RSA private keys in PEM (`openssl genpkey -algorithm RSA -pkeyopt
-rsa_keygen_bits:2048`), added to identity as secret files. Learner, catalog, progress, practice and review refuse to start
+rsa_keygen_bits:2048`), added to identity as secret files. Learner, catalog, achievements, progress, practice and review refuse to start
 without `Auth__Issuer`, and learner, catalog, practice and review without `Internal__Secret` (`openssl rand -base64 32`). Brevo only accepts API calls from authorized IPs unless that check is deactivated for API
 keys (Settings → Security → Authorized IPs); Render's outbound addresses are shared, so deactivate it.
 
 Telemetry (traces, metrics, logs) goes to Grafana Cloud over OTLP/HTTP. Without these variables a service only logs
-to the console. Set them on identity, catalog, learner, progress, practice, review and gateway:
+to the console. Set them on identity, catalog, learner, achievements, progress, practice, review and
+gateway:
 
 | Variable | Value |
 |---|---|
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | The stack's OTLP endpoint, e.g. `https://otlp-gateway-prod-<region>.grafana.net/otlp` |
 | `OTEL_EXPORTER_OTLP_PROTOCOL` | `http/protobuf` (Grafana Cloud doesn't take gRPC; locally Aspire uses gRPC) |
 | `OTEL_EXPORTER_OTLP_HEADERS` | `Authorization=Basic%20<base64 of instanceId:token>` (secret) |
-| `OTEL_SERVICE_NAME` | `identity`, `catalog`, `learner`, `progress`, `practice`, `review` or `gateway` |
+| `OTEL_SERVICE_NAME` | `identity`, `catalog`, `learner`, `achievements`, `progress`, `practice`, `review` or `gateway` |
 | `OTEL_RESOURCE_ATTRIBUTES` | `deployment.environment.name=production` |
 
 `service.version` is set from `RENDER_GIT_COMMIT`, which Render provides.
