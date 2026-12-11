@@ -123,15 +123,48 @@ and time per course. It publishes `progress.daily-xp-changed`, `progress.daily-g
 `/api/progress/me/summary`, `me/xp?range=week|month`, `me/heatmap`, `me/accuracy`, `me/skills` and
 `me/courses/{id}/time` take `?timezone=`. Pages don't call them one by one: the gateway composes
 
-- `GET /api/shell`: name, streak, review cards due and the next-level ticket (learner, progress,
-  review, catalog);
+- `GET /api/shell`: name, streak, review cards due, the next-level ticket and tickets earned but not
+  shown yet (learner, progress, review, catalog, achievements);
 - `GET /api/home`: greeting, "you are here", daily goal, reviews due, word of the day (and whether it
   is in the deck), the lines and this week's XP;
 - `GET /api/progress?range=`: tiles, XP chart, level line, heatmap, skills and an insight code;
+- `GET /api/profile`: the pass, stats, tickets, settings and sign-in methods (learner, catalog,
+  progress, achievements, identity);
 
 with calls in parallel rounds, each part limited to 20 s. A part whose service fails is `null` and named
 in `missing`, so the page shows the rest; only a refused token fails the whole answer. The app reads
 the shell on every navigation and after a lesson or a review, never on a timer.
+
+## Profile, settings and tickets
+
+**Settings** live in learner (`GET` / `PATCH /api/learner/me/settings`): daily goal (10, 30, 50 or 80
+XP), daily reminder and its time, time zone, new cards a day (5, 10 or 20), UI language, sound
+effects, show IPA and listening exercises. Learner validates them, and a PATCH that changes something
+publishes `learner.settings-changed` with only the changed fields. Progress takes the goal and time
+zone, review the new-card limit and time zone, and practice leaves out listening questions when they
+are off. The app's `SettingsStore` loads them once signed in, applies changes at once (rolling back
+with a toast if the save fails) and sends the browser's time zone and the build's language when they
+differ. Theme stays on the device. The build in use is remembered in the `glossodos.lang` cookie, and
+the SSR server redirects `/` to it.
+
+**Tickets** come from the achievements service, which follows practice, review, progress, learner
+and identity events. Each event updates a learner's counters, and a ticket whose rule is met is
+awarded in the same transaction, once (key: user and ticket), with
+`achievements.ticket-earned` in the outbox. There are twelve tickets, from `first-station` to
+`comeback`. Achievements sends codes only; names and descriptions are UI text. `GET
+/api/achievements/me/tickets` lists them all. New ones reach the app through `/api/shell`, which shows
+each once as a toast and marks it seen (`POST /api/achievements/me/tickets/seen`).
+
+**Sign-in methods** are managed in identity under `/api/auth/methods/**`: rename or remove a passkey,
+change, set or remove the password. Removing the last way in is refused (`last-method`). Access tokens
+carry `auth_time`, the last password or passkey sign-in, which a refresh keeps. Removing a method,
+setting a first password and deleting the account need a sign-in in the last 5 minutes
+(`reauth-required`); the app then asks the user to confirm it's them and retries.
+
+**Deleting the account** (`DELETE /api/auth/account`) removes the identity user, their tokens and
+authorizations, and publishes `identity.account-deleted`. Learner, progress, practice, review and
+achievements delete every row about the user when it arrives. `ProfileFlowTests` checks that no table
+in any service database still mentions the user.
 
 ## Environments and deployment
 

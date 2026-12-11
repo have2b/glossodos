@@ -20,9 +20,10 @@
 - Backend `backend/`, orchestrated locally by .NET Aspire (`aspire/Glossodos.AppHost`):
   - .NET 10 services: **Gateway** (YARP, session cookie, aggregates), **Identity** (ASP.NET Identity +
     OpenIddict, passkeys), **Catalog** (courses, stations, words, seeded from JSON), **Learner**
-    (learners, enrollments, station states), shared `Glossodos.Messaging` (outbox/inbox over NATS). EF Core.
+    (learners, enrollments, station states, settings), **Achievements** (tickets from events), shared
+    `Glossodos.Messaging` (outbox/inbox over NATS). EF Core.
   - Rust (Cargo workspace, edition 2024): `common`, **practice** (lesson/exam sessions, server-side
-    grading), **progress**. axum, sqlx, async-nats.
+    grading), **progress** (XP ledger, streaks, skills), **review** (FSRS flashcards). axum, sqlx, async-nats.
   - Postgres (one database per service), NATS JetStream, OpenTelemetry everywhere.
 - Tests: xUnit v3 (.NET unit + `Aspire.Hosting.Testing` end-to-end), `cargo test`, Vitest (Angular).
 - Hosting (all free tiers): Render (one Docker web service each, auto-deploy from `master`), Neon Postgres,
@@ -32,14 +33,14 @@
 
 ```
 frontend/src/app/
-  core/            api (models, interceptor), auth, theme, motion, wake, audio, title
+  core/            api (models, interceptor), auth, settings, theme, motion, wake, audio, tickets, i18n, title
   features/<page>/ page component, components/, data/ (service + fixtures), optional *.store.ts
   layout/          app shell: side nav, top bar, tab bar
   shared/ui/       reusable UI kit (button, card, pill, input, ring, heatmap, …)
 frontend/src/locale/  messages.{,de,vi}.json
 backend/aspire/       AppHost, ServiceDefaults (JWT auth, internal endpoints, telemetry)
-backend/dotnet/       Gateway, Identity, Catalog, Learner, Glossodos.Messaging
-backend/rust/         common, practice, progress
+backend/dotnet/       Gateway, Identity, Catalog, Learner, Achievements, Glossodos.Messaging
+backend/rust/         common, practice, progress, review
 backend/tests/        .NET unit tests + Glossodos.Integration.Tests
 backend/contracts/    event JSON schemas (events/), OpenAPI (openapi/)
 ```
@@ -107,10 +108,13 @@ README's "Conventions → UI". Tokens, kit, shell and existing pages are convert
 ## Roadmap
 
 Full plans in `plans/` (overview: `plans/README.md`). Done: 0 skeleton + events, 1 identity/auth,
-2 catalog + lines, 3 practice (lessons and exams), Capy-style UI redesign U1–U5 + U7
-(`plans/ui-capy-style`; U6, the final mascot art, is open). Next: the phases below.
+2 catalog + lines, 3 practice (lessons and exams), 4 review (FSRS cards), 5 progress, Home and shell
+aggregates, 6 profile, settings, sign-in methods, account deletion and the achievements service
+(tickets), Capy-style UI redesign U1–U5 + U7 (`plans/ui-capy-style`; U6, the final mascot art, is open).
 
-Next: 4. Review: spaced-repetition cards (`/api/review/*`, frontend on fixtures today). 5. Progress, Home and shell data (`/api/progress`, `/api/home`, `/api/shell`; time on the line). 6. Profile, sign-in methods, achievements (the "Terminus" ticket from `learner.course-completed`). 7. Audio.
+Next: 7. Hardening: retries and dead-letter streams, rate limits and CSP, audits and a smoke check,
+onboarding with a placement test, reminder emails (notifications service), generated audio, speaking
+drills, a Playwright suite. Then observability (O.2–O.4, O.6–O.7) and a UI/UX pass.
 
 ## How to work with me
 
