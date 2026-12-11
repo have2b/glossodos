@@ -232,6 +232,41 @@ gateway:
 
 `service.version` is set from `RENDER_GIT_COMMIT`, which Render provides.
 
+### Checks after a deploy and dependency audits
+
+`GET /api/status` (anonymous) asks every service's `/health` at once, each with a 5 s timeout, and
+answers 200 with `{ status: "ok", services: [{ name, up, code }] }`, or 503 with `degraded` when one
+doesn't answer. It also starts waking them, and reuses a report for 10 seconds. After Render finishes a
+deploy, run the **Smoke** workflow by hand (Actions → Smoke → Run workflow; set the repository variable
+`SMOKE_URL` to the web app's URL once). It wakes the backend, polls `/api/status` for up to five minutes,
+then checks that pages carry their CSP and other headers. It never runs on a schedule, since that would
+wake the backend.
+
+The **Audit** workflow runs `bun audit`, `cargo audit` and `dotnet list package --vulnerable
+--include-transitive` when a lockfile changes and every Monday. NuGet's own restore-time audit already
+fails the build, because warnings are errors.
+
+### Personal data
+
+What each part keeps about a user, and how deleting the account removes it:
+
+| Where | What | Removed on account deletion |
+|---|---|---|
+| identity | email, display name, password hash, passkeys (public key, name), lockout state, OpenIddict tokens and authorizations | the user, tokens and authorizations, in one transaction |
+| learner | display name, pass number, native and UI language, enrollments and station states, settings (timezone, reminder time) | all rows, on `identity.account-deleted` |
+| practice | lesson and exam sessions with the typed answers, preferences | all rows, on the event |
+| progress | XP ledger, daily activity, streaks, skill scores, time per course, timezone | all rows, on the event |
+| review | flashcards, review history, daily counters, preferences | all rows, on the event |
+| achievements | tickets earned, rule counters | all rows, on the event |
+| gateway, catalog | nothing per user (the session is an encrypted cookie in the browser) | — |
+| outboxes | event payloads, which can name the user | sent rows deleted after 7 days |
+| inboxes | event ids only | kept for de-duplication |
+| `GLOSSODOS_DLQ` stream | copies of events no consumer could handle | expire after 30 days |
+| Brevo | email address and the emails sent (password reset) | by Brevo's retention |
+| Grafana Cloud | traces and logs, keyed by user id | by Grafana's retention |
+
+`ProfileFlowTests.DeletingTheAccountLeavesNoRowsInAnyService` checks the service databases.
+
 ## Conventions
 
 - Events: envelope `{ id, type, version, occurredAt, userId, traceparent, data }` on subject

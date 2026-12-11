@@ -60,4 +60,18 @@ public sealed class EdgeTests(AppFixture fixture)
         Assert.Equal("DENY", response.Headers.GetValues("X-Frame-Options").Single());
         Assert.Contains("frame-ancestors 'none'", response.Headers.GetValues("Content-Security-Policy").Single());
     }
+
+    [Fact]
+    public async Task StatusReportsEveryServiceUp()
+    {
+        using var browser = fixture.NewBrowser();
+        var response = await browser.GetAsync("/api/status");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var json = await response.JsonAsync();
+        Assert.Equal("ok", json.GetProperty("status").GetString());
+        var services = json.GetProperty("services").EnumerateArray().Select(s => s.GetProperty("name").GetString()).ToList();
+        Assert.Superset(new HashSet<string?> { "identity", "catalog", "learner", "practice", "progress", "review", "achievements" }, services.ToHashSet());
+        Assert.All(json.GetProperty("services").EnumerateArray(), s => Assert.True(s.GetProperty("up").GetBoolean()));
+    }
 }

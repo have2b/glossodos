@@ -1,0 +1,72 @@
+name: Audit
+
+# Known vulnerabilities in dependencies. Runs on changes to the lockfiles and weekly, because new
+# advisories appear without any change here. GitHub's scheduler never touches Render, so the weekly
+# run costs no instance-hours.
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'frontend/package.json'
+      - 'frontend/bun.lock'
+      - 'backend/rust/Cargo.lock'
+      - 'backend/Directory.Packages.props'
+      - '.github/workflows/audit.yml'
+  pull_request:
+    branches: [master]
+    paths:
+      - 'frontend/package.json'
+      - 'frontend/bun.lock'
+      - 'backend/rust/Cargo.lock'
+      - 'backend/Directory.Packages.props'
+      - '.github/workflows/audit.yml'
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  bun:
+    name: Frontend (bun audit)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v5
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: frontend/package.json
+      - run: bun install --frozen-lockfile
+      - run: bun audit
+
+  cargo:
+    name: Backend (cargo audit)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-audit
+      - working-directory: backend/rust
+        run: cargo audit --deny warnings
+
+  dotnet:
+    name: Backend (NuGet)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      # `dotnet list package --vulnerable` exits 0 either way, so look for its report.
+      - name: Vulnerable packages, transitive ones included
+        run: |
+          dotnet restore backend/Glossodos.slnx
+          dotnet list backend/Glossodos.slnx package --vulnerable --include-transitive | tee vulnerable.txt
+          ! grep -q "has the following vulnerable packages" vulnerable.txt

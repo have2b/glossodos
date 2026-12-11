@@ -1,0 +1,13 @@
+# cargo audit settings (CI: .github/workflows/audit.yml). Every ignore says why; revisit them when the
+# crate that pulls the advisory in releases a fix.
+[advisories]
+ignore = [
+    # curve25519-dalek 4.1.3, via async-nats 0.53 → nkeys 0.4 (signing the NATS creds challenge).
+    # The bug is in the AVX-512 IFMA backend, which only builds on nightly compilers; we build on stable.
+    # No async-nats release uses dalek 5 yet.
+    "RUSTSEC-2026-0620",
+    # chrono and chrono-tz are marked unmaintained. sqlx and rs-fsrs depend on chrono, and there is
+    # no maintained replacement they support yet. Not a vulnerability.
+    "RUSTSEC-2026-0543",
+    "RUSTSEC-2026-0555",
+]

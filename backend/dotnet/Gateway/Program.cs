@@ -42,6 +42,11 @@ PatientResilience(builder.Services.AddHttpClient<AchievementsApi>(c => c.BaseAdd
 PatientResilience(builder.Services.AddHttpClient<IdentityApi>(c => c.BaseAddress = new Uri("https+http://identity/")));
 PatientResilience(builder.Services.AddHttpClient(Waker.Client));
 builder.Services.AddSingleton<Waker>();
+// The status probe must answer quickly: no retries, and its own short timeout per service.
+#pragma warning disable EXTEXP0001
+builder.Services.AddHttpClient(StatusProbe.Client).RemoveAllResilienceHandlers();
+#pragma warning restore EXTEXP0001
+builder.Services.AddSingleton<StatusProbe>();
 
 // Routes live in appsettings.json ("ReverseProxy"); cluster addresses like https+http://learner are
 // resolved by Aspire service discovery. Services see paths without the /api/<service> prefix.
@@ -105,6 +110,15 @@ app.MapPost("/api/wake", (Waker waker, IHostApplicationLifetime life) =>
     waker.TryStart(life.ApplicationStopping);
     return Results.Accepted();
 }).AllowAnonymous().WithName("WakeServices");
+
+// Per-service health for the post-deploy smoke check and the app's status line: 200 when every service
+// answers, 503 otherwise. Also starts waking them, so polling it after a deploy brings everything up.
+app.MapGet("/api/status", async (StatusProbe probe, Waker waker, IHostApplicationLifetime life, CancellationToken ct) =>
+{
+    _ = waker.TryStart(life.ApplicationStopping);
+    var report = await probe.CheckAsync(ct);
+    return Results.Json(report, statusCode: report.Ok ? StatusCodes.Status200OK : StatusCodes.Status503ServiceUnavailable);
+}).AllowAnonymous().WithName("GetStatus");
 
 app.MapAuthEndpoints();
 app.MapLinesEndpoints();

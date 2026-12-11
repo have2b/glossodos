@@ -1,0 +1,47 @@
+name: Smoke
+
+# After a deploy: wakes every service through the web app, waits until GET /api/status says all of
+# them answer, then checks that pages are served with their security headers. Run it by hand
+# (Actions → Smoke → Run workflow) once Render has finished deploying. Set the repository variable
+# SMOKE_URL to the web app's URL, or pass one. Never schedule it: it wakes the backend.
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: Web app URL (defaults to the SMOKE_URL repository variable)
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    name: Smoke check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      URL: ${{ inputs.url || vars.SMOKE_URL }}
+    steps:
+      - name: Wake the backend and wait for every service
+        run: |
+          test -n "$URL" || { echo "::error::Pass a url or set the SMOKE_URL repository variable."; exit 1; }
+          URL="${URL%/}"
+          curl -sS -X POST -H 'X-Glossodos-CSRF: 1' "$URL/api/wake" -o /dev/null -w 'wake: %{http_code}\n' || true
+          # Render's free plan takes up to a minute per service to wake; allow five.
+          for attempt in $(seq 1 30); do
+            code=$(curl -sS -o status.json -w '%{http_code}' --max-time 30 "$URL/api/status" || echo 000)
+            echo "attempt $attempt: $code $(cat status.json 2>/dev/null)"
+            [ "$code" = 200 ] && exit 0
+            sleep 10
+          done
+          echo "::error::Some services did not come up: $(cat status.json 2>/dev/null)"
+          exit 1
+
+      - name: Pages carry their security headers
+        run: |
+          URL="${URL%/}"
+          curl -sS -D headers.txt -o /dev/null --fail "$URL/en/auth"
+          cat headers.txt
+          for header in content-security-policy strict-transport-security x-content-type-options permissions-policy; do
+            grep -qi "^$header:" headers.txt || { echo "::error::Missing $header"; exit 1; }
+          done
