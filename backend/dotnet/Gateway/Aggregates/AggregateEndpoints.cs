@@ -3,7 +3,8 @@ using Gateway.Lines;
 namespace Gateway.Aggregates;
 
 /// <summary>
-/// The pages that need several services: <c>/api/shell</c>, <c>/api/home</c> and <c>/api/progress</c>.
+/// The pages that need several services: <c>/api/shell</c>, <c>/api/home</c>, <c>/api/progress</c> and
+/// <c>/api/profile</c>.
 /// Calls run in parallel; a part whose service fails or times out is null and named in <c>missing</c>.
 /// Only a refused token fails the whole answer (401), so the app signs in again.
 /// </summary>
@@ -15,6 +16,7 @@ public static class AggregateEndpoints
         group.MapGet("/shell", GetShellAsync).WithName("GetShell");
         group.MapGet("/home", GetHomeAsync).WithName("GetHome");
         group.MapGet("/progress", GetProgressAsync).WithName("GetProgress");
+        group.MapGet("/profile", GetProfileAsync).WithName("GetProfile");
         return app;
     }
 
@@ -75,7 +77,14 @@ public static class AggregateEndpoints
     }
 
     private static async Task<IResult> GetShellAsync(
-        string? timezone, HttpContext http, CatalogApi catalog, LearnerApi learner, ProgressApi progress, ReviewApi review, CancellationToken ct)
+        string? timezone,
+        HttpContext http,
+        CatalogApi catalog,
+        LearnerApi learner,
+        ProgressApi progress,
+        ReviewApi review,
+        AchievementsApi achievements,
+        CancellationToken ct)
     {
         var query = Query(timezone);
         var meTask = learner.GetAsync<LearnerMe>(http, "me", ct);
@@ -83,7 +92,8 @@ public static class AggregateEndpoints
         var summaryTask = progress.GetAsync<ProgressSummary>(http, With("me/summary", query), ct);
         var reviewTask = review.GetAsync<ReviewSummary>(http, With("summary", query), ct);
         var coursesTask = catalog.GetAsync<List<CatalogCourseInfo>>(http, "courses", ct);
-        await Task.WhenAll(meTask, enrollmentsTask, summaryTask, reviewTask, coursesTask);
+        var ticketsTask = achievements.GetAsync<List<AchievementsTicket>>(http, "me/tickets/new", ct);
+        await Task.WhenAll(meTask, enrollmentsTask, summaryTask, reviewTask, coursesTask, ticketsTask);
 
         var parts = new Parts();
         var me = parts.Take(await meTask, "learner");
@@ -91,6 +101,7 @@ public static class AggregateEndpoints
         var summary = parts.Take(await summaryTask, "progress");
         var reviewSummary = parts.Take(await reviewTask, "review");
         var courses = parts.Take(await coursesTask, "catalog");
+        var newTickets = parts.Take(await ticketsTask, "achievements");
 
         EnrolledLine? active = null;
         if (enrollments?.FirstOrDefault() is { } first)
@@ -101,7 +112,7 @@ public static class AggregateEndpoints
 
         return parts.Unauthorized
             ? Results.Unauthorized()
-            : Results.Ok(Compose.Shell(http.User.Identity?.Name, me, summary, reviewSummary, active, parts.Missing));
+            : Results.Ok(Compose.Shell(http.User.Identity?.Name, me, summary, reviewSummary, active, newTickets, parts.Missing));
     }
 
     private static async Task<IResult> GetHomeAsync(
@@ -212,5 +223,50 @@ public static class AggregateEndpoints
         return parts.Unauthorized
             ? Results.Unauthorized()
             : Results.Ok(Compose.Progress(summary, xp, heatmap, accuracy, reviewSummary, lines, skills, parts.Missing));
+    }
+
+    private static async Task<IResult> GetProfileAsync(
+        string? timezone,
+        HttpContext http,
+        CatalogApi catalog,
+        LearnerApi learner,
+        ProgressApi progress,
+        AchievementsApi achievements,
+        IdentityApi identity,
+        CancellationToken ct)
+    {
+        var query = Query(timezone);
+        var meTask = learner.GetAsync<LearnerMe>(http, "me", ct);
+        var enrollmentsTask = learner.GetAsync<List<LearnerEnrollment>>(http, "me/enrollments", ct);
+        var settingsTask = learner.GetAsync<LearnerSettings>(http, "me/settings", ct);
+        var coursesTask = catalog.GetAsync<List<CatalogCourseInfo>>(http, "courses", ct);
+        var summaryTask = progress.GetAsync<ProgressSummary>(http, With("me/summary", query), ct);
+        var ticketsTask = achievements.GetAsync<AchievementsTickets>(http, "me/tickets", ct);
+        var identityTask = identity.GetAsync<IdentityMe>(http, "me", ct);
+        var methodsTask = identity.GetAsync<IdentityMethods>(http, "methods", ct);
+        await Task.WhenAll(meTask, enrollmentsTask, settingsTask, coursesTask, summaryTask, ticketsTask, identityTask, methodsTask);
+
+        var parts = new Parts();
+        var me = parts.Take(await meTask, "learner");
+        var enrollments = parts.Take(await enrollmentsTask, "learner");
+        var settings = parts.Take(await settingsTask, "learner");
+        var courses = parts.Take(await coursesTask, "catalog");
+        var summary = parts.Take(await summaryTask, "progress");
+        var tickets = parts.Take(await ticketsTask, "achievements");
+        var identityMe = parts.Take(await identityTask, "identity");
+        var methods = parts.Take(await methodsTask, "identity");
+
+        // Round 2: interchanges passed, from each line's states.
+        IReadOnlyList<LearnerStates?>? states = null;
+        if (enrollments is not null)
+        {
+            var lines = await LinesAsync(http, catalog, learner, enrollments, courses, parts, withMaps: false, ct);
+            states = [.. lines.Select(l => l.States)];
+        }
+
+        return parts.Unauthorized
+            ? Results.Unauthorized()
+            : Results.Ok(Compose.Profile(
+                http.User.Identity?.Name, me, identityMe, enrollments, courses, states, summary, tickets, settings, methods, parts.Missing));
     }
 }

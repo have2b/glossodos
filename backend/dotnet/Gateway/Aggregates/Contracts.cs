@@ -71,6 +71,32 @@ public sealed record ReviewSummary(int DueReview, int DueNew, int Learned, int L
 /// <summary>Review's <c>GET /cards/word/{id}</c>.</summary>
 public sealed record ReviewCardRef(Guid Id, string WordId);
 
+/// <summary>Learner's <c>GET /me/settings</c>. <see cref="ReminderTime"/> is <c>HH:mm</c>.</summary>
+public sealed record LearnerSettings(
+    int DailyGoalXp,
+    bool ReminderEnabled,
+    string ReminderTime,
+    string Timezone,
+    int NewCardsPerDay,
+    string UiLanguage,
+    bool SoundEffects,
+    bool ShowIpa,
+    bool ListeningExercises);
+
+/// <summary>One of achievements' <c>GET /me/tickets</c> (and <c>/me/tickets/new</c>).</summary>
+public sealed record AchievementsTicket(string Code, string Icon, int Threshold, bool Earned, DateTimeOffset? EarnedAt);
+
+/// <summary>Achievements' <c>GET /me/tickets</c>: all of them, earned or not.</summary>
+public sealed record AchievementsTickets(IReadOnlyList<AchievementsTicket> Tickets, int Earned, int Total);
+
+/// <summary>Identity's <c>GET /me</c>.</summary>
+public sealed record IdentityMe(Guid Id, string Name, string Email, string UiLanguage, string NativeLanguage);
+
+public sealed record IdentityPasskey(string Id, string? Name, DateTimeOffset CreatedAt);
+
+/// <summary>Identity's <c>GET /methods</c>.</summary>
+public sealed record IdentityMethods(bool Password, IReadOnlyList<IdentityPasskey> Passkeys);
+
 /// <summary>One enrolled course with its line, as far as it could be loaded.</summary>
 public sealed record EnrolledLine(LearnerEnrollment Enrollment, CatalogCourseInfo? Course, CatalogMap? Map, LearnerStates? States);
 

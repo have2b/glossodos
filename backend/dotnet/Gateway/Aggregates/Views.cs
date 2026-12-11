@@ -6,8 +6,41 @@ namespace Gateway.Aggregates;
 
 public sealed record NextLevel(string Level, int Stops, CourseRef Course);
 
-/// <summary>What the app shell shows. Parts whose service didn't answer are null and named in <see cref="Missing"/>.</summary>
-public sealed record ShellView(string Name, int? StreakDays, int? ReviewDue, NextLevel? NextLevel, IReadOnlyList<string> Missing);
+/// <summary>
+/// What the app shell shows. Parts whose service didn't answer are null and named in <see cref="Missing"/>.
+/// <see cref="NewTickets"/> are tickets earned but not shown yet: the app toasts them, then marks them seen.
+/// </summary>
+public sealed record ShellView(
+    string Name, int? StreakDays, int? ReviewDue, NextLevel? NextLevel, IReadOnlyList<NewTicket>? NewTickets, IReadOnlyList<string> Missing);
+
+public sealed record NewTicket(string Code, string Icon);
+
+// GET /api/profile
+
+public sealed record PassView(string Number, DateOnly Since);
+
+/// <summary>Each stat is null when its service didn't answer.</summary>
+public sealed record ProfileStats(int? Streak, int? Interchanges, long? TotalXp);
+
+public sealed record TicketItem(string Code, string Icon, DateTimeOffset? EarnedAt);
+
+/// <summary>Every ticket in the catalogue's order; <see cref="TicketItem.EarnedAt"/> is null until earned.</summary>
+public sealed record ProfileTickets(IReadOnlyList<TicketItem> Items, int Earned, int Total);
+
+public sealed record SignInMethodsView(bool Password, IReadOnlyList<IdentityPasskey> Passkeys);
+
+/// <summary>The Profile page: the pass, stats, tickets, settings and sign-in methods.</summary>
+public sealed record ProfileView(
+    string Name,
+    string? Email,
+    string? NativeLanguage,
+    PassView? Pass,
+    IReadOnlyList<CourseRef>? Courses,
+    ProfileStats Stats,
+    ProfileTickets? Tickets,
+    LearnerSettings? Settings,
+    SignInMethodsView? SignInMethods,
+    IReadOnlyList<string> Missing);
 
 // GET /api/home
 
@@ -172,7 +205,13 @@ public static class Compose
     public static int Percent(int part, int whole) => whole <= 0 ? 0 : (int)Math.Round(100.0 * part / whole);
 
     public static ShellView Shell(
-        string? sessionName, LearnerMe? me, ProgressSummary? progress, ReviewSummary? review, EnrolledLine? active, IReadOnlyList<string> missing)
+        string? sessionName,
+        LearnerMe? me,
+        ProgressSummary? progress,
+        ReviewSummary? review,
+        EnrolledLine? active,
+        IReadOnlyList<AchievementsTicket>? newTickets,
+        IReadOnlyList<string> missing)
     {
         NextLevel? next = null;
         if (active is { Course: { NextLevel: { } level } course, States: { } states })
@@ -185,6 +224,41 @@ public static class Compose
             progress?.Streak,
             review is null ? null : review.DueReview + review.DueNew,
             next,
+            newTickets?.Select(t => new NewTicket(t.Code, t.Icon)).ToList(),
+            missing);
+    }
+
+    public static ProfileView Profile(
+        string? sessionName,
+        LearnerMe? me,
+        IdentityMe? identity,
+        IReadOnlyList<LearnerEnrollment>? enrollments,
+        IReadOnlyList<CatalogCourseInfo>? courses,
+        IReadOnlyList<LearnerStates?>? states,
+        ProgressSummary? progress,
+        AchievementsTickets? tickets,
+        LearnerSettings? settings,
+        IdentityMethods? methods,
+        IReadOnlyList<string> missing)
+    {
+        // Enrollments are most recently active first; a course catalog doesn't know about is left out.
+        var enrolled = enrollments is null || courses is null
+            ? null
+            : enrollments.Select(e => courses.FirstOrDefault(c => c.Id == e.CourseId)).OfType<CatalogCourseInfo>().Select(CourseRef.From).ToList();
+        int? interchanges = states is null || states.Any(s => s is null) ? null : states.Sum(s => s!.Summary.InterchangesPassed);
+
+        return new ProfileView(
+            me?.DisplayName ?? identity?.Name ?? sessionName ?? "",
+            identity?.Email,
+            me?.NativeLanguage ?? identity?.NativeLanguage,
+            me is null ? null : new PassView(me.PassNumber, DateOnly.FromDateTime(me.Since.UtcDateTime)),
+            enrolled,
+            new ProfileStats(progress?.Streak, interchanges, progress?.TotalXp),
+            tickets is null
+                ? null
+                : new ProfileTickets([.. tickets.Tickets.Select(t => new TicketItem(t.Code, t.Icon, t.EarnedAt))], tickets.Earned, tickets.Total),
+            settings,
+            methods is null ? null : new SignInMethodsView(methods.Password, methods.Passkeys),
             missing);
     }
 

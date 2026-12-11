@@ -73,3 +73,7 @@ public sealed class LearnerApi(HttpClient http, ILogger<LearnerApi> logger) : Do
 public sealed class ProgressApi(HttpClient http, ILogger<ProgressApi> logger) : DownstreamClient(http, logger);
 
 public sealed class ReviewApi(HttpClient http, ILogger<ReviewApi> logger) : DownstreamClient(http, logger);
+
+public sealed class AchievementsApi(HttpClient http, ILogger<AchievementsApi> logger) : DownstreamClient(http, logger);
+
+public sealed class IdentityApi(HttpClient http, ILogger<IdentityApi> logger) : DownstreamClient(http, logger);

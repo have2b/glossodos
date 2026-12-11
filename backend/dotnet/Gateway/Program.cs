@@ -37,6 +37,8 @@ PatientResilience(builder.Services.AddHttpClient<CatalogApi>(c => c.BaseAddress 
 PatientResilience(builder.Services.AddHttpClient<LearnerApi>(c => c.BaseAddress = new Uri("https+http://learner/")));
 PatientResilience(builder.Services.AddHttpClient<ProgressApi>(c => c.BaseAddress = new Uri("https+http://progress/")));
 PatientResilience(builder.Services.AddHttpClient<ReviewApi>(c => c.BaseAddress = new Uri("https+http://review/")));
+PatientResilience(builder.Services.AddHttpClient<AchievementsApi>(c => c.BaseAddress = new Uri("https+http://achievements/")));
+PatientResilience(builder.Services.AddHttpClient<IdentityApi>(c => c.BaseAddress = new Uri("https+http://identity/")));
 PatientResilience(builder.Services.AddHttpClient(Waker.Client));
 builder.Services.AddSingleton<Waker>();
 

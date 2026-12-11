@@ -34,10 +34,11 @@ public sealed class TicketFlowTests(AppFixture fixture)
             .ToArray();
         Assert.Equal(["first-station", "perfect-run"], earned);
 
-        var fresh = await (await browser.GetAsync("/api/achievements/me/tickets/new")).JsonAsync();
-        Assert.Equal(2, fresh.GetArrayLength());
+        // The shell hands new tickets to the app's toast until they are marked seen.
+        var shell = await (await browser.GetAsync("/api/shell")).JsonAsync();
+        Assert.Equal(2, shell.GetProperty("newTickets").GetArrayLength());
         Assert.Equal(HttpStatusCode.NoContent, (await browser.PostAsync("/api/achievements/me/tickets/seen", new { })).StatusCode);
-        var none = await (await browser.GetAsync("/api/achievements/me/tickets/new")).JsonAsync();
+        var none = (await (await browser.GetAsync("/api/shell")).JsonAsync()).GetProperty("newTickets");
         Assert.Equal(JsonValueKind.Array, none.ValueKind);
         Assert.Equal(0, none.GetArrayLength());
     }

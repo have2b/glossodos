@@ -111,20 +111,82 @@ public sealed class AggregatesTests
     [Fact]
     public void TheShellTakesWhatItCanGet()
     {
-        var full = Compose.Shell("Session Name", Me, Summary, Review, new EnrolledLine(Enrollment, Course, null, States("s2", 1)), []);
+        var full = Compose.Shell(
+            "Session Name", Me, Summary, Review, new EnrolledLine(Enrollment, Course, null, States("s2", 1)),
+            [new AchievementsTicket("first-station", "train-front", 1, true, DateTimeOffset.UnixEpoch)], []);
 
         Assert.Equal("Linh Tran", full.Name);
         Assert.Equal(4, full.StreakDays);
         Assert.Equal(17, full.ReviewDue);
         Assert.Equal(new NextLevel("A2", 5, new CourseRef("de-a1", "Deutsch", "A1", "orange")), full.NextLevel);
+        Assert.Equal([new NewTicket("first-station", "train-front")], full.NewTickets);
 
-        var bare = Compose.Shell("Session Name", null, null, null, null, ["learner", "progress", "review"]);
+        var bare = Compose.Shell("Session Name", null, null, null, null, null, ["learner", "progress", "review"]);
 
         Assert.Equal("Session Name", bare.Name);
         Assert.Null(bare.StreakDays);
         Assert.Null(bare.ReviewDue);
         Assert.Null(bare.NextLevel);
+        Assert.Null(bare.NewTickets);
         Assert.Equal(["learner", "progress", "review"], bare.Missing);
+    }
+
+    private static readonly LearnerSettings Settings = new(50, true, "19:30", "Asia/Ho_Chi_Minh", 10, "vi", true, false, true);
+
+    [Fact]
+    public void TheProfileGathersEveryService()
+    {
+        var english = new LearnerEnrollment("en-b1", "e1", "active", DateTimeOffset.UnixEpoch, DateTimeOffset.UnixEpoch);
+        var tickets = new AchievementsTickets(
+            [
+                new AchievementsTicket("first-station", "train-front", 1, true, DateTimeOffset.UnixEpoch),
+                new AchievementsTicket("terminus", "flag", 1, false, null),
+            ],
+            1,
+            12);
+        var profile = Compose.Profile(
+            "Session Name",
+            Me with { Since = new DateTimeOffset(2026, 3, 1, 23, 0, 0, TimeSpan.Zero) },
+            new IdentityMe(Me.UserId, "Linh Tran", "linh@example.com", "en", "vi"),
+            [english, Enrollment, new LearnerEnrollment("gone", "x", "active", DateTimeOffset.UnixEpoch, DateTimeOffset.UnixEpoch)],
+            [Course, English],
+            [States("s2", 1) with { Summary = new LearnerSummary(1, 6, 1, 2, 5) }, States("e1", 0) with { Summary = new LearnerSummary(3, 3, 1, 1, 0) }],
+            Summary,
+            tickets,
+            Settings,
+            new IdentityMethods(true, [new IdentityPasskey("AAAA", "Laptop", DateTimeOffset.UnixEpoch)]),
+            []);
+
+        Assert.Equal("Linh Tran", profile.Name);
+        Assert.Equal("linh@example.com", profile.Email);
+        Assert.Equal("vi", profile.NativeLanguage);
+        Assert.Equal(new PassView("GL-0001", new DateOnly(2026, 3, 1)), profile.Pass);
+        Assert.Equal(["en-b1", "de-a1"], profile.Courses!.Select(c => c.Id));
+        Assert.Equal(new ProfileStats(4, 2, 540), profile.Stats);
+        Assert.Equal(1, profile.Tickets!.Earned);
+        Assert.Equal(12, profile.Tickets.Total);
+        Assert.Equal(["first-station", "terminus"], profile.Tickets.Items.Select(t => t.Code));
+        Assert.Null(profile.Tickets.Items[1].EarnedAt);
+        Assert.Same(Settings, profile.Settings);
+        Assert.True(profile.SignInMethods!.Password);
+        Assert.Equal("Laptop", Assert.Single(profile.SignInMethods.Passkeys).Name);
+    }
+
+    [Fact]
+    public void TheProfileShowsWhatItHasWhenServicesAreMissing()
+    {
+        var profile = Compose.Profile(
+            "Session Name", null, null, [Enrollment], [Course], [null], null, null, null, null, ["achievements", "identity", "learner", "progress"]);
+
+        Assert.Equal("Session Name", profile.Name);
+        Assert.Null(profile.Email);
+        Assert.Null(profile.Pass);
+        Assert.Equal(["de-a1"], profile.Courses!.Select(c => c.Id));
+        Assert.Equal(new ProfileStats(null, null, null), profile.Stats);
+        Assert.Null(profile.Tickets);
+        Assert.Null(profile.Settings);
+        Assert.Null(profile.SignInMethods);
+        Assert.Equal(["achievements", "identity", "learner", "progress"], profile.Missing);
     }
 
     [Fact]
