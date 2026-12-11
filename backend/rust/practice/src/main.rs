@@ -13,6 +13,7 @@ mod building;
 mod events;
 mod grading;
 mod peers;
+mod prefs;
 mod routes;
 mod sessions;
 
@@ -39,7 +40,8 @@ async fn main() -> anyhow::Result<()> {
         "practice".into(),
         Duration::from_secs(1),
     ));
-    tokio::spawn(events::consume_identity_events(pool.clone(), js));
+    tokio::spawn(events::consume(pool.clone(), js.clone(), "identity"));
+    tokio::spawn(events::consume(pool.clone(), js, "learner"));
 
     let app = routes::router(routes::AppState {
         pool: pool.clone(),

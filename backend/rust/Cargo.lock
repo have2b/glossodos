@@ -354,6 +354,7 @@ dependencies = [
  "chrono",
  "chrono-tz",
  "futures",
+ "jsonschema",
  "jsonwebtoken",
  "opentelemetry",
  "opentelemetry-appender-tracing",

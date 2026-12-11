@@ -14,6 +14,8 @@ use serde::{Deserialize, Serialize};
 use sqlx::PgPool;
 use uuid::Uuid;
 
+use common::settings::SettingsChanged;
+
 use crate::ledger::{self, Activity, Source};
 
 /// `progress.daily-xp-changed` v1: the learner's XP for a local day changed (the "Rush hour" ticket).
@@ -209,6 +211,20 @@ pub async fn handle(pool: &PgPool, envelope: Envelope) -> anyhow::Result<()> {
             if events::mark_processed(&mut tx, envelope.id, &envelope.kind).await? {
                 let deleted = ledger::delete_user(&mut tx, data.user_id).await?;
                 tracing::info!(user = %data.user_id, deleted, "progress of a deleted account removed");
+            }
+            tx.commit().await?;
+        }
+        (SettingsChanged::KIND, 1) => {
+            let data: SettingsChanged = envelope.data_as()?;
+            let mut tx = pool.begin().await?;
+            if events::mark_processed(&mut tx, envelope.id, &envelope.kind).await? {
+                crate::stats::update_prefs(
+                    &mut tx,
+                    data.user_id,
+                    data.timezone.as_deref(),
+                    data.daily_goal_xp,
+                )
+                .await?;
             }
             tx.commit().await?;
         }

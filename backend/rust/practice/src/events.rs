@@ -1,10 +1,11 @@
-//! Events practice publishes, and the identity events it consumes.
+//! Events practice publishes, and those it consumes (deleted accounts, settings).
 //!
 //! Schemas: `backend/contracts/events/practice/*.json` (a test checks these structs against them).
 
 use std::collections::BTreeMap;
 
-use common::events;
+use common::events::{self, Envelope};
+use common::settings::SettingsChanged;
 use serde::{Deserialize, Serialize};
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -67,34 +68,47 @@ struct AccountDeleted {
     user_id: Uuid,
 }
 
-/// Deletes a learner's sessions when their account goes. Runs until the subscription ends.
-pub async fn consume_identity_events(pool: PgPool, js: async_nats::jetstream::Context) {
-    let stream = events::stream_for("identity");
+/// Applies one consumed event in a transaction with the inbox, so a redelivered event changes nothing.
+pub async fn handle(pool: &PgPool, envelope: Envelope) -> anyhow::Result<()> {
+    match (envelope.kind.as_str(), envelope.version) {
+        ("identity.account-deleted", 1) => {
+            let data: AccountDeleted = envelope.data_as()?;
+            let mut tx = pool.begin().await?;
+            if events::mark_processed(&mut tx, envelope.id, &envelope.kind).await? {
+                let deleted = crate::sessions::delete_user(&mut tx, data.user_id).await?;
+                crate::prefs::delete_user(&mut tx, data.user_id).await?;
+                tracing::info!(user = %data.user_id, deleted, "sessions of a deleted account removed");
+            }
+            tx.commit().await?;
+        }
+        (SettingsChanged::KIND, 1) => {
+            let data: SettingsChanged = envelope.data_as()?;
+            let mut tx = pool.begin().await?;
+            if events::mark_processed(&mut tx, envelope.id, &envelope.kind).await?
+                && let Some(on) = data.listening_exercises
+            {
+                crate::prefs::set_listening(&mut tx, data.user_id, on).await?;
+            }
+            tx.commit().await?;
+        }
+        (kind, version) => tracing::debug!(kind, version, "ignoring event"),
+    }
+    Ok(())
+}
+
+/// Consumes `producer`'s stream with the durable consumer `practice`. Runs until it ends.
+pub async fn consume(pool: PgPool, js: async_nats::jetstream::Context, producer: &'static str) {
+    let stream = events::stream_for(producer);
     let result = events::consume(js, &stream, "practice", |envelope| {
         let pool = pool.clone();
-        async move {
-            match (envelope.kind.as_str(), envelope.version) {
-                ("identity.account-deleted", 1) => {
-                    let data: AccountDeleted = envelope.data_as()?;
-                    let mut tx = pool.begin().await?;
-                    if events::mark_processed(&mut tx, envelope.id, &envelope.kind).await? {
-                        let deleted = crate::sessions::delete_user(&mut tx, data.user_id).await?;
-                        tracing::info!(user = %data.user_id, deleted, "sessions of a deleted account removed");
-                    }
-                    tx.commit().await?;
-                }
-                (kind, version) => tracing::debug!(kind, version, "ignoring event"),
-            }
-            Ok(())
-        }
+        async move { handle(&pool, envelope).await }
     })
     .await;
     if let Err(error) = result {
-        tracing::error!(error = %format!("{error:#}"), "identity event consumer stopped");
+        tracing::error!(producer, error = %format!("{error:#}"), "event consumer stopped");
     }
 }
 
-/// Contract tests: what practice publishes matches `backend/contracts/events/practice/*.json`.
 #[cfg(test)]
 mod tests {
     use super::*;

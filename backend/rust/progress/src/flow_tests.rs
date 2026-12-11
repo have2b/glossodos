@@ -235,3 +235,45 @@ async fn reads_days_accuracy_and_totals_back(pool: PgPool) {
         304
     );
 }
+
+#[sqlx::test(migrations = "./migrations")]
+#[ignore = "needs Postgres (DATABASE_URL); CI runs it with --include-ignored"]
+async fn a_higher_goal_from_settings_needs_more_xp(pool: PgPool) {
+    let user = Uuid::now_v7();
+    let settings = Envelope::new(
+        "learner.settings-changed",
+        1,
+        json!({ "userId": user, "dailyGoalXp": 50, "timezone": "Europe/Berlin", "showIpa": null }),
+        Some(user),
+    );
+    events::handle(&pool, settings).await.unwrap();
+    let prefs = crate::stats::prefs(&pool, user).await.unwrap();
+    assert_eq!((prefs.goal, prefs.timezone.as_str()), (50, "Europe/Berlin"));
+
+    // 40 XP no longer reaches the goal; 60 does.
+    for _ in 0..2 {
+        events::handle(&pool, lesson(user, "2026-12-11T09:00:00+01:00", 20))
+            .await
+            .unwrap();
+    }
+    assert_eq!(outbox(&pool, "progress.daily-goal-reached").await, 0);
+    events::handle(&pool, lesson(user, "2026-12-11T10:00:00+01:00", 20))
+        .await
+        .unwrap();
+    assert_eq!(outbox(&pool, "progress.daily-goal-reached").await, 1);
+
+    // Only the goal changes; the zone stays.
+    events::handle(
+        &pool,
+        Envelope::new(
+            "learner.settings-changed",
+            1,
+            json!({ "userId": user, "dailyGoalXp": 10 }),
+            Some(user),
+        ),
+    )
+    .await
+    .unwrap();
+    let prefs = crate::stats::prefs(&pool, user).await.unwrap();
+    assert_eq!((prefs.goal, prefs.timezone.as_str()), (10, "Europe/Berlin"));
+}

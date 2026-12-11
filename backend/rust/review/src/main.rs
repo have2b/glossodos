@@ -40,7 +40,8 @@ async fn main() -> anyhow::Result<()> {
         Duration::from_secs(1),
     ));
     tokio::spawn(events::consume(pool.clone(), js.clone(), "practice"));
-    tokio::spawn(events::consume(pool.clone(), js, "identity"));
+    tokio::spawn(events::consume(pool.clone(), js.clone(), "identity"));
+    tokio::spawn(events::consume(pool.clone(), js, "learner"));
 
     let app = routes::router(routes::AppState {
         pool: pool.clone(),

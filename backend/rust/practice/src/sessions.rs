@@ -298,12 +298,20 @@ pub async fn start(
 
     let id = Uuid::now_v7();
     let mut rng = building::rng_for(id);
+    let listening = crate::prefs::listening_on(pool, user).await?;
+    let fit = |exercises| {
+        if listening {
+            exercises
+        } else {
+            building::without_sound(exercises)
+        }
+    };
     let questions = if station.is_exam() {
-        let pool = peers.zone_exercises(&station.zone_id, language).await?;
-        building::exam(pool, building::EXAM_QUESTIONS, &mut rng)
+        let exercises = fit(peers.zone_exercises(&station.zone_id, language).await?);
+        building::exam(exercises, building::EXAM_QUESTIONS, &mut rng)
     } else {
         building::lesson(
-            peers.station_exercises(station_id, language).await?,
+            fit(peers.station_exercises(station_id, language).await?),
             &mut rng,
         )
     };

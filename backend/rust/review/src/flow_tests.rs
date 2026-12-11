@@ -250,3 +250,56 @@ async fn deleting_an_account_removes_everything(pool: PgPool) {
         .unwrap();
     assert_eq!(left, 0);
 }
+
+#[sqlx::test(migrations = "./migrations")]
+#[ignore = "needs Postgres (DATABASE_URL); CI runs it with --include-ignored"]
+async fn settings_change_the_new_card_limit_and_time_zone(pool: PgPool) {
+    let user = Uuid::now_v7();
+    add(&pool, user, &words(15)).await;
+    let settings = |data: Value| Envelope::new("learner.settings-changed", 1, data, Some(user));
+
+    let event =
+        settings(json!({ "userId": user, "newCardsPerDay": 5, "timezone": "Asia/Ho_Chi_Minh" }));
+    events::handle(&pool, event.clone()).await.unwrap();
+    events::handle(&pool, event).await.unwrap();
+    let prefs = cards::prefs(&pool, user).await.unwrap();
+    assert_eq!(prefs.new_per_day, 5);
+    assert_eq!(prefs.timezone, "Asia/Ho_Chi_Minh");
+    assert_eq!(
+        cards::new_left_today(&pool, user, &prefs, Utc::now())
+            .await
+            .unwrap(),
+        5
+    );
+
+    // Fields the event doesn't carry stay; an unknown zone is ignored.
+    events::handle(
+        &pool,
+        settings(json!({ "userId": user, "newCardsPerDay": 20, "timezone": "Mars/Olympus", "showIpa": false })),
+    )
+    .await
+    .unwrap();
+    let prefs = cards::prefs(&pool, user).await.unwrap();
+    assert_eq!(prefs.new_per_day, 20);
+    assert_eq!(prefs.timezone, "Asia/Ho_Chi_Minh");
+
+    // A change review doesn't follow writes nothing for a new user.
+    let other = Uuid::now_v7();
+    events::handle(
+        &pool,
+        Envelope::new(
+            "learner.settings-changed",
+            1,
+            json!({ "userId": other, "dailyGoalXp": 50 }),
+            Some(other),
+        ),
+    )
+    .await
+    .unwrap();
+    let rows: i64 = sqlx::query_scalar("SELECT count(*) FROM user_prefs WHERE user_id = $1")
+        .bind(other)
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    assert_eq!(rows, 0);
+}

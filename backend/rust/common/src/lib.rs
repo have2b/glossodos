@@ -20,4 +20,5 @@ pub mod http;
 pub mod internal;
 pub mod nats;
 pub mod peers;
+pub mod settings;
 pub mod telemetry;

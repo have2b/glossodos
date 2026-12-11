@@ -14,7 +14,14 @@ use serde_json::{Value, json};
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use crate::{grading::Response, peers::Peers, sessions};
+use common::events::Envelope;
+
+use crate::{
+    events,
+    grading::Response,
+    peers::Peers,
+    sessions::{self, SessionView},
+};
 
 /// What the fake learner answers for access, per station (default: allowed, `now`).
 #[derive(Clone, Default)]
@@ -65,6 +72,7 @@ async fn spawn_peers() -> (Peers, Fake) {
                 match id.as_str() {
                     "lesson" => Json(station("lesson", "lesson", "Am Bahnhof")).into_response(),
                     "next" => Json(station("next", "lesson", "Einkaufen")).into_response(),
+                    "hoeren" => Json(station("hoeren", "lesson", "Hören")).into_response(),
                     "exam" => Json(station("exam", "exam", "Prüfung")).into_response(),
                     _ => StatusCode::NOT_FOUND.into_response(),
                 }
@@ -73,11 +81,15 @@ async fn spawn_peers() -> (Peers, Fake) {
         .route(
             "/internal/stations/{id}/exercises",
             get(|Path(id): Path<String>| async move {
-                Json(json!([
+                let mut list = vec![
                     exercise("x1", &id, "reading", "choice"),
                     exercise("x2", &id, "writing", "build"),
                     exercise("x3", &id, "writing", "gap"),
-                ]))
+                ];
+                if id == "hoeren" {
+                    list.push(exercise("x4", &id, "listening", "listen"));
+                }
+                Json(Value::Array(list))
             }),
         )
         .route(
@@ -311,4 +323,48 @@ async fn abandoning_lets_the_learner_start_over(pool: PgPool) {
     // Account deletion removes everything.
     let mut conn = pool.acquire().await.unwrap();
     assert_eq!(sessions::delete_user(&mut conn, user).await.unwrap(), 2);
+}
+
+#[sqlx::test(migrations = "./migrations")]
+#[ignore = "needs Postgres (DATABASE_URL); CI runs it with --include-ignored"]
+async fn listening_exercises_follow_the_setting(pool: PgPool) {
+    let (peers, _) = spawn_peers().await;
+    let user = Uuid::now_v7();
+    let kinds = |view: &SessionView| -> Vec<String> {
+        view.questions.iter().map(|q| q.kind.clone()).collect()
+    };
+
+    let with = sessions::start(&pool, &peers, user, "hoeren", "en")
+        .await
+        .unwrap();
+    assert!(kinds(&with).contains(&"listen".to_string()));
+    sessions::abandon(&pool, user, with.id).await.unwrap();
+
+    let off = Envelope::new(
+        "learner.settings-changed",
+        1,
+        json!({ "userId": user, "listeningExercises": false, "timezone": "UTC" }),
+        Some(user),
+    );
+    events::handle(&pool, off.clone()).await.unwrap();
+    events::handle(&pool, off).await.unwrap();
+    let without = sessions::start(&pool, &peers, user, "hoeren", "en")
+        .await
+        .unwrap();
+    assert_eq!(without.questions.len(), 3);
+    assert!(!kinds(&without).contains(&"listen".to_string()));
+
+    // A change that doesn't mention listening leaves it off.
+    events::handle(
+        &pool,
+        Envelope::new(
+            "learner.settings-changed",
+            1,
+            json!({ "userId": user, "dailyGoalXp": 50 }),
+            Some(user),
+        ),
+    )
+    .await
+    .unwrap();
+    assert!(!crate::prefs::listening_on(&pool, user).await.unwrap());
 }

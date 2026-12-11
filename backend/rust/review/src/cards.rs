@@ -123,6 +123,33 @@ pub async fn set_timezone(pool: &PgPool, user: Uuid, timezone: &str) -> sqlx::Re
     Ok(())
 }
 
+/// Follows `learner.settings-changed`: new cards a day and the time zone (unset fields stay as they
+/// are; an unknown zone is ignored).
+pub async fn update_prefs(
+    conn: &mut PgConnection,
+    user: Uuid,
+    timezone: Option<&str>,
+    new_per_day: Option<i32>,
+) -> sqlx::Result<()> {
+    let timezone = timezone.filter(|z| dates::is_zone(z));
+    if timezone.is_none() && new_per_day.is_none() {
+        return Ok(());
+    }
+    sqlx::query(
+        "INSERT INTO user_prefs (user_id, timezone, new_per_day)
+         VALUES ($1, COALESCE($2, 'UTC'), COALESCE($3, 10))
+         ON CONFLICT (user_id) DO UPDATE SET
+           timezone = COALESCE($2, user_prefs.timezone),
+           new_per_day = COALESCE($3, user_prefs.new_per_day)",
+    )
+    .bind(user)
+    .bind(timezone)
+    .bind(new_per_day)
+    .execute(conn)
+    .await?;
+    Ok(())
+}
+
 /// New cards for `words`; words that already have a card are skipped. Returns how many were created.
 pub async fn create(
     conn: &mut PgConnection,

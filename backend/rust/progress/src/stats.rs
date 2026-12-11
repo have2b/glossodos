@@ -46,6 +46,33 @@ pub async fn set_timezone(pool: &PgPool, user: Uuid, timezone: &str) -> sqlx::Re
     Ok(())
 }
 
+/// Follows `learner.settings-changed`: the daily goal and the time zone (unset fields stay as
+/// they are; an unknown zone is ignored).
+pub async fn update_prefs(
+    conn: &mut sqlx::PgConnection,
+    user: Uuid,
+    timezone: Option<&str>,
+    daily_goal_xp: Option<i32>,
+) -> sqlx::Result<()> {
+    let timezone = timezone.filter(|z| common::dates::is_zone(z));
+    if timezone.is_none() && daily_goal_xp.is_none() {
+        return Ok(());
+    }
+    sqlx::query(
+        "INSERT INTO user_prefs (user_id, timezone, daily_goal_xp)
+         VALUES ($1, COALESCE($2, 'UTC'), COALESCE($3, 30))
+         ON CONFLICT (user_id) DO UPDATE SET
+           timezone = COALESCE($2, user_prefs.timezone),
+           daily_goal_xp = COALESCE($3, user_prefs.daily_goal_xp)",
+    )
+    .bind(user)
+    .bind(timezone)
+    .bind(daily_goal_xp)
+    .execute(conn)
+    .await?;
+    Ok(())
+}
+
 /// One day of `daily_activity`.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct Day {

@@ -22,6 +22,18 @@ pub fn rng_for(session: Uuid) -> StdRng {
     StdRng::seed_from_u64(high ^ low)
 }
 
+/// Exercise kinds that need sound: left out when the learner turned listening exercises off.
+pub const SOUND_KINDS: [&str; 2] = ["listen", "speak"];
+
+/// The exercises without listening and speaking ones. A station made only of those keeps them, so
+/// it can still be taken.
+pub fn without_sound(exercises: Vec<Exercise>) -> Vec<Exercise> {
+    let (sound, rest): (Vec<_>, Vec<_>) = exercises
+        .into_iter()
+        .partition(|x| SOUND_KINDS.contains(&x.kind.as_str()));
+    if rest.is_empty() { sound } else { rest }
+}
+
 /// A lesson: the station's exercises in authored order, each with its options shuffled.
 pub fn lesson(exercises: Vec<Exercise>, rng: &mut StdRng) -> Vec<Exercise> {
     exercises
@@ -110,6 +122,25 @@ mod tests {
             },
             note: None,
         }
+    }
+
+    #[test]
+    fn without_sound_leaves_out_listening_and_speaking() {
+        let kinds = |list: Vec<Exercise>| list.into_iter().map(|x| x.kind).collect::<Vec<_>>();
+        let mixed = vec![
+            exercise("a", "choice", "reading"),
+            exercise("b", "listen", "listening"),
+            exercise("c", "speak", "speaking"),
+            exercise("d", "gap", "writing"),
+        ];
+        assert_eq!(kinds(without_sound(mixed)), ["choice", "gap"]);
+
+        // A station made only of listening exercises keeps them rather than having none.
+        let only = vec![
+            exercise("a", "listen", "listening"),
+            exercise("b", "listen", "listening"),
+        ];
+        assert_eq!(kinds(without_sound(only)), ["listen", "listen"]);
     }
 
     #[test]

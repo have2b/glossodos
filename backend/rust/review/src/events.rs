@@ -1,9 +1,11 @@
-//! Events review consumes (new words from lessons, deleted accounts) and publishes (ratings).
+//! Events review consumes (new words from lessons, settings, deleted accounts) and publishes
+//! (ratings).
 //!
 //! Schemas: `backend/contracts/events/review/*.json` (a test checks [`CardReviewed`] against them).
 
 use chrono::Utc;
 use common::events::{self, Envelope};
+use common::settings::SettingsChanged;
 use serde::{Deserialize, Serialize};
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -65,6 +67,20 @@ pub async fn handle(pool: &PgPool, envelope: Envelope) -> anyhow::Result<()> {
                 )
                 .await?;
                 tracing::info!(user = %data.user_id, created, "cards for a finished lesson");
+            }
+            tx.commit().await?;
+        }
+        (SettingsChanged::KIND, 1) => {
+            let data: SettingsChanged = envelope.data_as()?;
+            let mut tx = pool.begin().await?;
+            if events::mark_processed(&mut tx, envelope.id, &envelope.kind).await? {
+                cards::update_prefs(
+                    &mut tx,
+                    data.user_id,
+                    data.timezone.as_deref(),
+                    data.new_cards_per_day,
+                )
+                .await?;
             }
             tx.commit().await?;
         }
