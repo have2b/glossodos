@@ -89,7 +89,30 @@ internal sealed class BrevoReminderSender(HttpClient http, IOptions<EmailOptions
         }
 
         var body = await response.Content.ReadAsStringAsync(ct);
-        throw new HttpRequestException($"Brevo answered {(int)response.StatusCode}: {body}", null, response.StatusCode);
+        throw new HttpRequestException(BrevoFailure((int)response.StatusCode, body), null, response.StatusCode);
+    }
+
+    /// <summary>
+    /// What a failed Brevo call says in logs: the status and Brevo's error code, never the body's
+    /// message, which can quote the recipient's address.
+    /// </summary>
+    public static string BrevoFailure(int status, string body)
+    {
+        try
+        {
+            using var json = System.Text.Json.JsonDocument.Parse(body);
+            if (json.RootElement.ValueKind == System.Text.Json.JsonValueKind.Object
+                && json.RootElement.TryGetProperty("code", out var code)
+                && code.ValueKind == System.Text.Json.JsonValueKind.String)
+            {
+                return $"Brevo answered {status} ({code.GetString()})";
+            }
+        }
+        catch (System.Text.Json.JsonException)
+        {
+        }
+
+        return $"Brevo answered {status}";
     }
 
     private sealed record BrevoAddress(string Email, string Name);

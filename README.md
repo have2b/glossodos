@@ -398,6 +398,12 @@ What each part keeps about a user, and how deleting the account removes it:
   reaches them.
 - Course content: `backend/dotnet/Catalog/Seed/*.json`, one file per course. Ids are slugs
   (`de-a1`, `de-a1-am-bahnhof`, `de-bahnhof`); `Glossodos.Catalog.Tests` checks the files.
+- Logs: structured only, with message templates in .NET (`[LoggerMessage]`) and fields in Rust
+  `tracing`, never string concatenation. They hold no personal data: no emails, names or
+  free text a learner wrote. User ids are fine. Errors from outside services are logged without
+  their bodies (a Brevo error keeps only its `code`). Production logs at `Information` / `info`.
+  ASP.NET Core, EF SQL, HttpClient, YARP and OpenIddict log only warnings. The log bridge carries
+  `trace_id`, so Grafana jumps from a line to its trace.
 - Frontend: Bun installs packages, but the Angular CLI runs on Node (SSR route extraction fails under Bun).
 - UI: Capy.ai-style (style only, none of its assets or fonts). A calm app frame for everyday work:
   a gray frame (`bg`) with the sidebar on it, the page in a lighter rounded content sheet (`panel`),
