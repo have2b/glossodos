@@ -1,5 +1,6 @@
+import { isPlatformBrowser } from '@angular/common';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Injectable, PLATFORM_ID, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
 import { Subscription, filter } from 'rxjs';
@@ -25,6 +26,9 @@ export interface Shell {
  * navigation and after a lesson or a review (`refresh()`), never on a timer: a timer would keep
  * the free-tier backend awake.
  */
+/** When `refreshAfterEvents` reads again: the event consumers usually catch up within a second or two. */
+export const EVENT_LAG_MS = [2000, 6000];
+
 @Injectable({ providedIn: 'root' })
 export class ShellDataService {
   private readonly auth = inject(AuthService);
@@ -32,6 +36,8 @@ export class ShellDataService {
   private readonly base = inject(API_BASE_URL);
   private readonly remote = signal<ShellData | null>(null);
   private request?: Subscription;
+  private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
+  private later: ReturnType<typeof setTimeout>[] = [];
 
   readonly data = computed<Shell>(() => {
     const remote = this.remote();
@@ -62,6 +68,17 @@ export class ShellDataService {
     this.http
       .post(`${this.base}/achievements/me/tickets/seen`, { codes })
       .subscribe({ error: () => undefined });
+  }
+
+  /**
+   * After a lesson or a review: reads now, and twice more over the next seconds. The streak and the
+   * review count change when progress and review handle the session's event, a moment later.
+   */
+  refreshAfterEvents(): void {
+    this.refresh();
+    this.later.forEach(clearTimeout);
+    if (!this.browser) return;
+    this.later = EVENT_LAG_MS.map((ms) => setTimeout(() => this.refresh(), ms));
   }
 
   /** Reads the counts again, e.g. after a review session or a lesson. */

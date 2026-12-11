@@ -6,7 +6,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from '../../app.routes';
 import { PageTitleStrategy } from '../../core/title/page-title.strategy';
 import { SHELL_FIXTURE } from './shell-data.fixtures';
-import { type ShellData, initials } from './shell-data.service';
+import { EVENT_LAG_MS, ShellDataService, type ShellData, initials } from './shell-data.service';
 import { provideFakeAuth } from '../../core/auth/testing';
 import { provideFakeOnboarding } from '../../core/onboarding/testing';
 
@@ -116,6 +116,51 @@ describe('AppShell', () => {
     expect(side).toContain('Long Vu Thanh');
     expect(side).toContain('0-day streak');
     expect(side).not.toContain('Next level ticket');
+  });
+
+  it('skips to the main content', async () => {
+    await open('/home');
+    const skip = el.querySelector<HTMLAnchorElement>('a[href="#main"]')!;
+
+    expect(skip.textContent?.trim()).toBe('Skip to content');
+    skip.click();
+    expect(document.activeElement).toBe(el.querySelector('main'));
+  });
+
+  it('puts focus on the new page heading after moving to another page, not on the first one', async () => {
+    await open('/home');
+    expect(document.activeElement?.tagName).not.toBe('H1');
+
+    await open('/review');
+    await harness.fixture.whenStable();
+    const heading = el.querySelector('main h1') as HTMLElement;
+    expect(document.activeElement).toBe(heading);
+    expect(heading.tabIndex).toBe(-1);
+
+    (document.activeElement as HTMLElement).blur();
+    await open('/review?card=2');
+    await harness.fixture.whenStable();
+    expect(document.activeElement).not.toBe(heading);
+  });
+
+  it('reads the counts again while the services catch up after a session', async () => {
+    await open('/home');
+    const backend = TestBed.inject(HttpTestingController);
+    const shellCalls = () => backend.match((r) => r.url === '/api/shell').length;
+    shellCalls();
+    vi.useFakeTimers();
+    try {
+      TestBed.inject(ShellDataService).refreshAfterEvents();
+      expect(shellCalls()).toBe(1);
+      vi.advanceTimersByTime(EVENT_LAG_MS[0]);
+      expect(shellCalls()).toBe(1);
+      vi.advanceTimersByTime(EVENT_LAG_MS[1] - EVENT_LAG_MS[0]);
+      expect(shellCalls()).toBe(1);
+      vi.advanceTimersByTime(60_000);
+      expect(shellCalls()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   /** Answers the pending `GET /api/shell` calls. */

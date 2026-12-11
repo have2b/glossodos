@@ -240,6 +240,17 @@ const panel = 'rounded-lg bg-card p-5 shadow-card';
                 }
               </button>
             </div>
+            <p class="-mt-1 text-center text-xs text-muted max-sm:hidden" aria-hidden="true">
+              @if (q.kind === 'build') {
+                <span class="kbd">Backspace</span>
+                <ng-container i18n="@@practice.keys.unplace"> takes back a word, </ng-container>
+              } @else if (q.kind !== 'speak') {
+                <span class="kbd">1</span>–<span class="kbd">{{ q.options.length }}</span>
+                <ng-container i18n="@@practice.keys.pick"> to pick, </ng-container>
+              }
+              <span class="kbd">Enter</span>
+              <ng-container i18n="@@practice.keys.go"> to check and go on</ng-container>
+            </p>
           }
         }
       }
@@ -329,7 +340,7 @@ export class PracticePage {
     // Streak, review badge and next-level stops move with a finished lesson. Progress and review
     // learn of it through events, so the next navigation reads the shell again as well.
     effect(() => {
-      if (this.finished()) untracked(() => this.shell.refresh());
+      if (this.finished()) untracked(() => this.shell.refreshAfterEvents());
     });
 
     // A right or wrong answer chimes (when sound effects are on).

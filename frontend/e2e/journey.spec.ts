@@ -20,6 +20,8 @@ test('a new learner rides from sign-up to a first lesson, and leaves without a t
   await test.step('the first lesson', async () => {
     await takeLesson(page);
     await expect(page.getByText('Station reached')).toBeVisible();
+    // The shell catches up with progress (which counts the lesson from its event) by itself.
+    await expect(page.getByText('1-day streak').first()).toBeVisible();
   });
 
   await test.step('review the new words', async () => {

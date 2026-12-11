@@ -62,23 +62,23 @@ import { LANGUAGES } from '../../../shared/ui/language-switcher/language-switche
         }
       }
       <dl class="mt-4 grid grid-cols-3 gap-2 border-t border-line pt-3 text-center">
-        <div>
+        <div class="flex flex-col-reverse">
+          <dt class="text-[11px] text-muted" i18n="@@profile.pass.streak">Day streak</dt>
           <dd class="meta text-lg font-semibold text-attention-ink">
             {{ show(profile().stats.streak) }}
           </dd>
-          <dt class="text-[11px] text-muted" i18n="@@profile.pass.streak">Day streak</dt>
         </div>
-        <div>
+        <div class="flex flex-col-reverse">
+          <dt class="text-[11px] text-muted" i18n="@@profile.pass.interchanges">Interchanges</dt>
           <dd class="meta text-lg font-semibold text-complete">
             {{ show(profile().stats.interchanges) }}
           </dd>
-          <dt class="text-[11px] text-muted" i18n="@@profile.pass.interchanges">Interchanges</dt>
         </div>
-        <div>
+        <div class="flex flex-col-reverse">
+          <dt class="text-[11px] text-muted" i18n="@@profile.pass.totalXp">Total XP</dt>
           <dd class="meta text-lg font-semibold text-progress-ink">
             {{ show(profile().stats.totalXp) }}
           </dd>
-          <dt class="text-[11px] text-muted" i18n="@@profile.pass.totalXp">Total XP</dt>
         </div>
       </dl>
     </div>

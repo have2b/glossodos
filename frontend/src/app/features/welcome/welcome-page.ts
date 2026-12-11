@@ -54,6 +54,8 @@ const choice =
   imports: [Button, Mascot, Segmented, Sfx, Skeleton, SpeechBubble],
   selector: 'app-welcome-page',
   host: {
+    // The page is its own layout (no shell), so it is the main landmark.
+    role: 'main',
     class: 'flex min-h-full flex-col items-center bg-bg px-4 py-6 sm:py-10 lg:justify-center',
   },
   template: `

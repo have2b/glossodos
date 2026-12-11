@@ -30,7 +30,7 @@ describe('ReviewPage', () => {
           },
         },
         { provide: LinesService, useValue: { courses: () => of(CATALOG_COURSES_FIXTURE) } },
-        { provide: ShellDataService, useValue: { refresh: () => undefined } },
+        { provide: ShellDataService, useValue: { refreshAfterEvents: () => undefined } },
       ],
     });
     const fixture = TestBed.createComponent(ReviewPage);

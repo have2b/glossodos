@@ -159,7 +159,7 @@ export class ReviewPage {
     void this.store.start();
     // The nav badge follows what is left.
     effect(() => {
-      if (this.store.phase() === 'done') untracked(() => this.shell.refresh());
+      if (this.store.phase() === 'done') untracked(() => this.shell.refreshAfterEvents());
     });
   }
 
