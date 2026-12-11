@@ -13,10 +13,3 @@ export interface PasskeyOptions<T> {
   options: T;
   state: string;
 }
-
-/** `GET /api/auth/methods` (Profile, phase 6). */
-export interface SignInMethods {
-  password: boolean;
-  passkeys: { id: string; name: string | null; createdAt: string }[];
-  providers: string[];
-}

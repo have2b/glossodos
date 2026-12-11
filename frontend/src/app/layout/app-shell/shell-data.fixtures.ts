@@ -7,5 +7,6 @@ export const SHELL_FIXTURE: ShellData = {
   streakDays: 12,
   reviewDue: 24,
   nextLevel: { level: 'A2', stops: 16, course: DE_A1 },
+  newTickets: [],
   missing: [],
 };

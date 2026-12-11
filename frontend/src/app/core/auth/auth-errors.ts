@@ -29,6 +29,12 @@ export function authErrorMessage(error: unknown): string {
       return $localize`:@@auth.error.resetToken:This reset link is invalid or has expired. Ask for a new one.`;
     case 'not-allowed':
       return $localize`:@@auth.error.notAllowed:This account can’t sign in right now.`;
+    case 'reauth-required':
+      return $localize`:@@auth.error.reauthRequired:For your safety, confirm it’s you first.`;
+    case 'last-method':
+      return $localize`:@@auth.error.lastMethod:This is your only way to sign in. Add another one before removing it.`;
+    case 'no-passkey':
+      return $localize`:@@auth.error.noPasskey:That passkey is already gone.`;
   }
 
   if (error.kind === 'validation' && Object.keys(error.fieldErrors).length > 0) {

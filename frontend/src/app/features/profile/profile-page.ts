@@ -1,151 +1,133 @@
-import { Component, afterNextRender, inject, signal } from '@angular/core';
-import { authErrorMessage } from '../../core/auth/auth-errors';
-import { AuthService, PasskeyCancelled } from '../../core/auth/auth.service';
-import { THEME_LABEL } from '../../core/theme/theme.service';
+import { Component, effect, inject, linkedSignal, signal, untracked } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { LucideTriangleAlert } from '@lucide/angular';
+import type { Profile } from '../../core/api/models';
+import { SettingsStore } from '../../core/settings/settings.store';
 import { PageTitleStrategy } from '../../core/title/page-title.strategy';
 import { Button } from '../../shared/ui/button/button';
 import { Card } from '../../shared/ui/card/card';
-import { LanguageSwitcher } from '../../shared/ui/language-switcher/language-switcher';
-import { ThemeSwitcher } from '../../shared/ui/theme-switcher/theme-switcher';
-
-// A settings row as on a dashboard's settings page: what it is on the left, the control on the right.
-const row =
-  'flex flex-col gap-3 border-t border-line px-4 py-3.5 first-of-type:border-t-0 sm:flex-row sm:items-center sm:justify-between sm:gap-6';
-const rowLabel = 'text-sm font-medium';
-const rowHint = 'mt-0.5 text-[13px] text-muted';
+import { MissingPart } from '../../shared/ui/missing-part/missing-part';
+import { DeleteAccountDialog } from './components/delete-account-dialog';
+import { PassCard } from './components/pass-card';
+import { SettingsCard } from './components/settings-card';
+import { SignInMethodsDialog } from './components/sign-in-methods-dialog';
+import { TicketsCard } from './components/tickets-card';
+import { ProfileService } from './data/profile.service';
 
 /**
- * Settings until the rest of the profile arrives in phase 6: theme and language, then the two
- * account actions phase 1 needs (adding a passkey, signing out), which phase 6 moves into
- * "Sign-in methods" and the account card.
+ * Profile: the pass and tickets on the left (380px on desktop), the settings on the right; one
+ * column below 1024px. One call (`GET /api/profile`); a part whose service didn't answer says so.
+ * Settings save through `SettingsStore`, sign-in methods and deletion through dialogs.
  */
 @Component({
-  imports: [Button, Card, LanguageSwitcher, ThemeSwitcher],
+  imports: [
+    Button,
+    Card,
+    DeleteAccountDialog,
+    LucideTriangleAlert,
+    MissingPart,
+    PassCard,
+    SettingsCard,
+    SignInMethodsDialog,
+    TicketsCard,
+  ],
   selector: 'app-profile-page',
-  host: { class: 'flex max-w-3xl flex-col gap-5' },
+  host: { class: 'mx-auto block max-w-280' },
   template: `
-    <!-- From 640px the top bar's breadcrumb shows the title, so the heading is for screen readers. -->
-    <h1 class="-mb-1 text-3xl font-bold tracking-tight sm:sr-only">{{ title() }}</h1>
-
-    <app-card flush>
-      <h2
-        class="border-b border-line px-4 py-3 text-sm font-semibold"
-        i18n="@@profile.settings.title"
+    <h1 class="sr-only">{{ title() }}</h1>
+    @if (data(); as p) {
+      <div
+        class="grid items-start gap-4 lg:grid-cols-[380px_1fr] lg:gap-6"
+        [attr.aria-busy]="profile.isLoading()"
       >
-        App settings
-      </h2>
-      <div [class]="row">
-        <div>
-          <p [class]="rowLabel">{{ themeLabel }}</p>
-          <p [class]="rowHint" i18n="@@profile.settings.theme.hint">
-            Follow your device, or keep Glossodos light or dark.
-          </p>
+        <div class="flex flex-col gap-4 lg:gap-6">
+          <app-pass-card [profile]="p" />
+          @if (p.tickets; as tickets) {
+            <app-tickets-card
+              [tickets]="tickets.items"
+              [earned]="tickets.earned"
+              [total]="tickets.total"
+            />
+          } @else {
+            <app-missing-part />
+          }
         </div>
-        <app-theme-switcher labels class="self-start sm:self-auto" />
-      </div>
-      <div [class]="row">
-        <div>
-          <p [class]="rowLabel" i18n="@@profile.settings.language">Language</p>
-          <p [class]="rowHint" i18n="@@profile.settings.language.hint">
-            The language of menus and explanations.
-          </p>
+        <div class="flex flex-col gap-4">
+          @if (!settings.settings() && p.missing.includes('learner')) {
+            <app-missing-part />
+          }
+          <app-settings-card
+            [methods]="p.signInMethods"
+            (manageMethods)="methodsOpen.set(true)"
+            (deleteAccount)="deleteOpen.set(true)"
+          />
         </div>
-        <app-language-switcher appearance="surface" class="self-start sm:self-auto" />
       </div>
-    </app-card>
 
-    <app-card flush>
-      <h2
-        class="border-b border-line px-4 py-3 text-sm font-semibold"
-        i18n="@@profile.account.title"
-      >
-        Account
-      </h2>
-      @if (passkeys()) {
-        <div [class]="row">
-          <div>
-            <p [class]="rowLabel" i18n="@@profile.account.passkey">Passkey</p>
-            <p [class]="rowHint" i18n="@@profile.account.passkey.hint">
-              Sign in with your fingerprint, face or screen lock instead of a password.
-            </p>
-          </div>
-          <button
-            appButton
-            variant="secondary"
-            type="button"
-            class="shrink-0 self-start sm:self-auto"
-            [disabled]="busy()"
-            (click)="addPasskey()"
-            i18n="@@auth.passkey.add"
-          >
-            Add a passkey
-          </button>
-        </div>
+      @if (p.signInMethods; as methods) {
+        <app-sign-in-methods-dialog
+          [methods]="methods"
+          [email]="p.email"
+          [(open)]="methodsOpen"
+          (changed)="profile.reload()"
+        />
       }
-      <div [class]="row">
-        <div>
-          <p [class]="rowLabel" i18n="@@profile.account.signOut">Sign out</p>
-          <p [class]="rowHint" i18n="@@profile.account.signOut.hint">
-            Ends your session in this browser.
-          </p>
+      <app-delete-account-dialog
+        [email]="p.email"
+        [hasPassword]="p.signInMethods?.password ?? true"
+        [hasPasskey]="(p.signInMethods?.passkeys?.length ?? 0) > 0"
+        [(open)]="deleteOpen"
+      />
+    } @else if (profile.error()) {
+      <app-card role="alert">
+        <div class="flex items-start gap-3">
+          <svg
+            lucideTriangleAlert
+            [size]="20"
+            class="mt-0.5 shrink-0 text-accent-ink"
+            aria-hidden="true"
+          ></svg>
+          <div>
+            <p class="font-semibold" i18n="@@profile.error">Your profile couldn't be loaded.</p>
+            <button appButton type="button" class="mt-3" (click)="profile.reload()">
+              <ng-container i18n="@@progress.retry">Try again</ng-container>
+            </button>
+          </div>
         </div>
-        <button
-          appButton
-          variant="danger-soft"
-          type="button"
-          class="shrink-0 self-start sm:self-auto"
-          [disabled]="busy()"
-          (click)="signOut()"
-          i18n="@@auth.signOut"
-        >
-          Sign out
-        </button>
+      </app-card>
+    } @else {
+      <div class="grid gap-4 lg:grid-cols-[380px_1fr] lg:gap-6" role="status" aria-busy="true">
+        <span class="sr-only" i18n="@@profile.loading">Loading your profile…</span>
+        <div class="flex flex-col gap-4" aria-hidden="true">
+          <span class="h-72 animate-pulse rounded-xl bg-soft"></span>
+          <span class="h-64 animate-pulse rounded-lg bg-soft"></span>
+        </div>
+        <span class="h-96 animate-pulse rounded-lg bg-soft" aria-hidden="true"></span>
       </div>
-    </app-card>
-
-    @if (message(); as text) {
-      <p role="status" class="text-ink text-sm">{{ text }}</p>
     }
   `,
 })
 export class ProfilePage {
-  protected readonly row = row;
-  protected readonly rowLabel = rowLabel;
-  protected readonly rowHint = rowHint;
-  protected readonly themeLabel = THEME_LABEL;
+  private readonly service = inject(ProfileService);
+  protected readonly settings = inject(SettingsStore);
   protected readonly title = inject(PageTitleStrategy).pageTitle;
 
-  private readonly auth = inject(AuthService);
+  protected readonly methodsOpen = signal(false);
+  protected readonly deleteOpen = signal(false);
 
-  protected readonly passkeys = signal(false);
-  protected readonly busy = signal(false);
-  protected readonly message = signal<string | null>(null);
+  protected readonly profile = rxResource({ stream: () => this.service.profile() });
+
+  /** The last answer, kept while the page reloads after a change so nothing blinks. */
+  protected readonly data = linkedSignal<Profile | undefined, Profile | undefined>({
+    source: () => (this.profile.hasValue() ? this.profile.value() : undefined),
+    computation: (next, previous) => next ?? previous?.value,
+  });
 
   constructor() {
-    afterNextRender(() => this.passkeys.set(this.auth.passkeysSupported()));
-  }
-
-  protected async addPasskey(): Promise<void> {
-    this.message.set(null);
-    this.busy.set(true);
-    try {
-      await this.auth.addPasskey();
-      this.message.set(
-        $localize`:@@auth.passkey.added:Passkey added. Next time, sign in with it instead of your password.`,
-      );
-    } catch (error) {
-      if (!(error instanceof PasskeyCancelled)) this.message.set(authErrorMessage(error));
-    } finally {
-      this.busy.set(false);
-    }
-  }
-
-  protected async signOut(): Promise<void> {
-    this.busy.set(true);
-    try {
-      await this.auth.logout();
-    } finally {
-      this.busy.set(false);
-    }
+    // The aggregate brings the settings too: the store (and every page reading it) gets the fresh ones.
+    effect(() => {
+      const settings = this.data()?.settings;
+      if (settings) untracked(() => this.settings.adopt(settings));
+    });
   }
 }

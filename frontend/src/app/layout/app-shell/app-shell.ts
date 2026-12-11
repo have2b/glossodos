@@ -3,6 +3,7 @@ import { RouterOutlet } from '@angular/router';
 import { SettingsStore } from '../../core/settings/settings.store';
 import { SideNav } from './side-nav/side-nav';
 import { TabBar } from './tab-bar/tab-bar';
+import { TicketToast } from './ticket-toast';
 import { TopBar } from './top-bar/top-bar';
 
 /**
@@ -14,7 +15,7 @@ import { TopBar } from './top-bar/top-bar';
  * Only <main> scrolls; the bars stay in place.
  */
 @Component({
-  imports: [RouterOutlet, SideNav, TabBar, TopBar],
+  imports: [RouterOutlet, SideNav, TabBar, TicketToast, TopBar],
   selector: 'app-shell',
   host: { class: 'block h-full' },
   template: `
@@ -42,6 +43,7 @@ import { TopBar } from './top-bar/top-bar';
         <app-tab-bar class="sm:hidden" />
       </div>
     </div>
+    <app-ticket-toast />
   `,
 })
 export class AppShell {

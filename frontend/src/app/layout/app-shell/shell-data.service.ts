@@ -16,6 +16,8 @@ export interface Shell {
   streakDays: number;
   reviewDue: number;
   nextLevel: ShellData['nextLevel'];
+  /** Tickets earned but not shown yet (the ticket toast shows them, then marks them seen). */
+  newTickets: NonNullable<ShellData['newTickets']>;
 }
 
 /**
@@ -39,6 +41,7 @@ export class ShellDataService {
       streakDays: remote?.streakDays ?? 0,
       reviewDue: remote?.reviewDue ?? 0,
       nextLevel: remote?.nextLevel ?? null,
+      newTickets: remote?.newTickets ?? [],
     };
   });
 
@@ -52,6 +55,13 @@ export class ShellDataService {
         takeUntilDestroyed(),
       )
       .subscribe(() => this.refresh());
+  }
+
+  /** Marks tickets as shown, so they aren't toasted again. A failure means they show once more later. */
+  ticketsSeen(codes: string[]): void {
+    this.http
+      .post(`${this.base}/achievements/me/tickets/seen`, { codes })
+      .subscribe({ error: () => undefined });
   }
 
   /** Reads the counts again, e.g. after a review session or a lesson. */

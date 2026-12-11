@@ -1,25 +1,57 @@
 import type { CourseRef, IsoDate } from './common';
 
-/** `GET /api/profile` (phase 6). */
+/**
+ * `GET /api/profile`. A part is null when its service didn't answer; `missing` names those services
+ * (learner, catalog, progress, achievements, identity).
+ */
 export interface Profile {
   name: string;
-  email: string;
-  /** Native language, in that language: "Tiếng Việt". */
-  speaks: string;
-  pass: { number: string; since: IsoDate };
-  courses: CourseRef[];
-  stats: { streak: number; interchanges: number; totalXp: number };
-  tickets: Ticket[];
-  /** Ticket definitions in total, earned or not. */
-  ticketCount: number;
-  settings: Settings;
-  signInMethods: ('password' | 'passkey' | 'google' | 'apple')[];
+  email: string | null;
+  nativeLanguage: UiLanguage | null;
+  pass: { number: string; since: IsoDate } | null;
+  /** Enrolled lines, most recently practised first. */
+  courses: CourseRef[] | null;
+  stats: { streak: number | null; interchanges: number | null; totalXp: number | null };
+  tickets: { items: Ticket[]; earned: number; total: number } | null;
+  settings: Settings | null;
+  signInMethods: SignInMethods | null;
+  missing: string[];
 }
 
-/** An achievement. Its name and description are UI text, looked up by `id`. */
+export const TICKET_CODES = [
+  'first-station',
+  'interchange-3',
+  'early-train',
+  'rush-hour',
+  'night-line',
+  'terminus',
+  'word-collector',
+  'perfect-run',
+  'review-streak',
+  'goal-week',
+  'two-lines',
+  'comeback',
+] as const;
+export type TicketCode = (typeof TICKET_CODES)[number];
+
+/** An achievement. Its name and description are UI text, looked up by `code`; `icon` is a Lucide name. */
 export interface Ticket {
-  id: 'first-station' | 'interchange-3' | 'early-train' | 'rush-hour' | 'night-line' | 'terminus';
-  earnedAt: IsoDate | null;
+  code: TicketCode;
+  icon: string;
+  /** ISO timestamp, or null while locked. */
+  earnedAt: string | null;
+}
+
+export interface Passkey {
+  /** Base64url credential id. */
+  id: string;
+  name: string | null;
+  createdAt: string;
+}
+
+export interface SignInMethods {
+  password: boolean;
+  passkeys: Passkey[];
 }
 
 /** `GET` / `PATCH /api/learner/me/settings`. A PATCH sends only the fields to change. */
