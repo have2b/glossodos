@@ -1,4 +1,5 @@
 using System.Net;
+using System.Net.Http.Json;
 using System.Text.Json;
 
 namespace Glossodos.Integration.Tests;
@@ -100,6 +101,24 @@ public sealed class LinesFlowTests(AppFixture fixture)
         var exercises = JsonDocument.Parse(await service.GetStringAsync("/internal/stations/de-a1-am-bahnhof/exercises", Ct)).RootElement;
         Assert.Equal(7, exercises.GetArrayLength());
         Assert.Equal(0, exercises[0].GetProperty("answer").GetProperty("index").GetInt32());
+    }
+
+    [Fact]
+    public async Task WordBatchReturnsWordsWithTheirZone()
+    {
+        using var service = fixture.Direct("catalog", withSecret: true);
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/internal/words/batch")
+        {
+            Content = JsonContent.Create(new { ids = new[] { "de-kaffee", "de-nowhere", "de-kaffee" } }),
+        };
+        request.Headers.AcceptLanguage.ParseAdd("vi");
+        var response = await service.SendAsync(request, Ct);
+        response.EnsureSuccessStatusCode();
+        var words = JsonDocument.Parse(await response.Content.ReadAsStringAsync(Ct)).RootElement;
+
+        Assert.Equal(1, words.GetArrayLength());
+        Assert.Equal("Kaffee", words[0].GetProperty("word").GetProperty("lemma").GetString());
+        Assert.Equal(2, words[0].GetProperty("zone").GetInt32());
     }
 
     [Fact]

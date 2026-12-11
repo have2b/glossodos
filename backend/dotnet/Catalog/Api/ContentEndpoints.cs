@@ -151,7 +151,7 @@ public static class ContentEndpoints
         return TypedResults.Ok(new WordOfTheDayResponse(today, WordResponse.From(word, UiLanguage.From(request))));
     }
 
-    private static IQueryable<Word> WordQuery(CatalogDb db) =>
+    internal static IQueryable<Word> WordQuery(CatalogDb db) =>
         db.Words.AsNoTracking()
             .Include(w => w.Translations)
             .Include(w => w.Examples.OrderBy(x => x.Ordinal))

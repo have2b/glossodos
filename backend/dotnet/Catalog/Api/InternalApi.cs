@@ -16,6 +16,45 @@ public static class InternalApi
         api.MapGet("/stations/{id}", GetStationAsync);
         api.MapGet("/stations/{id}/exercises", GetStationExercisesAsync);
         api.MapGet("/zones/{id}/exercises", GetZoneExercisesAsync);
+        api.MapPost("/words/batch", GetWordBatchAsync);
+    }
+
+    /// <summary>At most this many ids per batch (a review queue is far smaller).</summary>
+    public const int MaxWordsPerBatch = 500;
+
+    /// <summary>
+    /// Words with their zone number on the course line, for review cards. Unknown ids are left out;
+    /// the order follows the request.
+    /// </summary>
+    private static async Task<IResult> GetWordBatchAsync(WordBatchRequest body, HttpRequest request, CatalogDb db, CancellationToken ct)
+    {
+        var wanted = (body.Ids ?? []).Distinct(StringComparer.Ordinal).ToList();
+        if (wanted.Count > MaxWordsPerBatch)
+        {
+            return TypedResults.Problem(
+                statusCode: StatusCodes.Status400BadRequest,
+                detail: $"At most {MaxWordsPerBatch} ids per batch.");
+        }
+
+        var words = await ContentEndpoints.WordQuery(db).Where(w => wanted.Contains(w.Id)).ToListAsync(ct);
+        // The zone where a word is first introduced (lowest zone, then station).
+        var zones = await (
+            from sw in db.StationWords
+            join st in db.Stations on sw.StationId equals st.Id
+            join z in db.Zones on st.ZoneId equals z.Id
+            where wanted.Contains(sw.WordId)
+            select new { sw.WordId, Zone = z.Ordinal, Station = st.Ordinal })
+            .AsNoTracking()
+            .ToListAsync(ct);
+        var zoneOf = zones
+            .GroupBy(r => r.WordId)
+            .ToDictionary(g => g.Key, g => g.OrderBy(r => r.Zone).ThenBy(r => r.Station).First().Zone);
+
+        var language = UiLanguage.From(request);
+        var byId = words.ToDictionary(w => w.Id);
+        return TypedResults.Ok(wanted.Where(byId.ContainsKey)
+            .Select(i => new InternalWord(WordResponse.From(byId[i], language), zoneOf.GetValueOrDefault(i)))
+            .ToList());
     }
 
     private static async Task<IResult> GetOutlineAsync(string id, CatalogDb db, CancellationToken ct) =>
@@ -99,6 +138,11 @@ public sealed record InternalStation(
     decimal? PassMark,
     int Questions,
     IReadOnlyList<string> WordIds);
+
+public sealed record WordBatchRequest(IReadOnlyList<string>? Ids);
+
+/// <summary>A word for another service; <paramref name="Zone"/> is 1-based, 0 when no station introduces it.</summary>
+public sealed record InternalWord(WordResponse Word, int Zone);
 
 /// <summary>An exercise with its answer, text resolved for the UI language.</summary>
 public sealed record InternalExercise(

@@ -8,7 +8,7 @@
 use std::time::Duration;
 
 use reqwest::{StatusCode, header};
-use serde::de::DeserializeOwned;
+use serde::{Serialize, de::DeserializeOwned};
 
 use crate::config::{self, ConfigError};
 
@@ -82,7 +82,32 @@ impl InternalClient {
         language: Option<&str>,
     ) -> Result<T, InternalError> {
         let url = format!("{base}{path}");
-        let mut request = self.http.get(&url).header(HEADER, &self.secret);
+        let request = self.http.get(&url);
+        self.send(url, request, language).await
+    }
+
+    /// `POST {base}{path}` with a JSON body → JSON. `language` is passed on as `Accept-Language`.
+    #[tracing::instrument(name = "internal POST", skip(self, base, body), fields(peer = %base))]
+    pub async fn post_json<B: Serialize + ?Sized, T: DeserializeOwned>(
+        &self,
+        base: &str,
+        path: &str,
+        body: &B,
+        language: Option<&str>,
+    ) -> Result<T, InternalError> {
+        let url = format!("{base}{path}");
+        let request = self.http.post(&url).json(body);
+        self.send(url, request, language).await
+    }
+
+    /// Adds the secret, language and trace headers, sends, and maps the answer.
+    async fn send<T: DeserializeOwned>(
+        &self,
+        url: String,
+        mut request: reqwest::RequestBuilder,
+        language: Option<&str>,
+    ) -> Result<T, InternalError> {
+        request = request.header(HEADER, &self.secret);
         if let Some(language) = language {
             request = request.header(header::ACCEPT_LANGUAGE, language);
         }
@@ -121,26 +146,38 @@ mod tests {
         Json, Router,
         http::{HeaderMap, StatusCode as AxumStatus},
         response::IntoResponse,
-        routing::get,
+        routing::{get, post},
     };
 
     /// A peer that echoes the headers it got, or answers 403 `locked` without the secret.
     async fn spawn_peer() -> String {
-        let app = Router::new().route(
-            "/internal/echo",
-            get(|headers: HeaderMap| async move {
-                if headers.get(HEADER).and_then(|v| v.to_str().ok()) != Some("s3cret") {
-                    return Problem::new(AxumStatus::FORBIDDEN, None)
-                        .with_code("locked")
-                        .into_response();
-                }
-                let language = headers
-                    .get("accept-language")
-                    .and_then(|v| v.to_str().ok())
-                    .map(str::to_owned);
-                Json(serde_json::json!({ "language": language })).into_response()
-            }),
-        );
+        let app = Router::new()
+            .route(
+                "/internal/echo",
+                get(|headers: HeaderMap| async move {
+                    if headers.get(HEADER).and_then(|v| v.to_str().ok()) != Some("s3cret") {
+                        return Problem::new(AxumStatus::FORBIDDEN, None)
+                            .with_code("locked")
+                            .into_response();
+                    }
+                    let language = headers
+                        .get("accept-language")
+                        .and_then(|v| v.to_str().ok())
+                        .map(str::to_owned);
+                    Json(serde_json::json!({ "language": language })).into_response()
+                }),
+            )
+            .route(
+                "/internal/sum",
+                post(
+                    |headers: HeaderMap, Json(body): Json<Vec<i64>>| async move {
+                        if headers.get(HEADER).and_then(|v| v.to_str().ok()) != Some("s3cret") {
+                            return AxumStatus::FORBIDDEN.into_response();
+                        }
+                        Json(body.iter().sum::<i64>()).into_response()
+                    },
+                ),
+            );
         let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
         let address = listener.local_addr().unwrap();
         tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
@@ -156,6 +193,17 @@ mod tests {
             .await
             .unwrap();
         assert_eq!(body, serde_json::json!({ "language": "vi" }));
+    }
+
+    #[tokio::test]
+    async fn posts_json_with_the_secret() {
+        let base = spawn_peer().await;
+        let client = InternalClient::new("s3cret").unwrap();
+        let sum: i64 = client
+            .post_json(&base, "/internal/sum", &[1, 2, 3], None)
+            .await
+            .unwrap();
+        assert_eq!(sum, 6);
     }
 
     #[tokio::test]
