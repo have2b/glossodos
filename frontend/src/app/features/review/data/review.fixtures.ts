@@ -1,21 +1,43 @@
-import { DE_A1 } from '../../../core/api/fixtures/courses.fixtures';
 import type { ReviewCard, ReviewSummary } from '../../../core/api/models';
 
 /** When a card comes back per rating: < 1 min, 6 min, 1 day, 4 days. */
 const INTERVALS: ReviewCard['intervals'] = { 1: 30, 2: 6 * 60, 3: 86_400, 4: 4 * 86_400 };
 
 export const REVIEW_SUMMARY_FIXTURE: ReviewSummary = {
-  course: DE_A1,
   dueReview: 18,
   dueNew: 6,
   learned: 412,
-  estimatedMinutes: 7,
-  nextDueAt: '2026-12-01T13:30:00Z',
+  learnedThisWeek: 23,
+  estimatedMinutes: 5,
+  nextDueAt: null,
   comingUp: [
-    { article: 'die', word: 'Fahrkarte', translation: 'the ticket' },
-    { article: 'das', word: 'Gleis', translation: 'the platform' },
-    { word: 'umsteigen', translation: 'to change trains' },
-    { article: 'der', word: 'Fahrplan', translation: 'the timetable' },
+    {
+      wordId: 'de-fahrkarte',
+      article: 'die',
+      word: 'Fahrkarte',
+      translation: 'the ticket',
+      dueAt: '2026-12-01T13:30:00Z',
+    },
+    {
+      wordId: 'de-gleis',
+      article: 'das',
+      word: 'Gleis',
+      translation: 'the platform',
+      dueAt: '2026-12-01T15:00:00Z',
+    },
+    {
+      wordId: 'de-umsteigen',
+      word: 'umsteigen',
+      translation: 'to change trains',
+      dueAt: '2026-12-02T08:00:00Z',
+    },
+    {
+      wordId: 'de-fahrplan',
+      article: 'der',
+      word: 'Fahrplan',
+      translation: 'the timetable',
+      dueAt: '2026-12-02T09:00:00Z',
+    },
   ],
 };
 
@@ -23,6 +45,8 @@ export const REVIEW_SUMMARY_FIXTURE: ReviewSummary = {
 export const REVIEW_QUEUE_FIXTURE: ReviewCard[] = [
   {
     id: 'card-bahnhof',
+    courseId: 'de-a1',
+    wordId: 'de-bahnhof',
     zone: 2,
     partOfSpeech: 'noun',
     article: 'der',
@@ -32,10 +56,14 @@ export const REVIEW_QUEUE_FIXTURE: ReviewCard[] = [
     example: 'Der Zug fährt um acht Uhr vom Bahnhof ab.',
     exampleTranslation: 'The train leaves the station at eight.',
     forms: [{ kind: 'plural', value: 'die Bahnhöfe' }],
+    audioUrl: null,
+    state: 'review',
     intervals: INTERVALS,
   },
   {
     id: 'card-fahrkarte',
+    courseId: 'de-a1',
+    wordId: 'de-fahrkarte',
     zone: 2,
     partOfSpeech: 'noun',
     article: 'die',
@@ -45,10 +73,14 @@ export const REVIEW_QUEUE_FIXTURE: ReviewCard[] = [
     example: 'Eine Fahrkarte nach Berlin, bitte.',
     exampleTranslation: 'A ticket to Berlin, please.',
     forms: [{ kind: 'plural', value: 'die Fahrkarten' }],
+    audioUrl: null,
+    state: 'review',
     intervals: INTERVALS,
   },
   {
     id: 'card-gleis',
+    courseId: 'de-a1',
+    wordId: 'de-gleis',
     zone: 2,
     partOfSpeech: 'noun',
     article: 'das',
@@ -58,10 +90,14 @@ export const REVIEW_QUEUE_FIXTURE: ReviewCard[] = [
     example: 'Der ICE kommt auf Gleis 4 an.',
     exampleTranslation: 'The ICE arrives on platform 4.',
     forms: [{ kind: 'plural', value: 'die Gleise' }],
+    audioUrl: null,
+    state: 'review',
     intervals: INTERVALS,
   },
   {
     id: 'card-umsteigen',
+    courseId: 'de-a1',
+    wordId: 'de-umsteigen',
     zone: 2,
     partOfSpeech: 'verb',
     word: 'umsteigen',
@@ -70,10 +106,14 @@ export const REVIEW_QUEUE_FIXTURE: ReviewCard[] = [
     example: 'In Köln müssen wir umsteigen.',
     exampleTranslation: 'We have to change in Cologne.',
     forms: [{ kind: 'past', value: 'stieg um, ist umgestiegen' }],
+    audioUrl: null,
+    state: 'review',
     intervals: INTERVALS,
   },
   {
     id: 'card-verspaetung',
+    courseId: 'de-a1',
+    wordId: 'de-verspaetung',
     zone: 2,
     partOfSpeech: 'noun',
     article: 'die',
@@ -83,10 +123,14 @@ export const REVIEW_QUEUE_FIXTURE: ReviewCard[] = [
     example: 'Der Zug hat zehn Minuten Verspätung.',
     exampleTranslation: 'The train is ten minutes late.',
     forms: [{ kind: 'plural', value: 'die Verspätungen' }],
+    audioUrl: null,
+    state: 'review',
     intervals: INTERVALS,
   },
   {
     id: 'card-fahrplan',
+    courseId: 'de-a1',
+    wordId: 'de-fahrplan',
     zone: 2,
     partOfSpeech: 'noun',
     article: 'der',
@@ -96,6 +140,8 @@ export const REVIEW_QUEUE_FIXTURE: ReviewCard[] = [
     example: 'Hast du den Fahrplan gesehen?',
     exampleTranslation: 'Have you seen the timetable?',
     forms: [{ kind: 'plural', value: 'die Fahrpläne' }],
+    audioUrl: null,
+    state: 'review',
     intervals: INTERVALS,
   },
 ];
