@@ -177,7 +177,7 @@ public static class AccountEndpoints
     /// <summary>Needs a sign-in in the last 5 minutes (403 <c>reauth-required</c>): the app asks to sign in again.</summary>
     private static async Task<IResult> DeleteAccountAsync(
         ClaimsPrincipal principal, IdentityDb db, UserManager<AppUser> users, Outbox outbox, IOpenIddictTokenManager tokens,
-        TimeProvider time, CancellationToken ct)
+        IOpenIddictAuthorizationManager authorizations, TimeProvider time, CancellationToken ct)
     {
         if (await CurrentUserAsync(principal, users) is not { } user)
         {
@@ -201,7 +201,31 @@ public static class AccountEndpoints
                 throw new InvalidOperationException($"Deleting user {user.Id} failed: {string.Join(", ", result.Errors.Select(e => e.Code))}");
             }
 
-            await tokens.RevokeBySubjectAsync(user.Id.ToString(), ct);
+            // Not only revoked: reference refresh tokens keep the user's claims (name, email) in their payload,
+            // and the ad-hoc authorizations behind them name the user too.
+            var subject = user.Id.ToString();
+            var owned = new List<object>();
+            await foreach (var token in tokens.FindBySubjectAsync(subject, ct))
+            {
+                owned.Add(token);
+            }
+
+            foreach (var token in owned)
+            {
+                await tokens.DeleteAsync(token, ct);
+            }
+
+            owned.Clear();
+            await foreach (var authorization in authorizations.FindBySubjectAsync(subject, ct))
+            {
+                owned.Add(authorization);
+            }
+
+            foreach (var authorization in owned)
+            {
+                await authorizations.DeleteAsync(authorization, ct);
+            }
+
             await tx.CommitAsync(ct);
         });
 
