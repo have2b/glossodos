@@ -13,7 +13,9 @@ describe('Heatmap', () => {
     const cells = Array.from(grid.querySelectorAll('i'));
 
     expect(grid.getAttribute('aria-label')).toBe('Daily activity');
-    expect(grid.className).toContain('grid-rows-[repeat(7,13px)]');
+    expect(grid.className).toContain('grid-rows-7');
+    // 8 days make two weekly columns that share the width.
+    expect((grid as HTMLElement).style.gridTemplateColumns).toBe('repeat(2, minmax(0, 1fr))');
     expect(cells.length).toBe(8);
     expect(cells[0].className).toContain('bg-soft');
     expect(cells[3].className).toContain('bg-accent');

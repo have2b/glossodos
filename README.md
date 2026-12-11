@@ -67,7 +67,10 @@ to `http://localhost:3000` (`mise run dev`). Install Chromium once with
   pixel by pixel. Between pages the test pauses, because the gateway's per-user rate limit is
   meant for people, not a screenshot loop.
 
-Run one project with `mise run e2e -- --project journey`. Every run signs up new
+To shoot Vietnamese and German too, serve them next to the default app
+(`GATEWAY_URL=<gateway> bunx ng serve --configuration=vi --port 3001`, the same for `de` on 3002),
+then set `SCREEN_LOCALES="vi=http://localhost:3001,de=http://localhost:3002"`. Run one project with
+`mise run e2e -- --project journey`. Every run signs up new
 `e2e-…@example.com` accounts. The journey deletes its own; the screens test leaves one behind
 in the local database. CI's `e2e` job starts the AppHost and waits for `/api/status` to answer
 200. It then runs both projects and uploads the screenshots, the report and the AppHost log.

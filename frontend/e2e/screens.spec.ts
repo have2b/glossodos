@@ -71,10 +71,53 @@ test('signed-in pages', async ({ page }, info) => {
   }
 });
 
+/**
+ * Other languages, when their dev servers run (`ng serve --configuration=vi --port 3001`):
+ * SCREEN_LOCALES="vi=http://localhost:3001,de=http://localhost:3002". Long German and
+ * Vietnamese strings are what overflow, so phone and desktop in light are enough. Cookies ignore
+ * the port, so the account signed up on BASE_URL is signed in there too.
+ */
+const locales = (process.env['SCREEN_LOCALES'] ?? '')
+  .split(',')
+  .filter(Boolean)
+  .map((pair) => pair.split('=') as [string, string]);
+
+test('other languages', async ({ page }, info) => {
+  test.skip(locales.length === 0, 'SCREEN_LOCALES is not set');
+  await signUp(page);
+  await onboard(page);
+  await page.getByRole('button', { name: 'Ride to the first station' }).click();
+  await expect(page).toHaveURL(/\/practice/);
+
+  for (const [locale, origin] of locales) {
+    for (const size of [widths[0], widths[2]]) {
+      await page.setViewportSize(size);
+      for (const { path } of pages) {
+        await expect(async () => {
+          await page.goto(origin + path);
+          await expect(page.locator('main h1')).toBeAttached({ timeout: 5000 });
+          await expect(page.locator('[aria-busy="true"]')).toHaveCount(0, { timeout: 5000 });
+          await expect(page.getByRole('alert')).toHaveCount(0, { timeout: 1000 });
+        }).toPass({ intervals: [5000, 10_000] });
+        await shoot(page, info, `${path}-${locale}-${size.name}`);
+        await page.waitForTimeout(1500);
+      }
+    }
+  }
+});
+
 async function shoot(page: Page, info: TestInfo, name: string) {
   // Let entrances and charts settle; reduced motion is not forced, so the real look is kept.
   await page.waitForTimeout(400);
   const file = info.outputPath(`${name.slice(1).replaceAll('/', '-')}.png`);
+  // Only <main> scrolls in the shell, so a full-page shot would stop at the viewport: let the
+  // page grow to its content for the shot.
+  const unfold = await page.addStyleTag({
+    content:
+      'html, body, app-root, app-shell, app-shell > div { height: auto !important; }' +
+      ' main { overflow: visible !important; }',
+  });
   await page.screenshot({ path: file, fullPage: true });
+  await unfold.evaluate((style) => style.remove());
   await info.attach(name, { path: file, contentType: 'image/png' });
 }

@@ -367,6 +367,12 @@
     outline-offset: 2px;
   }
 
+  /* Focus moved by the app (a page's h1 after navigation, <main> from the skip link) is for
+     screen readers and the next Tab, not something to click: no ring. */
+  [tabindex='-1']:focus {
+    outline: none;
+  }
+
   /* Headings are Inter; the display face is opt-in (.display) for comic moments. */
   h1,
   h2,

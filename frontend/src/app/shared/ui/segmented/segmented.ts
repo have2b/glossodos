@@ -24,7 +24,7 @@ export interface SegmentedOption<T> {
     @for (option of options(); track option.value) {
       <button
         type="button"
-        class="min-h-7 cursor-pointer rounded-sm px-1.5 py-1 text-[13px] font-medium text-muted transition-[color,background-color,box-shadow] duration-150 hover:text-ink aria-pressed:bg-card aria-pressed:text-ink aria-pressed:shadow-card pointer-coarse:min-h-9"
+        class="min-h-7 cursor-pointer rounded-sm px-1.5 py-1 text-[13px] leading-tight font-medium text-balance text-muted transition-[color,background-color,box-shadow] duration-150 hover:text-ink aria-pressed:bg-card aria-pressed:text-ink aria-pressed:shadow-card pointer-coarse:min-h-9"
         [attr.aria-pressed]="option.value === value()"
         (click)="value.set(option.value)"
       >

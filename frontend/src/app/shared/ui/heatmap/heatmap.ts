@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 
 export type HeatLevel = 0 | 1 | 2 | 3 | 4;
 
@@ -22,26 +22,34 @@ const LEVELS: readonly string[] = [
   selector: 'app-heatmap',
   host: { class: 'block' },
   template: `
-    <div class="overflow-x-auto">
-      <div
-        role="img"
-        [attr.aria-label]="label()"
-        class="grid w-max auto-cols-[13px] grid-flow-col grid-rows-[repeat(7,13px)] gap-0.75"
-      >
-        @for (level of levels(); track $index) {
-          <i class="rounded-xs" [class]="colors[level] ?? colors[0]"></i>
-        }
+    <!--
+      Columns share the card's width (square cells, ~11–20px) and scroll sideways when it is too
+      narrow. Inline-size containment keeps the grid's minimum width from widening the page.
+    -->
+    <div class="[contain:inline-size]" [style.max-width.px]="columns() * 23">
+      <div class="overflow-x-auto">
+        <div
+          role="img"
+          [attr.aria-label]="label()"
+          class="grid grid-flow-col grid-rows-7 gap-0.75"
+          [style.grid-template-columns]="'repeat(' + columns() + ', minmax(0, 1fr))'"
+          [style.min-width.px]="columns() * 14"
+        >
+          @for (level of levels(); track $index) {
+            <i class="aspect-square rounded-xs" [class]="colors[level] ?? colors[0]"></i>
+          }
+        </div>
       </div>
-    </div>
-    <div
-      class="mt-2.5 flex items-center justify-end gap-1 text-[11px] text-muted"
-      aria-hidden="true"
-    >
-      <span i18n="Heatmap legend, low end@@heatmap.less">Less</span>
-      @for (color of colors; track $index) {
-        <i class="inline-block size-2.75 rounded-xs" [class]="color"></i>
-      }
-      <span i18n="Heatmap legend, high end@@heatmap.more">More</span>
+      <div
+        class="mt-2.5 flex items-center justify-end gap-1 text-[11px] text-muted"
+        aria-hidden="true"
+      >
+        <span i18n="Heatmap legend, low end@@heatmap.less">Less</span>
+        @for (color of colors; track $index) {
+          <i class="inline-block size-2.75 rounded-xs" [class]="color"></i>
+        }
+        <span i18n="Heatmap legend, high end@@heatmap.more">More</span>
+      </div>
     </div>
   `,
 })
@@ -51,4 +59,6 @@ export class Heatmap {
   readonly label = input.required<string>();
 
   protected readonly colors = LEVELS;
+  /** One column per week. */
+  protected readonly columns = computed(() => Math.max(1, Math.ceil(this.levels().length / 7)));
 }
