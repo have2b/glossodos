@@ -337,6 +337,28 @@ names across both languages:
 
 The gauges are sampled every 30 s.
 
+Dashboards and alert rules live in `observability/grafana/`:
+
+- dashboards: Services (rate, 5xx ratio and latency by service and route, Postgres pools),
+  Messaging (outbox, events, failures, consumer lag) and .NET runtime;
+- alert rules: high error rate, slow responses, outbox stuck, consumer failing, event
+  dead-lettered and consumer lagging.
+
+Every rule treats "no data" as OK, because a service asleep on Render sends nothing. To push them,
+create a service account with the Editor role (Administration → Users and access) and a token.
+Then run:
+
+```sh
+GRAFANA_URL=https://<stack>.grafana.net GRAFANA_TOKEN=glsa_… ALERT_EMAIL=you@example.com \
+  python3 observability/grafana/push.py
+```
+
+It creates the Glossodos folder and an email contact point, then uploads the dashboards and the
+rule group. Rules route straight to the contact point, so the notification policy tree is left
+alone. Running it again updates everything in place. Edits made in Grafana are overwritten, so
+export a changed dashboard back into the repo. Grafana Cloud's Application Observability builds
+a service map from the traces without any setup.
+
 ### Checks after a deploy and dependency audits
 
 `GET /api/status` (anonymous) asks every service's `/health` at once, each with a 5 s timeout, and

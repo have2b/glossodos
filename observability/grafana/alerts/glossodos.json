@@ -1,0 +1,390 @@
+{
+  "title": "glossodos",
+  "interval": 60,
+  "rules": [
+    {
+      "uid": "glossodos-error-rate",
+      "title": "High error rate",
+      "condition": "C",
+      "for": "0s",
+      "noDataState": "OK",
+      "execErrState": "Error",
+      "annotations": {
+        "summary": "{{ $labels.job }}: more than 5% of requests failed with 5xx",
+        "description": "Over the last 10 minutes, with at least 20 requests. See the Services dashboard and the service's logs."
+      },
+      "labels": {
+        "app": "glossodos",
+        "severity": "critical"
+      },
+      "data": [
+        {
+          "refId": "A",
+          "relativeTimeRange": {
+            "from": 600,
+            "to": 0
+          },
+          "datasourceUid": "PROMETHEUS",
+          "model": {
+            "refId": "A",
+            "expr": "(sum by (job) (increase(http_server_request_duration_seconds_count{http_route!~\"/health|/alive\", http_response_status_code=~\"5..\"}[10m])) / sum by (job) (increase(http_server_request_duration_seconds_count{http_route!~\"/health|/alive\"}[10m]))) > 0.05\nand on (job) sum by (job) (increase(http_server_request_duration_seconds_count{http_route!~\"/health|/alive\"}[10m])) >= 20",
+            "instant": true,
+            "range": false
+          }
+        },
+        {
+          "refId": "B",
+          "datasourceUid": "__expr__",
+          "model": {
+            "refId": "B",
+            "type": "reduce",
+            "expression": "A",
+            "reducer": "last",
+            "settings": {
+              "mode": "dropNN"
+            }
+          }
+        },
+        {
+          "refId": "C",
+          "datasourceUid": "__expr__",
+          "model": {
+            "refId": "C",
+            "type": "threshold",
+            "expression": "B",
+            "conditions": [
+              {
+                "evaluator": {
+                  "type": "gt",
+                  "params": [
+                    0
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "uid": "glossodos-slow",
+      "title": "Slow responses",
+      "condition": "C",
+      "for": "15m",
+      "noDataState": "OK",
+      "execErrState": "Error",
+      "annotations": {
+        "summary": "{{ $labels.job }}: p95 latency above 1 s for 15 minutes",
+        "description": "Check the Services dashboard by route, and slow traces in Tempo. A cold start after sleeping lasts seconds, not 15 minutes."
+      },
+      "labels": {
+        "app": "glossodos",
+        "severity": "warning"
+      },
+      "data": [
+        {
+          "refId": "A",
+          "relativeTimeRange": {
+            "from": 300,
+            "to": 0
+          },
+          "datasourceUid": "PROMETHEUS",
+          "model": {
+            "refId": "A",
+            "expr": "histogram_quantile(0.95, sum by (job, le) (rate(http_server_request_duration_seconds_bucket{http_route!~\"/health|/alive\"}[5m]))) > 1",
+            "instant": true,
+            "range": false
+          }
+        },
+        {
+          "refId": "B",
+          "datasourceUid": "__expr__",
+          "model": {
+            "refId": "B",
+            "type": "reduce",
+            "expression": "A",
+            "reducer": "last",
+            "settings": {
+              "mode": "dropNN"
+            }
+          }
+        },
+        {
+          "refId": "C",
+          "datasourceUid": "__expr__",
+          "model": {
+            "refId": "C",
+            "type": "threshold",
+            "expression": "B",
+            "conditions": [
+              {
+                "evaluator": {
+                  "type": "gt",
+                  "params": [
+                    0
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "uid": "glossodos-outbox-stuck",
+      "title": "Outbox stuck",
+      "condition": "C",
+      "for": "5m",
+      "noDataState": "OK",
+      "execErrState": "Error",
+      "annotations": {
+        "summary": "{{ $labels.job }}: an event has waited over 5 minutes to be published",
+        "description": "The outbox relay cannot publish (NATS unreachable or credentials expired?). Events are kept and sent once it recovers."
+      },
+      "labels": {
+        "app": "glossodos",
+        "severity": "critical"
+      },
+      "data": [
+        {
+          "refId": "A",
+          "relativeTimeRange": {
+            "from": 300,
+            "to": 0
+          },
+          "datasourceUid": "PROMETHEUS",
+          "model": {
+            "refId": "A",
+            "expr": "max by (job) (glossodos_outbox_oldest_age_seconds) > 300",
+            "instant": true,
+            "range": false
+          }
+        },
+        {
+          "refId": "B",
+          "datasourceUid": "__expr__",
+          "model": {
+            "refId": "B",
+            "type": "reduce",
+            "expression": "A",
+            "reducer": "last",
+            "settings": {
+              "mode": "dropNN"
+            }
+          }
+        },
+        {
+          "refId": "C",
+          "datasourceUid": "__expr__",
+          "model": {
+            "refId": "C",
+            "type": "threshold",
+            "expression": "B",
+            "conditions": [
+              {
+                "evaluator": {
+                  "type": "gt",
+                  "params": [
+                    0
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "uid": "glossodos-consumer-failing",
+      "title": "Consumer failing",
+      "condition": "C",
+      "for": "0s",
+      "noDataState": "OK",
+      "execErrState": "Error",
+      "annotations": {
+        "summary": "{{ $labels.job }}: handling {{ $labels.subject }} failed in the last 10 minutes",
+        "description": "The event is retried with growing delays, then dead-lettered. The second half of the query catches the first error after a service woke up (a new counter series)."
+      },
+      "labels": {
+        "app": "glossodos",
+        "severity": "warning"
+      },
+      "data": [
+        {
+          "refId": "A",
+          "relativeTimeRange": {
+            "from": 600,
+            "to": 0
+          },
+          "datasourceUid": "PROMETHEUS",
+          "model": {
+            "refId": "A",
+            "expr": "sum by (job, subject) (increase(glossodos_events_consumed_total{result=\"error\"}[10m])) > 0\nor sum by (job, subject) (glossodos_events_consumed_total{result=\"error\"} unless glossodos_events_consumed_total{result=\"error\"} offset 10m)",
+            "instant": true,
+            "range": false
+          }
+        },
+        {
+          "refId": "B",
+          "datasourceUid": "__expr__",
+          "model": {
+            "refId": "B",
+            "type": "reduce",
+            "expression": "A",
+            "reducer": "last",
+            "settings": {
+              "mode": "dropNN"
+            }
+          }
+        },
+        {
+          "refId": "C",
+          "datasourceUid": "__expr__",
+          "model": {
+            "refId": "C",
+            "type": "threshold",
+            "expression": "B",
+            "conditions": [
+              {
+                "evaluator": {
+                  "type": "gt",
+                  "params": [
+                    0
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "uid": "glossodos-dead-lettered",
+      "title": "Event dead-lettered",
+      "condition": "C",
+      "for": "0s",
+      "noDataState": "OK",
+      "execErrState": "Error",
+      "annotations": {
+        "summary": "{{ $labels.consumer }} gave up on a {{ $labels.subject }} event",
+        "description": "It waits in the GLOSSODOS_DLQ stream (headers say why). Fix the cause, then republish it to its original subject."
+      },
+      "labels": {
+        "app": "glossodos",
+        "severity": "critical"
+      },
+      "data": [
+        {
+          "refId": "A",
+          "relativeTimeRange": {
+            "from": 900,
+            "to": 0
+          },
+          "datasourceUid": "PROMETHEUS",
+          "model": {
+            "refId": "A",
+            "expr": "sum by (job, consumer, subject) (increase(glossodos_events_dead_lettered_total[15m])) > 0\nor sum by (job, consumer, subject) (glossodos_events_dead_lettered_total unless glossodos_events_dead_lettered_total offset 15m)",
+            "instant": true,
+            "range": false
+          }
+        },
+        {
+          "refId": "B",
+          "datasourceUid": "__expr__",
+          "model": {
+            "refId": "B",
+            "type": "reduce",
+            "expression": "A",
+            "reducer": "last",
+            "settings": {
+              "mode": "dropNN"
+            }
+          }
+        },
+        {
+          "refId": "C",
+          "datasourceUid": "__expr__",
+          "model": {
+            "refId": "C",
+            "type": "threshold",
+            "expression": "B",
+            "conditions": [
+              {
+                "evaluator": {
+                  "type": "gt",
+                  "params": [
+                    0
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "uid": "glossodos-consumer-lagging",
+      "title": "Consumer lagging",
+      "condition": "C",
+      "for": "15m",
+      "noDataState": "OK",
+      "execErrState": "Error",
+      "annotations": {
+        "summary": "{{ $labels.consumer }}: over 100 events waiting for 15 minutes",
+        "description": "The consumer is down, failing, or too slow. See the Messaging dashboard."
+      },
+      "labels": {
+        "app": "glossodos",
+        "severity": "warning"
+      },
+      "data": [
+        {
+          "refId": "A",
+          "relativeTimeRange": {
+            "from": 300,
+            "to": 0
+          },
+          "datasourceUid": "PROMETHEUS",
+          "model": {
+            "refId": "A",
+            "expr": "max by (consumer) (glossodos_consumer_pending) > 100",
+            "instant": true,
+            "range": false
+          }
+        },
+        {
+          "refId": "B",
+          "datasourceUid": "__expr__",
+          "model": {
+            "refId": "B",
+            "type": "reduce",
+            "expression": "A",
+            "reducer": "last",
+            "settings": {
+              "mode": "dropNN"
+            }
+          }
+        },
+        {
+          "refId": "C",
+          "datasourceUid": "__expr__",
+          "model": {
+            "refId": "C",
+            "type": "threshold",
+            "expression": "B",
+            "conditions": [
+              {
+                "evaluator": {
+                  "type": "gt",
+                  "params": [
+                    0
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
