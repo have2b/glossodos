@@ -96,6 +96,13 @@ internal static class Lessons
     {
         var browser = fixture.NewBrowser();
         Assert.Equal(HttpStatusCode.Created, (await browser.RegisterAsync(Browser.NewEmail())).StatusCode);
+        // Learner creates its row from identity.user-registered; wait for it so every part of a page is there.
+        for (var i = 0; (await browser.GetAsync("/api/learner/me")).StatusCode != HttpStatusCode.OK; i++)
+        {
+            Assert.True(i < 60, "the learner wasn't created within 30 s");
+            await Task.Delay(500, Ct);
+        }
+
         Assert.Equal(HttpStatusCode.Created, (await browser.PostAsync("/api/learner/me/enrollments", new { courseId })).StatusCode);
         return browser;
     }
