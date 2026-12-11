@@ -57,6 +57,11 @@ description = "Rust tests (database tests too when DATABASE_URL is set)"
 dir = "{{config_root}}/backend/rust"
 run = "cargo test ${DATABASE_URL:+-- --include-ignored}"
 
+[tasks.e2e]
+description = "Playwright end-to-end tests against a running app (mise run dev, or BASE_URL)"
+dir = "{{config_root}}/frontend"
+run = "bunx playwright test"
+
 [tasks.test]
 description = "All tests"
 depends = ["test:web", "test:dotnet", "test:rust"]

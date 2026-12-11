@@ -52,6 +52,8 @@ libpeerconnection.log
 testem.log
 typings/
 __screenshots__/
+test-results/
+playwright-report/
 sample
 plans
 *.creds

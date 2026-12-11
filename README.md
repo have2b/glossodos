@@ -45,10 +45,32 @@ You need Docker (or Podman) running. On first use, trust the HTTPS development c
 | `mise run dev:web` | Only the Angular dev server (expects a running gateway) |
 | `mise run test` | Angular, .NET and Rust unit tests (`test:web`, `test:dotnet`, `test:rust`) |
 | `mise run test:integration` | Starts the backend from the AppHost in Docker and runs the end-to-end tests (auth, lines, practice, review) |
+| `mise run e2e` | Playwright tests in Chromium against a running app (`mise run dev` first) |
 | `mise run lint` | `cargo fmt` / `clippy -D warnings`, `dotnet format` |
 | `mise run audio` | Generate missing course audio in Docker (`--prune` deletes unused clips, `--upload` sends new ones to the bucket) |
 
 Rust tests that need Postgres are skipped unless `DATABASE_URL` is set; CI runs them.
+
+### Browser tests
+
+`frontend/e2e/` holds the Playwright suite. It runs against the app at `BASE_URL`, which defaults
+to `http://localhost:3000` (`mise run dev`). Install Chromium once with
+`cd frontend && bunx playwright install --with-deps chromium`.
+
+- **journey**: a new learner, end to end. It signs up, goes through onboarding, and finishes the
+  first lesson, including a speaking drill. It then rates a review card, checks XP on Progress and
+  Home, and turns on the daily reminder until "Next email" shows. Last, it deletes the account and
+  checks that signing in again fails. Headless Chromium has no working speech recognizer, so the
+  test stands in one that "hears" the sentence on screen. The server still does the grading.
+- **screens**: screenshots of every page at 390, 834 and 1280 px, light and dark, saved in
+  `frontend/test-results/` and attached to the HTML report. They are for looking at, not compared
+  pixel by pixel. Between pages the test pauses, because the gateway's per-user rate limit is
+  meant for people, not a screenshot loop.
+
+Run one project with `mise run e2e -- --project journey`. Every run signs up new
+`e2e-…@example.com` accounts. The journey deletes its own; the screens test leaves one behind
+in the local database. CI's `e2e` job starts the AppHost and waits for `/api/status` to answer
+200. It then runs both projects and uploads the screenshots, the report and the AppHost log.
 
 ## Sign-in and sessions
 

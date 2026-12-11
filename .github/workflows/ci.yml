@@ -61,6 +61,7 @@ jobs:
     outputs:
       dotnet: ${{ steps.filter.outputs.dotnet }}
       rust: ${{ steps.filter.outputs.rust }}
+      frontend: ${{ steps.filter.outputs.frontend }}
     steps:
       - uses: actions/checkout@v5
       - uses: dorny/paths-filter@v3
@@ -78,6 +79,9 @@ jobs:
               - '.github/workflows/ci.yml'
             rust:
               - 'backend/rust/**'
+              - '.github/workflows/ci.yml'
+            frontend:
+              - 'frontend/**'
               - '.github/workflows/ci.yml'
 
   backend-dotnet:
@@ -156,6 +160,88 @@ jobs:
 
       - name: Integration tests
         run: dotnet test --project backend/tests/Glossodos.Integration.Tests --no-build
+
+  # The whole app in a browser: the AppHost starts every service, Postgres, NATS and the web app,
+  # then Playwright walks a new learner through it and saves screenshots of every page.
+  e2e:
+    name: End-to-end (Playwright)
+    needs: changes
+    if: needs.changes.outputs.dotnet == 'true' || needs.changes.outputs.rust == 'true' || needs.changes.outputs.frontend == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      CARGO_TERM_COLOR: always
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.100.1
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: backend/rust
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: frontend/package.json
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('backend/Directory.Packages.props', 'backend/**/*.csproj') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: bun install --frozen-lockfile
+
+      - name: Install Chromium
+        working-directory: frontend
+        run: bunx playwright install --with-deps chromium
+
+      - name: Build Rust services
+        working-directory: backend/rust
+        run: cargo build --bin progress --bin practice --bin review --locked
+
+      - name: Build
+        run: dotnet build backend/Glossodos.slnx
+
+      - name: Development certificate
+        run: dotnet dev-certs https
+
+      - name: Start the app
+        run: |
+          nohup dotnet run --project backend/aspire/Glossodos.AppHost --no-build > apphost.log 2>&1 &
+          # The web app answers once Angular has compiled; the API once the gateway and its services are up.
+          for i in $(seq 1 180); do
+            if curl -fsS -o /dev/null http://localhost:3000/ && curl -fsS -o /dev/null http://localhost:3000/api/status; then exit 0; fi
+            sleep 5
+          done
+          tail -n 200 apphost.log
+          exit 1
+
+      - name: Playwright
+        working-directory: frontend
+        run: bunx playwright test
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright
+          path: |
+            frontend/test-results/
+            frontend/playwright-report/
+            apphost.log
+          retention-days: 14
 
   backend-rust:
     name: Backend (Rust)
