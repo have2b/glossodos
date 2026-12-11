@@ -19,7 +19,7 @@ public sealed class Waker(
 
     private long lastStartTicks;
 
-    /// <summary>The services to wake: identity, catalog, learner, progress, practice, review, achievements.</summary>
+    /// <summary>The services to wake: identity, catalog, learner, progress, practice, review, achievements, notifications.</summary>
     public IReadOnlyList<string> Services =>
         configuration.GetSection("services").GetChildren().Select(s => s.Key).Order().ToArray();
 

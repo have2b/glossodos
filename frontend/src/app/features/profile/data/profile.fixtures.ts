@@ -42,5 +42,7 @@ export const PROFILE_FIXTURE: Profile = {
     password: true,
     passkeys: [{ id: 'cGFzc2tleS0x', name: 'MacBook', createdAt: '2026-03-01T10:00:00Z' }],
   },
+  // 19:30 in Ho Chi Minh City.
+  nextReminder: '2026-12-11T12:30:00Z',
   missing: [],
 };

@@ -58,6 +58,7 @@ import { ProfileService } from './data/profile.service';
           }
           <app-settings-card
             [methods]="p.signInMethods"
+            [nextReminder]="p.nextReminder"
             (manageMethods)="methodsOpen.set(true)"
             (deleteAccount)="deleteOpen.set(true)"
           />

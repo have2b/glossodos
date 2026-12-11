@@ -155,6 +155,10 @@ public sealed class AggregatesTests
             tickets,
             Settings,
             new IdentityMethods(true, [new IdentityPasskey("AAAA", "Laptop", DateTimeOffset.UnixEpoch)]),
+            new NotificationsReminders(true, [
+                new NotificationsReminder(new DateOnly(2026, 12, 11), new DateTimeOffset(2026, 12, 11, 12, 0, 0, TimeSpan.Zero)),
+                new NotificationsReminder(new DateOnly(2026, 12, 12), new DateTimeOffset(2026, 12, 12, 12, 0, 0, TimeSpan.Zero)),
+            ]),
             []);
 
         Assert.Equal("Linh Tran", profile.Name);
@@ -170,13 +174,15 @@ public sealed class AggregatesTests
         Assert.Same(Settings, profile.Settings);
         Assert.True(profile.SignInMethods!.Password);
         Assert.Equal("Laptop", Assert.Single(profile.SignInMethods.Passkeys).Name);
+        Assert.Equal(new DateTimeOffset(2026, 12, 11, 12, 0, 0, TimeSpan.Zero), profile.NextReminder);
     }
 
     [Fact]
     public void TheProfileShowsWhatItHasWhenServicesAreMissing()
     {
         var profile = Compose.Profile(
-            "Session Name", null, null, [Enrollment], [Course], [null], null, null, null, null, ["achievements", "identity", "learner", "progress"]);
+            "Session Name", null, null, [Enrollment], [Course], [null], null, null, null, null, null,
+            ["achievements", "identity", "learner", "notifications", "progress"]);
 
         Assert.Equal("Session Name", profile.Name);
         Assert.Null(profile.Email);
@@ -186,7 +192,8 @@ public sealed class AggregatesTests
         Assert.Null(profile.Tickets);
         Assert.Null(profile.Settings);
         Assert.Null(profile.SignInMethods);
-        Assert.Equal(["achievements", "identity", "learner", "progress"], profile.Missing);
+        Assert.Null(profile.NextReminder);
+        Assert.Equal(["achievements", "identity", "learner", "notifications", "progress"], profile.Missing);
     }
 
     [Fact]

@@ -42,7 +42,7 @@ public sealed class AppFixture : IAsyncLifetime
 
         App = await builder.BuildAsync(cts.Token);
         await App.StartAsync(cts.Token);
-        foreach (var name in new[] { "identity", "catalog", "learner", "progress", "practice", "review", "achievements", "gateway" })
+        foreach (var name in new[] { "identity", "catalog", "learner", "progress", "practice", "review", "achievements", "notifications", "gateway" })
         {
             await App.ResourceNotifications.WaitForResourceHealthyAsync(name, cts.Token);
         }

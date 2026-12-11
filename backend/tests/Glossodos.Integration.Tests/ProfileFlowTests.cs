@@ -130,7 +130,7 @@ public sealed class ProfileFlowTests(AppFixture fixture)
         }
     }
 
-    private static readonly string[] Databases = ["identitydb", "learnerdb", "progressdb", "practicedb", "reviewdb", "achievementsdb"];
+    private static readonly string[] Databases = ["identitydb", "learnerdb", "progressdb", "practicedb", "reviewdb", "achievementsdb", "notificationsdb"];
 
     /// <summary>
     /// Rows about the user in every table of a database: columns user_id / UserId / Subject (OpenIddict's

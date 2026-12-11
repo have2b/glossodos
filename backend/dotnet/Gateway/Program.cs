@@ -39,6 +39,7 @@ PatientResilience(builder.Services.AddHttpClient<LearnerApi>(c => c.BaseAddress 
 PatientResilience(builder.Services.AddHttpClient<ProgressApi>(c => c.BaseAddress = new Uri("https+http://progress/")));
 PatientResilience(builder.Services.AddHttpClient<ReviewApi>(c => c.BaseAddress = new Uri("https+http://review/")));
 PatientResilience(builder.Services.AddHttpClient<AchievementsApi>(c => c.BaseAddress = new Uri("https+http://achievements/")));
+PatientResilience(builder.Services.AddHttpClient<NotificationsApi>(c => c.BaseAddress = new Uri("https+http://notifications/")));
 PatientResilience(builder.Services.AddHttpClient<IdentityApi>(c => c.BaseAddress = new Uri("https+http://identity/")));
 PatientResilience(builder.Services.AddHttpClient(Waker.Client));
 builder.Services.AddSingleton<Waker>();
@@ -102,6 +103,7 @@ app.MapGet("/api/openapi", () => new[]
     new OpenApiLink("practice", "/api/practice/openapi/v1.json"),
     new OpenApiLink("review", "/api/review/openapi/v1.json"),
     new OpenApiLink("achievements", "/api/achievements/openapi/v1.json"),
+    new OpenApiLink("notifications", "/api/notifications/openapi/v1.json"),
 }).WithName("ListOpenApiDocuments");
 
 // Wakes every service at once (Render's free plan sleeps them); answers before the pings finish.

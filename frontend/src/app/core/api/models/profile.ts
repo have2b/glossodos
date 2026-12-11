@@ -2,7 +2,7 @@ import type { CourseRef, IsoDate } from './common';
 
 /**
  * `GET /api/profile`. A part is null when its service didn't answer; `missing` names those services
- * (learner, catalog, progress, achievements, identity).
+ * (learner, catalog, progress, achievements, notifications, identity).
  */
 export interface Profile {
   name: string;
@@ -15,6 +15,8 @@ export interface Profile {
   tickets: { items: Ticket[]; earned: number; total: number } | null;
   settings: Settings | null;
   signInMethods: SignInMethods | null;
+  /** When the next reminder email is scheduled to go (ISO instant); null when none is. */
+  nextReminder: string | null;
   missing: string[];
 }
 

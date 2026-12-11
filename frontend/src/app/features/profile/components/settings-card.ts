@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, output } from '@angular/core';
+import { Component, LOCALE_ID, computed, inject, input, output } from '@angular/core';
 import {
   DAILY_GOALS,
   NEW_CARDS_PER_DAY,
@@ -93,6 +93,9 @@ const groupLabel = 'label px-4 pt-3.5 pb-1';
             <p [class]="rowHint" i18n="@@settings.reminder.hint">
               An email at this time on days you haven't practised yet.
             </p>
+            @if (nextReminderAt(); as when) {
+              <p class="meta mt-1" i18n="@@settings.reminder.next">Next email: {{ when }}</p>
+            }
           </div>
           <div class="flex items-center gap-3">
             <input
@@ -227,11 +230,14 @@ const groupLabel = 'label px-4 pt-3.5 pb-1';
 })
 export class SettingsCard {
   readonly methods = input<SignInMethods | null>(null);
+  /** When the next reminder email goes, as notifications scheduled it (ISO instant). */
+  readonly nextReminder = input<string | null>(null);
   readonly manageMethods = output<void>();
   readonly deleteAccount = output<void>();
 
   private readonly store = inject(SettingsStore);
   private readonly auth = inject(AuthService);
+  private readonly locale = inject(LOCALE_ID);
 
   protected readonly settings = this.store.settings;
   protected readonly row = row;
@@ -250,6 +256,16 @@ export class SettingsCard {
     value: n,
     label: String(n),
   }));
+
+  /**
+   * "Fri, 12 Dec, 19:30" in the learner's zone. Hidden once the settings no longer match it: a new time
+   * is scheduled a few seconds later, and the page shows it next time it loads.
+   */
+  protected readonly nextReminderAt = computed(() => {
+    const s = this.settings();
+    const at = this.nextReminder();
+    return s?.reminderEnabled && at ? reminderLabel(at, s.reminderTime, s.timezone, this.locale) : null;
+  });
 
   protected readonly methodsSummary = computed(() => {
     const m = this.methods();
@@ -281,5 +297,26 @@ export class SettingsCard {
 
   protected signOut(): Promise<void> {
     return this.auth.logout();
+  }
+}
+
+/** `at` as weekday, date and time in `timeZone`, or null when it isn't at `time` (`HH:mm`) there. */
+export function reminderLabel(at: string, time: string, timeZone: string, locale: string): string | null {
+  try {
+    const when = new Date(at);
+    const clock = new Intl.DateTimeFormat('en-GB', { timeZone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+    if (clock.format(when) !== time) return null;
+    return new Intl.DateTimeFormat(locale, {
+      timeZone,
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    }).format(when);
+  } catch {
+    // An unknown time zone.
+    return null;
   }
 }

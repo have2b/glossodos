@@ -76,4 +76,6 @@ public sealed class ReviewApi(HttpClient http, ILogger<ReviewApi> logger) : Down
 
 public sealed class AchievementsApi(HttpClient http, ILogger<AchievementsApi> logger) : DownstreamClient(http, logger);
 
+public sealed class NotificationsApi(HttpClient http, ILogger<NotificationsApi> logger) : DownstreamClient(http, logger);
+
 public sealed class IdentityApi(HttpClient http, ILogger<IdentityApi> logger) : DownstreamClient(http, logger);

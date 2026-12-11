@@ -8,7 +8,7 @@ backend/
   aspire/              Glossodos.AppHost (orchestration), Glossodos.ServiceDefaults
   dotnet/              Gateway (YARP, session cookie, aggregates for pages), Identity (accounts, tokens),
                        Catalog (courses, stations, words; seeded from JSON), Learner,
-                       Achievements (tickets), Glossodos.Messaging
+                       Achievements (tickets), Notifications (reminder emails), Glossodos.Messaging
   rust/                Cargo workspace: common, progress (XP, streaks, skills), practice (lessons and exams,
                        graded on the server), review (flashcards scheduled with FSRS)
   tests/               .NET unit tests and end-to-end integration tests (Aspire.Hosting.Testing)
@@ -23,7 +23,7 @@ mise run dev          # everything, with the Aspire dashboard
 ```
 
 `mise run dev` runs `aspire run`. It starts Postgres (with pgAdmin), NATS JetStream, Mailpit, the identity,
-catalog, learner and achievements (.NET) and progress, practice and review (Rust) services, the gateway, and the Angular app, and prints the
+catalog, learner, achievements and notifications (.NET) and progress, practice and review (Rust) services, the gateway, and the Angular app, and prints the
 dashboard login URL. The first run installs the frontend packages and compiles the Rust services, so it
 takes a while.
 
@@ -158,8 +158,8 @@ and time per course. It publishes `progress.daily-xp-changed`, `progress.daily-g
 - `GET /api/home`: greeting, "you are here", daily goal, reviews due, word of the day (and whether it
   is in the deck), the lines and this week's XP;
 - `GET /api/progress?range=`: tiles, XP chart, level line, heatmap, skills and an insight code;
-- `GET /api/profile`: the pass, stats, tickets, settings and sign-in methods (learner, catalog,
-  progress, achievements, identity);
+- `GET /api/profile`: the pass, stats, tickets, settings, sign-in methods and when the next reminder
+  email goes (learner, catalog, progress, achievements, notifications, identity);
 
 with calls in parallel rounds, each part limited to 20 s. A part whose service fails is `null` and named
 in `missing`, so the page shows the rest; only a refused token fails the whole answer. The app reads
@@ -185,6 +185,19 @@ awarded in the same transaction, once (key: user and ticket), with
 /api/achievements/me/tickets` lists them all. New ones reach the app through `/api/shell`, which shows
 each once as a toast and marks it seen (`POST /api/achievements/me/tickets/seen`).
 
+**Reminders** come from the notifications service. It follows `learner.settings-changed` (reminder
+on or off, time, time zone, language), `progress.daily-xp-changed` (a day with XP needs no reminder) and
+`identity.user-registered` / `account-deleted`. Nothing runs at reminder time, because Render may be
+asleep then. Instead, while the service is awake, it schedules the emails for the next 3 days with the
+provider: Brevo's `scheduledAt`, with the delivery id as `batchId`. When the plan changes, it cancels
+the old emails (`DELETE /v3/smtp/email/{batchId}`). Handlers only mark a learner's schedule as changed.
+A background loop then reconciles it within about 5 s, and tops every schedule up once an hour while
+awake. A local time that DST skips moves forward; a time that happens twice goes at its first
+occurrence. The address is read from identity (`GET /internal/users/{id}/contact`) when an email is
+scheduled; notifications never stores it. Locally the emails go to Mailpit, held in memory until
+their time. `GET /api/notifications/me/reminders` lists what is scheduled. If notifications is asleep
+for more than 3 days, the reminders run out until someone opens the app.
+
 **Sign-in methods** are managed in identity under `/api/auth/methods/**`: rename or remove a passkey,
 change, set or remove the password. Removing the last way in is refused (`last-method`). Access tokens
 carry `auth_time`, the last password or passkey sign-in, which a refresh keeps. Removing a method,
@@ -192,8 +205,9 @@ setting a first password and deleting the account need a sign-in in the last 5 m
 (`reauth-required`); the app then asks the user to confirm it's them and retries.
 
 **Deleting the account** (`DELETE /api/auth/account`) removes the identity user, their tokens and
-authorizations, and publishes `identity.account-deleted`. Learner, progress, practice, review and
-achievements delete every row about the user when it arrives. `ProfileFlowTests` checks that no table
+authorizations, and publishes `identity.account-deleted`. Learner, progress, practice, review,
+achievements and notifications delete every row about the user when it arrives; notifications also
+cancels the emails it scheduled. `ProfileFlowTests` checks that no table
 in any service database still mentions the user.
 
 ## Environments and deployment
@@ -209,21 +223,22 @@ environment variables, and whoever starts the process sets them:
   `appsettings*.json` or the repo.
 
 Hosting: frontend and services on Render (free web services, Docker), Postgres on Neon (project
-`glossodos`, databases `identity`, `gateway`, `catalog`, `learner`, `achievements`, `progress`, `practice` and
-`review`, direct endpoint, not the pooler:
-migrations take session advisory locks), NATS JetStream on Synadia Cloud, password reset emails through
-Brevo. Each image builds from `backend/`: `docker build -f dotnet/Learner/Dockerfile backend` (also
+`glossodos`, databases `identity`, `gateway`, `catalog`, `learner`, `achievements`, `notifications`,
+`progress`, `practice` and `review`, direct endpoint, not the pooler:
+migrations take session advisory locks), NATS JetStream on Synadia Cloud, password reset and reminder
+emails through Brevo. Each image builds from `backend/`: `docker build -f dotnet/Learner/Dockerfile backend` (also
 `dotnet/Identity/Dockerfile`, `dotnet/Gateway/Dockerfile`, `dotnet/Catalog/Dockerfile`,
-`dotnet/Achievements/Dockerfile`, and `rust/Dockerfile`
+`dotnet/Achievements/Dockerfile`, `dotnet/Notifications/Dockerfile`, and `rust/Dockerfile`
 with `--build-arg BIN=progress`, `BIN=practice` or `BIN=review`).
 
 | Service | Environment variables |
 |---|---|
 | web (`frontend/`) | `NG_ALLOWED_HOSTS=<web host>`, `GATEWAY_URL=https://<gateway host>` (SSR proxies `/api`) |
 | identity | `ConnectionStrings__identitydb` (as for learner, `Database=identity`), `Database__MigrateOnStartup=true`, `ConnectionStrings__nats`, `NATS_CREDS_FILE`, `Identity__Issuer=https://<identity host>`, `Identity__PublicOrigin=https://<web host>`, `Identity__GatewayClientSecret` (secret), `Internal__Secret` (secret, same value as catalog's; notifications reads contact details through it), `Identity__SigningKeyFile=/etc/secrets/signing.pem`, `Identity__EncryptionKeyFile=/etc/secrets/encryption.pem`, `Email__Provider=brevo`, `Email__Brevo__ApiKey` (secret), `Email__From` (a verified Brevo sender), `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true` (otherwise the discovery document behind Render's TLS proxy points at `http://…/jwks`, which the .NET services refuse) |
-| gateway | `services__identity__https__0`, `services__catalog__https__0`, `services__learner__https__0`, `services__progress__https__0`, `services__practice__https__0`, `services__review__https__0`, `services__achievements__https__0` (`https://<host>` each; `POST /api/wake` wakes every service listed), `ConnectionStrings__gatewaydb` (`Database=gateway`), `Database__MigrateOnStartup=true`, `Auth__GatewayClientSecret` (same value as identity's) |
+| gateway | `services__identity__https__0`, `services__catalog__https__0`, `services__learner__https__0`, `services__progress__https__0`, `services__practice__https__0`, `services__review__https__0`, `services__achievements__https__0`, `services__notifications__https__0` (`https://<host>` each; `POST /api/wake` wakes every service listed), `ConnectionStrings__gatewaydb` (`Database=gateway`), `Database__MigrateOnStartup=true`, `Auth__GatewayClientSecret` (same value as identity's) |
 | learner | `ConnectionStrings__learnerdb=Host=<neon host>;Database=learner;Username=…;Password=…;SSL Mode=Require;GSS Encryption Mode=Disable`, `Database__MigrateOnStartup=true`, `ConnectionStrings__nats=tls://connect.ngs.global`, `NATS_CREDS_FILE=/etc/secrets/nats.creds`, `Auth__Issuer=https://<identity host>`, `services__catalog__https__0=https://<catalog host>`, `Internal__Secret` (secret, same value as catalog's) |
 | achievements | `ConnectionStrings__achievementsdb` (as for learner, `Database=achievements`), `Database__MigrateOnStartup=true`, `ConnectionStrings__nats`, `NATS_CREDS_FILE` and `Auth__Issuer` as for learner |
+| notifications | `ConnectionStrings__notificationsdb` (as for learner, `Database=notifications`), `Database__MigrateOnStartup=true`, `ConnectionStrings__nats`, `NATS_CREDS_FILE` and `Auth__Issuer` as for learner, `services__identity__https__0=https://<identity host>`, `Internal__Secret` (secret, same value as identity's), `Email__Provider=brevo`, `Email__Brevo__ApiKey` (secret), `Email__From` as for identity, `Reminders__AppOrigin=https://<web host>` (links in the emails) |
 | catalog | `ConnectionStrings__catalogdb` (as for learner, `Database=catalog`), `Database__MigrateOnStartup=true`, `Catalog__SeedOnStartup=true` (loads the course JSON on every start; idempotent), `Auth__Issuer` as for learner, `Internal__Secret` (secret) |
 | progress | `DATABASE_URL=postgresql://…@<neon host>/progress?sslmode=require` (migrates on startup), `ConnectionStrings__nats`, `NATS_CREDS_FILE` as for learner, `Auth__Issuer` as for learner |
 | practice | `DATABASE_URL=postgresql://…@<neon host>/practice?sslmode=require` (migrates on startup), `ConnectionStrings__nats`, `NATS_CREDS_FILE` and `Auth__Issuer` as for learner, `services__catalog__https__0=https://<catalog host>`, `services__learner__https__0=https://<learner host>`, `Internal__Secret` (secret, same value as catalog's and learner's) |
@@ -231,20 +246,20 @@ with `--build-arg BIN=progress`, `BIN=practice` or `BIN=review`).
 
 `NATS_CREDS_FILE` points at the Synadia `.creds` file, added as a Render secret file named `nats.creds`.
 The signing and encryption keys are RSA private keys in PEM (`openssl genpkey -algorithm RSA -pkeyopt
-rsa_keygen_bits:2048`), added to identity as secret files. Learner, catalog, achievements, progress, practice and review refuse to start
-without `Auth__Issuer`, and identity, learner, catalog, practice and review without `Internal__Secret` (`openssl rand -base64 32`). Brevo only accepts API calls from authorized IPs unless that check is deactivated for API
+rsa_keygen_bits:2048`), added to identity as secret files. Learner, catalog, achievements, notifications, progress, practice and review refuse to start
+without `Auth__Issuer`, and identity, learner, catalog, notifications, practice and review without `Internal__Secret` (`openssl rand -base64 32`). Brevo only accepts API calls from authorized IPs unless that check is deactivated for API
 keys (Settings → Security → Authorized IPs); Render's outbound addresses are shared, so deactivate it.
 
 Telemetry (traces, metrics, logs) goes to Grafana Cloud over OTLP/HTTP. Without these variables a service only logs
-to the console. Set them on identity, catalog, learner, achievements, progress, practice, review and
-gateway:
+to the console. Set them on identity, catalog, learner, achievements, notifications, progress,
+practice, review and gateway:
 
 | Variable | Value |
 |---|---|
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | The stack's OTLP endpoint, e.g. `https://otlp-gateway-prod-<region>.grafana.net/otlp` |
 | `OTEL_EXPORTER_OTLP_PROTOCOL` | `http/protobuf` (Grafana Cloud doesn't take gRPC; locally Aspire uses gRPC) |
 | `OTEL_EXPORTER_OTLP_HEADERS` | `Authorization=Basic%20<base64 of instanceId:token>` (secret) |
-| `OTEL_SERVICE_NAME` | `identity`, `catalog`, `learner`, `achievements`, `progress`, `practice`, `review` or `gateway` |
+| `OTEL_SERVICE_NAME` | `identity`, `catalog`, `learner`, `achievements`, `notifications`, `progress`, `practice`, `review` or `gateway` |
 | `OTEL_RESOURCE_ATTRIBUTES` | `deployment.environment.name=production` |
 
 `service.version` is set from `RENDER_GIT_COMMIT`, which Render provides.
@@ -275,11 +290,12 @@ What each part keeps about a user, and how deleting the account removes it:
 | progress | XP ledger, daily activity, streaks, skill scores, time per course, timezone | all rows, on the event |
 | review | flashcards, review history, daily counters, preferences | all rows, on the event |
 | achievements | tickets earned, rule counters | all rows, on the event |
+| notifications | reminder schedule (on or off, time, time zone, language, last active day) and scheduled deliveries; no email address | all rows, and the scheduled emails cancelled, on the event |
 | gateway, catalog | nothing per user (the session is an encrypted cookie in the browser) | — |
 | outboxes | event payloads, which can name the user | sent rows deleted after 7 days |
 | inboxes | event ids only | kept for de-duplication |
 | `GLOSSODOS_DLQ` stream | copies of events no consumer could handle | expire after 30 days |
-| Brevo | email address and the emails sent (password reset) | by Brevo's retention |
+| Brevo | email address and the emails sent (password reset, reminders) | by Brevo's retention |
 | Grafana Cloud | traces and logs, keyed by user id | by Grafana's retention |
 
 `ProfileFlowTests.DeletingTheAccountLeavesNoRowsInAnyService` checks the service databases.

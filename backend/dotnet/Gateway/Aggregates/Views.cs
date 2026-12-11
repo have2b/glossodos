@@ -29,7 +29,10 @@ public sealed record ProfileTickets(IReadOnlyList<TicketItem> Items, int Earned,
 
 public sealed record SignInMethodsView(bool Password, IReadOnlyList<IdentityPasskey> Passkeys);
 
-/// <summary>The Profile page: the pass, stats, tickets, settings and sign-in methods.</summary>
+/// <summary>
+/// The Profile page: the pass, stats, tickets, settings and sign-in methods. <see cref="NextReminder"/> is
+/// when the next reminder email is scheduled to go; null when none is, or notifications didn't answer.
+/// </summary>
 public sealed record ProfileView(
     string Name,
     string? Email,
@@ -40,6 +43,7 @@ public sealed record ProfileView(
     ProfileTickets? Tickets,
     LearnerSettings? Settings,
     SignInMethodsView? SignInMethods,
+    DateTimeOffset? NextReminder,
     IReadOnlyList<string> Missing);
 
 // GET /api/home
@@ -239,6 +243,7 @@ public static class Compose
         AchievementsTickets? tickets,
         LearnerSettings? settings,
         IdentityMethods? methods,
+        NotificationsReminders? reminders,
         IReadOnlyList<string> missing)
     {
         // Enrollments are most recently active first; a course catalog doesn't know about is left out.
@@ -259,6 +264,7 @@ public static class Compose
                 : new ProfileTickets([.. tickets.Tickets.Select(t => new TicketItem(t.Code, t.Icon, t.EarnedAt))], tickets.Earned, tickets.Total),
             settings,
             methods is null ? null : new SignInMethodsView(methods.Password, methods.Passkeys),
+            reminders is { Enabled: true, Next: [var next, ..] } ? next.SendAt : null,
             missing);
     }
 

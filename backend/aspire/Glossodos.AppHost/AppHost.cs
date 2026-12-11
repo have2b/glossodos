@@ -12,6 +12,7 @@ var catalogDb = pg.AddDatabase("catalogdb", databaseName: "catalog");
 var practiceDb = pg.AddDatabase("practicedb", databaseName: "practice");
 var reviewDb = pg.AddDatabase("reviewdb", databaseName: "review");
 var achievementsDb = pg.AddDatabase("achievementsdb", databaseName: "achievements");
+var notificationsDb = pg.AddDatabase("notificationsdb", databaseName: "notifications");
 
 // Catches every email identity sends (password reset); open its UI from the dashboard.
 var mailpit = builder.AddContainer("mailpit", "axllent/mailpit", "v1.34")
@@ -123,6 +124,22 @@ var achievements = builder.AddDotnetProject("achievements", "../../dotnet/Achiev
     .WithEnvironment("Auth__Issuer", issuer).WaitFor(identity)
     .WithHttpHealthCheck("/health");
 
+// Daily reminder emails, scheduled ahead with the email provider (Mailpit here, after an in-memory wait).
+// Reads the address from identity's /internal endpoints when it schedules one.
+var notifications = builder.AddDotnetProject("notifications", "../../dotnet/Notifications")
+    .WithReference(notificationsDb).WaitFor(notificationsDb)
+    .WithReference(nats).WaitFor(nats)
+    .WithReference(identity).WaitFor(identity)
+    .WaitFor(mailpit)
+    .WithEnvironment("Auth__Issuer", issuer)
+    .WithEnvironment("Internal__Secret", internalSecret)
+    .WithEnvironment("Email__Provider", "smtp")
+    .WithEnvironment("Email__From", "no-reply@glossodos.local")
+    .WithEnvironment("Email__Smtp__Host", mailpit.GetEndpoint("smtp").Property(EndpointProperty.Host))
+    .WithEnvironment("Email__Smtp__Port", mailpit.GetEndpoint("smtp").Property(EndpointProperty.Port))
+    .WithEnvironment("Reminders__AppOrigin", PublicOrigin)
+    .WithHttpHealthCheck("/health");
+
 var gateway = builder.AddDotnetProject("gateway", "../../dotnet/Gateway")
     .WithReference(gatewayDb).WaitFor(gatewayDb)
     .WithReference(identity).WaitFor(identity)
@@ -130,6 +147,7 @@ var gateway = builder.AddDotnetProject("gateway", "../../dotnet/Gateway")
     .WithReference(catalog).WaitFor(catalog)
     .WithReference(learner).WaitFor(learner)
     .WithReference(achievements).WaitFor(achievements)
+    .WithReference(notifications).WaitFor(notifications)
     // Executables can't be referenced directly; referencing the endpoint injects services__progress__http__0.
     .WithReference(progress.GetEndpoint("http")).WaitFor(progress)
     .WithReference(practice.GetEndpoint("http")).WaitFor(practice)

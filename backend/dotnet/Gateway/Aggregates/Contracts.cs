@@ -89,6 +89,11 @@ public sealed record AchievementsTicket(string Code, string Icon, int Threshold,
 /// <summary>Achievements' <c>GET /me/tickets</c>: all of them, earned or not.</summary>
 public sealed record AchievementsTickets(IReadOnlyList<AchievementsTicket> Tickets, int Earned, int Total);
 
+/// <summary>Notifications' <c>GET /me/reminders</c>: the reminder emails scheduled ahead, soonest first.</summary>
+public sealed record NotificationsReminders(bool Enabled, IReadOnlyList<NotificationsReminder> Next);
+
+public sealed record NotificationsReminder(DateOnly Date, DateTimeOffset SendAt);
+
 /// <summary>Identity's <c>GET /me</c>.</summary>
 public sealed record IdentityMe(Guid Id, string Name, string Email, string UiLanguage, string NativeLanguage);
 

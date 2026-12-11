@@ -232,6 +232,7 @@ public static class AggregateEndpoints
         LearnerApi learner,
         ProgressApi progress,
         AchievementsApi achievements,
+        NotificationsApi notifications,
         IdentityApi identity,
         CancellationToken ct)
     {
@@ -244,7 +245,8 @@ public static class AggregateEndpoints
         var ticketsTask = achievements.GetAsync<AchievementsTickets>(http, "me/tickets", ct);
         var identityTask = identity.GetAsync<IdentityMe>(http, "me", ct);
         var methodsTask = identity.GetAsync<IdentityMethods>(http, "methods", ct);
-        await Task.WhenAll(meTask, enrollmentsTask, settingsTask, coursesTask, summaryTask, ticketsTask, identityTask, methodsTask);
+        var remindersTask = notifications.GetAsync<NotificationsReminders>(http, "me/reminders", ct);
+        await Task.WhenAll(meTask, enrollmentsTask, settingsTask, coursesTask, summaryTask, ticketsTask, identityTask, methodsTask, remindersTask);
 
         var parts = new Parts();
         var me = parts.Take(await meTask, "learner");
@@ -255,6 +257,7 @@ public static class AggregateEndpoints
         var tickets = parts.Take(await ticketsTask, "achievements");
         var identityMe = parts.Take(await identityTask, "identity");
         var methods = parts.Take(await methodsTask, "identity");
+        var reminders = parts.Take(await remindersTask, "notifications");
 
         // Round 2: interchanges passed, from each line's states.
         IReadOnlyList<LearnerStates?>? states = null;
@@ -267,6 +270,6 @@ public static class AggregateEndpoints
         return parts.Unauthorized
             ? Results.Unauthorized()
             : Results.Ok(Compose.Profile(
-                http.User.Identity?.Name, me, identityMe, enrollments, courses, states, summary, tickets, settings, methods, parts.Missing));
+                http.User.Identity?.Name, me, identityMe, enrollments, courses, states, summary, tickets, settings, methods, reminders, parts.Missing));
     }
 }

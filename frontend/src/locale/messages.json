@@ -282,6 +282,7 @@
     "settings.listening.hint": " Turn off when you can't play sound, e.g. on a train. ",
     "settings.reminder": "Daily reminder",
     "settings.reminder.hint": " An email at this time on days you haven't practised yet. ",
+    "settings.reminder.next": "Next email: {$INTERPOLATION}",
     "settings.reminder.time": "Reminder time",
     "settings.group.app": "App",
     "profile.settings.theme.hint": " Follow your device, or keep Glossodos light or dark. ",

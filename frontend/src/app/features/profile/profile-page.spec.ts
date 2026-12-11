@@ -88,6 +88,21 @@ describe('ProfilePage', () => {
     expect(tickets[7].textContent).toContain('Reach the end of a line.');
   });
 
+  it('shows when the next reminder goes until its time is changed', async () => {
+    await open();
+    expect(text()).toContain('Next email: Fri, Dec 11, 19:30');
+
+    const time = el().querySelector<HTMLInputElement>('input[type=time]')!;
+    time.value = '07:00';
+    time.dispatchEvent(new Event('change'));
+    await settle();
+    const patch = backend.expectOne({ method: 'PATCH', url: '/api/learner/me/settings' });
+    expect(patch.request.body).toEqual({ reminderTime: '07:00' });
+    patch.flush({ ...PROFILE_FIXTURE.settings, reminderTime: '07:00' });
+    await settle();
+    expect(text()).not.toContain('Next email');
+  });
+
   it('saves a setting as soon as it changes', async () => {
     await open();
 

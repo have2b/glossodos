@@ -282,6 +282,7 @@
     "settings.listening.hint": " Tắt khi bạn không thể bật âm thanh, ví dụ trên tàu. ",
     "settings.reminder": "Nhắc nhở hằng ngày",
     "settings.reminder.hint": " Một email vào giờ này vào những ngày bạn chưa luyện tập. ",
+    "settings.reminder.next": "Email tiếp theo: {$INTERPOLATION}",
     "settings.reminder.time": "Giờ nhắc nhở",
     "settings.group.app": "Ứng dụng",
     "profile.settings.theme.hint": "Theo thiết bị, hoặc luôn giữ Glossodos sáng hay tối.",

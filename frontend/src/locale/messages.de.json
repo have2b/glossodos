@@ -282,6 +282,7 @@
     "settings.listening.hint": " Schalte sie aus, wenn du keinen Ton abspielen kannst, z. B. im Zug. ",
     "settings.reminder": "Tägliche Erinnerung",
     "settings.reminder.hint": " Eine E-Mail zu dieser Zeit an Tagen, an denen du noch nicht geübt hast. ",
+    "settings.reminder.next": "Nächste E-Mail: {$INTERPOLATION}",
     "settings.reminder.time": "Uhrzeit der Erinnerung",
     "settings.group.app": "App",
     "profile.settings.theme.hint": "Folge deinem Gerät oder lass Glossodos immer hell oder dunkel.",
