@@ -5,8 +5,8 @@ import { TitleStrategy, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from '../../app.routes';
 import { PageTitleStrategy } from '../../core/title/page-title.strategy';
-import { REVIEW_SUMMARY_FIXTURE } from '../../features/review/data/review.fixtures';
-import { initials } from './shell-data.service';
+import { SHELL_FIXTURE } from './shell-data.fixtures';
+import { type ShellData, initials } from './shell-data.service';
 import { provideFakeAuth } from '../../core/auth/testing';
 
 describe('AppShell', () => {
@@ -74,24 +74,55 @@ describe('AppShell', () => {
     expect(el.querySelector('app-top-bar header')?.textContent).toContain('Progress');
   });
 
-  it('shows the signed-in user, the review badge and the fixture data', async () => {
+  it('shows the signed-in user, the review badge, the streak and the next level', async () => {
     await open('/home');
-    // The badge comes from the review service: 18 due + 6 new.
-    TestBed.inject(HttpTestingController)
-      .match((r) => r.url === '/api/review/summary')
-      .forEach((r) => r.flush(REVIEW_SUMMARY_FIXTURE));
-    harness.detectChanges();
+    flushShell(SHELL_FIXTURE);
     const side = el.querySelector('app-side-nav')!.textContent!;
     const top = el.querySelector('app-top-bar')!.textContent!;
 
     expect(el.querySelector('app-side-nav a[href="/review"]')?.textContent).toContain('24');
     expect(side).toContain('Long Vu Thanh');
     expect(side).toContain('A2 in 16 stops');
-    expect(side).toContain('Deutsch · Linie A1');
+    expect(side).toContain('Deutsch · A1');
     expect(side).toContain('12-day streak');
     expect(top).toContain('12-day streak');
     expect(el.querySelector('app-top-bar a[href="/profile"]')?.textContent?.trim()).toBe('LT');
   });
+
+  it('keeps the last counts of a service that did not answer, and drops what is gone', async () => {
+    await open('/home');
+    flushShell(SHELL_FIXTURE);
+    await open('/review');
+    flushShell({
+      ...SHELL_FIXTURE,
+      streakDays: null,
+      reviewDue: 3,
+      nextLevel: null,
+      missing: ['progress'],
+    });
+    const side = el.querySelector('app-side-nav')!.textContent!;
+
+    expect(side).toContain('12-day streak');
+    expect(el.querySelector('app-side-nav a[href="/review"]')?.textContent).toContain('3');
+    expect(side).not.toContain('Next level ticket');
+  });
+
+  it('shows zeros and no ticket before the shell has loaded', async () => {
+    await open('/home');
+    const side = el.querySelector('app-side-nav')!.textContent!;
+
+    expect(side).toContain('Long Vu Thanh');
+    expect(side).toContain('0-day streak');
+    expect(side).not.toContain('Next level ticket');
+  });
+
+  /** Answers the pending `GET /api/shell` calls. */
+  function flushShell(shell: ShellData) {
+    TestBed.inject(HttpTestingController)
+      .match((r) => r.url === '/api/shell')
+      .forEach((r) => r.flush(shell));
+    harness.detectChanges();
+  }
 });
 
 describe('initials', () => {

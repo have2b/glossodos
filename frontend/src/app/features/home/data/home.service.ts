@@ -1,12 +1,18 @@
-import { Injectable } from '@angular/core';
-import { Observable, of } from 'rxjs';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable } from 'rxjs';
+import { API_BASE_URL } from '../../../core/api/api-base-url';
 import type { HomeData } from '../../../core/api/models';
-import { HOME_FIXTURE } from './home.fixtures';
+import { browserTimeZone } from '../../../core/time/time-zone';
 
-/** Data for the Home page. Returns fixtures until phase 5 (`GET /api/home`). */
+/** The Home page in one call: the gateway's `GET /api/home` aggregate. */
 @Injectable({ providedIn: 'root' })
 export class HomeService {
+  private readonly http = inject(HttpClient);
+  private readonly base = inject(API_BASE_URL);
+
   home(): Observable<HomeData> {
-    return of(HOME_FIXTURE);
+    const params = new HttpParams().set('timezone', browserTimeZone());
+    return this.http.get<HomeData>(`${this.base}/home`, { params });
   }
 }

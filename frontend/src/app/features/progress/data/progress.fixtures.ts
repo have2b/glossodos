@@ -43,10 +43,11 @@ export const PROGRESS_FIXTURE: ProgressData = {
     })),
   },
   levels: [
-    { course: DE_A1, level: 'A1', percentToNext: 60 },
-    { course: EN_B1, level: 'B1', percentToNext: 18 },
+    { course: DE_A1, level: 'A1', nextLevel: 'A2', percentToNext: 60 },
+    { course: EN_B1, level: 'B1', nextLevel: 'B2', percentToNext: 18 },
   ],
   heatmap: { weeks: 26, levels: sampleHeatmap(26), activeDays: 142 },
   skills: { course: DE_A1, scores: { listening: 72, reading: 81, speaking: 46, writing: 58 } },
-  insight: { kind: 'slowestSkill', skill: 'speaking', upcomingStations: 2 },
+  insight: { kind: 'slowestSkill', skill: 'speaking' },
+  missing: [],
 };

@@ -1,30 +1,46 @@
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
-import { filter } from 'rxjs';
+import { Subscription, filter } from 'rxjs';
+import { API_BASE_URL } from '../../core/api/api-base-url';
 import type { ShellData } from '../../core/api/models';
 import { AuthService } from '../../core/auth/auth.service';
-import { ReviewService } from '../../features/review/data/review.service';
-import { SHELL_FIXTURE } from './shell-data.fixtures';
+import { browserTimeZone } from '../../core/time/time-zone';
 
 export type { ShellData };
 
+/** What the shell draws: counts default to 0, the next-level ticket is hidden until known. */
+export interface Shell {
+  name: string;
+  streakDays: number;
+  reviewDue: number;
+  nextLevel: ShellData['nextLevel'];
+}
+
 /**
- * What the shell shows about the learner. The name comes from the session and the review badge
- * from the review service (read on every navigation, not on a timer); streak and next level are
- * fixtures until phase 5 makes them live.
+ * What the shell shows about the learner, from the gateway's `GET /api/shell`. Read on every
+ * navigation and after a lesson or a review (`refresh()`), never on a timer: a timer would keep
+ * the free-tier backend awake.
  */
 @Injectable({ providedIn: 'root' })
 export class ShellDataService {
   private readonly auth = inject(AuthService);
-  private readonly review = inject(ReviewService);
-  private readonly reviewDue = signal<number | null>(null);
+  private readonly http = inject(HttpClient);
+  private readonly base = inject(API_BASE_URL);
+  private readonly remote = signal<ShellData | null>(null);
+  private request?: Subscription;
 
-  readonly data = computed<ShellData>(() => ({
-    ...SHELL_FIXTURE,
-    name: this.auth.user()?.name ?? '',
-    reviewDue: this.reviewDue() ?? 0,
-  }));
+  readonly data = computed<Shell>(() => {
+    const remote = this.remote();
+    return {
+      // The session's name shows at once; learner's (which can change in Profile) once loaded.
+      name: remote?.name || this.auth.user()?.name || '',
+      streakDays: remote?.streakDays ?? 0,
+      reviewDue: remote?.reviewDue ?? 0,
+      nextLevel: remote?.nextLevel ?? null,
+    };
+  });
 
   /** "Long Vu Thanh" → "LT": first letters of the first and last name. */
   readonly initials = computed(() => initials(this.data().name));
@@ -41,9 +57,22 @@ export class ShellDataService {
   /** Reads the counts again, e.g. after a review session or a lesson. */
   refresh(): void {
     if (this.auth.status() !== 'signed-in') return;
-    this.review.summary().subscribe({
-      next: (s) => this.reviewDue.set(s.dueReview + s.dueNew),
-      // Keep the last count; the badge is a hint, not worth an error.
+    // The latest call wins: an older answer could miss what just happened.
+    this.request?.unsubscribe();
+    const params = new HttpParams().set('timezone', browserTimeZone());
+    this.request = this.http.get<ShellData>(`${this.base}/shell`, { params }).subscribe({
+      next: (shell) => {
+        // A part whose service didn't answer keeps its last value rather than dropping to 0.
+        const last = this.remote();
+        const down = (...services: string[]) => services.some((s) => shell.missing.includes(s));
+        this.remote.set({
+          ...shell,
+          streakDays: down('progress') ? (last?.streakDays ?? null) : shell.streakDays,
+          reviewDue: down('review') ? (last?.reviewDue ?? null) : shell.reviewDue,
+          nextLevel: down('learner', 'catalog') ? (last?.nextLevel ?? null) : shell.nextLevel,
+        });
+      },
+      // Keep the last values; the shell's counts are hints, not worth an error.
       error: () => undefined,
     });
   }

@@ -49,7 +49,6 @@ export const HOME_FIXTURE: HomeData = {
   wordOfDay: {
     id: 'de-haltestelle',
     course: DE_A1,
-    zone: 2,
     article: 'die',
     word: 'Haltestelle',
     ipa: '[ˈhaltəˌʃtɛlə]',
@@ -60,6 +59,7 @@ export const HOME_FIXTURE: HomeData = {
       { kind: 'plural', value: 'die Haltestellen' },
       { kind: 'builtFrom', value: 'halten (to stop) + die Stelle (place)' },
     ],
+    audioUrl: null,
     inDeck: false,
   },
   lines: {
@@ -78,4 +78,5 @@ export const HOME_FIXTURE: HomeData = {
     { date: '2026-12-05', xp: 0 },
     { date: '2026-12-06', xp: 0 },
   ],
+  missing: [],
 };

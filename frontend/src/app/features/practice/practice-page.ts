@@ -13,6 +13,7 @@ import { LucideTriangleAlert } from '@lucide/angular';
 import { map } from 'rxjs';
 import { AudioService } from '../../core/audio/audio.service';
 import { PageTitleStrategy } from '../../core/title/page-title.strategy';
+import { ShellDataService } from '../../layout/app-shell/shell-data.service';
 import { Button } from '../../shared/ui/button/button';
 import { ChoiceOptions } from './components/choice-options';
 import { FeedbackBanner } from './components/feedback-banner';
@@ -247,6 +248,7 @@ export class PracticePage {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly audio = inject(AudioService);
+  private readonly shell = inject(ShellDataService);
   protected readonly store = inject(PracticeStore);
 
   protected readonly title = inject(PageTitleStrategy).pageTitle;
@@ -282,6 +284,12 @@ export class PracticePage {
       if (this.store.problem() === 'no-line') {
         untracked(() => void this.router.navigate(['/lines'], { replaceUrl: true }));
       }
+    });
+
+    // Streak, review badge and next-level stops move with a finished lesson. Progress and review
+    // learn of it through events, so the next navigation reads the shell again as well.
+    effect(() => {
+      if (this.finished()) untracked(() => this.shell.refresh());
     });
 
     // A listening question plays as it opens.

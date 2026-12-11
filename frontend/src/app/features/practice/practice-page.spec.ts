@@ -11,6 +11,7 @@ import {
   PRACTICE_SESSION_FIXTURE,
   wrongResult,
 } from './data/practice.fixtures';
+import { ShellDataService } from '../../layout/app-shell/shell-data.service';
 import { PracticePage } from './practice-page';
 
 const id = PRACTICE_SESSION_FIXTURE.id;
@@ -19,8 +20,10 @@ const sessions = '/api/practice/sessions';
 describe('PracticePage', () => {
   let backend: HttpTestingController;
   let harness: RouterTestingHarness;
+  let shell: { refresh: ReturnType<typeof vi.fn> };
 
   beforeEach(async () => {
+    shell = { refresh: vi.fn() };
     // happy-dom has no modal dialogs.
     HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
       this.open = true;
@@ -37,6 +40,7 @@ describe('PracticePage', () => {
         provideFakeAuth(),
         provideHttpClient(withInterceptors([apiInterceptor])),
         provideHttpClientTesting(),
+        { provide: ShellDataService, useValue: shell },
       ],
     });
     backend = TestBed.inject(HttpTestingController);
@@ -177,9 +181,12 @@ describe('PracticePage', () => {
     key('Enter');
     backend.expectOne(`${sessions}/${id}/items/4/answer`).flush(PRACTICE_KEYS_FIXTURE[4].result);
     await settle();
+    expect(shell.refresh).not.toHaveBeenCalled();
     key('Enter');
     backend.expectOne(`${sessions}/${id}/finish`).flush(PRACTICE_RESULT_FIXTURE);
     await settle();
+    // The shell's streak and badges follow the lesson.
+    expect(shell.refresh).toHaveBeenCalledOnce();
 
     const result = el().querySelector('app-result-screen')!;
     expect(result.textContent).toContain('Station reached');

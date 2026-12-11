@@ -34,20 +34,21 @@
   </nav>
 
   <div class="mt-auto flex flex-col gap-3">
-    <div class="bg-card shadow-card hidden rounded-lg p-3 text-xs lg:block">
-      <span class="label" i18n="@@shell.nextLevel">Next level ticket</span>
-      @let next = data().nextLevel;
-      <!-- One plural message (not text + plural) so it keeps a single, stable i18n ID. -->
-      <b
-        class="text-rail-ink mt-1.5 mb-0.5 block text-sm font-semibold"
-        i18n="@@shell.nextLevel.value"
-        >{next.stops, plural,
-          =1 {{{ next.level }} in 1 stop}
-          other {{{ next.level }} in {{ next.stops }} stops}
-        }</b
-      >
-      <span class="meta">{{ next.course }}</span>
-    </div>
+    @if (data().nextLevel; as next) {
+      <div class="bg-card shadow-card hidden rounded-lg p-3 text-xs lg:block">
+        <span class="label" i18n="@@shell.nextLevel">Next level ticket</span>
+        <!-- One plural message (not text + plural) so it keeps a single, stable i18n ID. -->
+        <b
+          class="text-rail-ink mt-1.5 mb-0.5 block text-sm font-semibold"
+          i18n="@@shell.nextLevel.value"
+          >{next.stops, plural,
+            =1 {{{ next.level }} in 1 stop}
+            other {{{ next.level }} in {{ next.stops }} stops}
+          }</b
+        >
+        <span class="meta">{{ next.course.name }} · {{ next.course.level }}</span>
+      </div>
+    }
 
     <div class="lg:border-rail-line lg:border-t lg:pt-3">
       <a
