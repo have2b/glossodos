@@ -176,6 +176,51 @@ namespace Learner.Data.Migrations
                     b.ToTable("learners", (string)null);
                 });
 
+            modelBuilder.Entity("Learner.Data.LearnerSettings", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<int>("DailyGoalXp")
+                        .HasColumnType("integer")
+                        .HasColumnName("daily_goal_xp");
+
+                    b.Property<bool>("ListeningExercises")
+                        .HasColumnType("boolean")
+                        .HasColumnName("listening_exercises");
+
+                    b.Property<int>("NewCardsPerDay")
+                        .HasColumnType("integer")
+                        .HasColumnName("new_cards_per_day");
+
+                    b.Property<bool>("ReminderEnabled")
+                        .HasColumnType("boolean")
+                        .HasColumnName("reminder_enabled");
+
+                    b.Property<TimeOnly>("ReminderTime")
+                        .HasColumnType("time without time zone")
+                        .HasColumnName("reminder_time");
+
+                    b.Property<bool>("ShowIpa")
+                        .HasColumnType("boolean")
+                        .HasColumnName("show_ipa");
+
+                    b.Property<bool>("SoundEffects")
+                        .HasColumnType("boolean")
+                        .HasColumnName("sound_effects");
+
+                    b.Property<string>("Timezone")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("timezone");
+
+                    b.HasKey("UserId");
+
+                    b.ToTable("settings", (string)null);
+                });
+
             modelBuilder.Entity("Learner.Data.PassNumberCounter", b =>
                 {
                     b.Property<int>("Year")

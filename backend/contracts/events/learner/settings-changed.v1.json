@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://glossodos/contracts/events/learner/settings-changed.v1.json",
+  "title": "learner.settings-changed v1",
+  "description": "A learner changed settings on the Profile page. Only the changed fields are set; the others are null or absent. Review keeps newCardsPerDay and timezone, progress dailyGoalXp and timezone, practice listeningExercises, notifications the reminder fields and timezone. Subject: glossodos.learner.settings-changed.v1. This schema describes the envelope's `data`.",
+  "type": "object",
+  "required": ["userId"],
+  "additionalProperties": false,
+  "properties": {
+    "userId": { "type": "string", "format": "uuid" },
+    "dailyGoalXp": { "type": ["integer", "null"], "enum": [10, 30, 50, 80, null] },
+    "reminderEnabled": { "type": ["boolean", "null"] },
+    "reminderTime": { "type": ["string", "null"], "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$" },
+    "timezone": { "type": ["string", "null"], "description": "IANA time zone, e.g. Asia/Ho_Chi_Minh." },
+    "newCardsPerDay": { "type": ["integer", "null"], "enum": [5, 10, 20, null] },
+    "uiLanguage": { "type": ["string", "null"], "enum": ["vi", "en", "de", null] },
+    "soundEffects": { "type": ["boolean", "null"] },
+    "showIpa": { "type": ["boolean", "null"] },
+    "listeningExercises": { "type": ["boolean", "null"] }
+  }
+}

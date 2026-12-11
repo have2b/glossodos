@@ -61,6 +61,38 @@ public sealed class StationProgress
     public int Attempts { get; set; }
 }
 
+/// <summary>
+/// A learner's settings, created on the first change (until then <see cref="LearnerSettings.Defaults"/>).
+/// The interface language lives on <see cref="LearnerProfile.UiLanguage"/>.
+/// </summary>
+public sealed class LearnerSettings
+{
+    public Guid UserId { get; set; }
+
+    /// <summary>XP a day: 10, 30, 50 or 80.</summary>
+    public int DailyGoalXp { get; set; } = 30;
+
+    public bool ReminderEnabled { get; set; }
+
+    /// <summary>Local time of the daily reminder email.</summary>
+    public TimeOnly ReminderTime { get; set; } = new(19, 0);
+
+    /// <summary>IANA time zone, sent by the browser.</summary>
+    public string Timezone { get; set; } = "UTC";
+
+    /// <summary>New review cards a day: 5, 10 or 20.</summary>
+    public int NewCardsPerDay { get; set; } = 10;
+
+    public bool SoundEffects { get; set; } = true;
+
+    public bool ShowIpa { get; set; } = true;
+
+    /// <summary>Off leaves listening (and speaking) exercises out of lessons.</summary>
+    public bool ListeningExercises { get; set; } = true;
+
+    public static LearnerSettings Defaults(Guid userId) => new() { UserId = userId };
+}
+
 /// <summary>Last pass number handed out per year.</summary>
 public sealed class PassNumberCounter
 {
@@ -73,6 +105,7 @@ public sealed class LearnerDbContext(DbContextOptions<LearnerDbContext> options)
     public DbSet<LearnerProfile> Learners => Set<LearnerProfile>();
     public DbSet<Enrollment> Enrollments => Set<Enrollment>();
     public DbSet<StationProgress> StationProgress => Set<StationProgress>();
+    public DbSet<LearnerSettings> Settings => Set<LearnerSettings>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -112,6 +145,21 @@ public sealed class LearnerDbContext(DbContextOptions<LearnerDbContext> options)
             e.Property(x => x.CompletedAt).HasColumnName("completed_at");
             e.Property(x => x.BestScore).HasColumnName("best_score").HasPrecision(4, 3);
             e.Property(x => x.Attempts).HasColumnName("attempts");
+        });
+
+        modelBuilder.Entity<LearnerSettings>(e =>
+        {
+            e.ToTable("settings");
+            e.HasKey(x => x.UserId);
+            e.Property(x => x.UserId).HasColumnName("user_id").ValueGeneratedNever();
+            e.Property(x => x.DailyGoalXp).HasColumnName("daily_goal_xp");
+            e.Property(x => x.ReminderEnabled).HasColumnName("reminder_enabled");
+            e.Property(x => x.ReminderTime).HasColumnName("reminder_time");
+            e.Property(x => x.Timezone).HasColumnName("timezone").HasMaxLength(64);
+            e.Property(x => x.NewCardsPerDay).HasColumnName("new_cards_per_day");
+            e.Property(x => x.SoundEffects).HasColumnName("sound_effects");
+            e.Property(x => x.ShowIpa).HasColumnName("show_ipa");
+            e.Property(x => x.ListeningExercises).HasColumnName("listening_exercises");
         });
 
         modelBuilder.Entity<PassNumberCounter>(e =>

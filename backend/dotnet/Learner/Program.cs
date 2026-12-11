@@ -5,6 +5,7 @@ using Learner.Events;
 using Learner.Events.Identity;
 using Learner.Events.Practice;
 using Learner.Lines;
+using Learner.Settings;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -56,6 +57,7 @@ app.MapGet("/me", async (ClaimsPrincipal user, LearnerDbContext db, Cancellation
     .RequireAuthorization();
 
 app.MapEnrollmentEndpoints();
+app.MapSettingsEndpoints();
 
 // Development-only test endpoint: publishes a learner.ping event through the outbox.
 if (app.Environment.IsDevelopment())
