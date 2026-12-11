@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://glossodos/contracts/events/progress/daily-xp-changed.v1.json",
+  "title": "progress.daily-xp-changed v1",
+  "description": "A learner's XP for one local day changed (a lesson, exam or review earned XP). Achievements uses it for the \"Rush hour\" ticket (100 XP in a day); notifications for \"active today\". Subject: glossodos.progress.daily-xp-changed.v1. This schema describes the envelope's `data`.",
+  "type": "object",
+  "required": ["userId", "date", "xp"],
+  "additionalProperties": false,
+  "properties": {
+    "userId": { "type": "string", "format": "uuid" },
+    "date": { "type": "string", "format": "date", "description": "The learner's local date." },
+    "xp": { "type": "integer", "minimum": 0, "description": "The day's XP so far." }
+  }
+}

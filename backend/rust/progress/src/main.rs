@@ -1,20 +1,30 @@
+//! progress: XP, daily goals, streaks, time, accuracy, the activity heatmap and skill scores.
+//!
+//! Turns `practice.lesson-completed`, `practice.exam-finished` and `review.card-reviewed` into a
+//! ledger bucketed by the learner's local date, and publishes `progress.daily-xp-changed`,
+//! `progress.daily-goal-reached` and `progress.streak-changed` for achievements and notifications.
+
 use std::{sync::Arc, time::Duration};
 
 use axum::{Json, Router, extract::State, routing::get};
 use common::{
     auth::{self, AuthUser},
-    config, db, events, http,
+    config, db, events as bus, http,
 };
-use serde::Deserialize;
 use sqlx::{PgPool, migrate::Migrator};
+
+mod events;
+mod ledger;
+mod skills;
+mod streak;
+
+#[cfg(test)]
+mod flow_tests;
 
 static MIGRATOR: Migrator = sqlx::migrate!();
 
-/// `learner.ping` v1 (schema: contracts/events/learner/ping.v1.json).
-#[derive(Debug, Deserialize)]
-struct Ping {
-    message: String,
-}
+/// Daily goal until the learner picks one (phase 6: Casual 10, Regular 30, Serious 50, Intense 80).
+pub const DEFAULT_GOAL_XP: i32 = 30;
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
@@ -27,14 +37,15 @@ async fn main() -> anyhow::Result<()> {
     let js = async_nats::jetstream::new(nats.clone());
     let validator = Arc::new(auth::JwtValidator::new(auth::AuthConfig::from_env()?)?);
 
-    // Progress publishes nothing yet, but its relay is ready for phase 5's events.
-    tokio::spawn(events::run_outbox_relay(
+    tokio::spawn(bus::run_outbox_relay(
         pool.clone(),
         js.clone(),
         "progress".into(),
         Duration::from_secs(1),
     ));
-    tokio::spawn(consume_learner_events(pool.clone(), js));
+    for producer in ["practice", "review", "identity", "learner"] {
+        tokio::spawn(events::consume(pool.clone(), js.clone(), producer));
+    }
 
     // Every route needs a signed-in user (the extractor answers 401); health endpoints are added
     // by `with_defaults`, outside this router.
@@ -53,40 +64,6 @@ async fn main() -> anyhow::Result<()> {
     );
 
     http::serve(app, cfg.port).await
-}
-
-async fn consume_learner_events(pool: PgPool, js: async_nats::jetstream::Context) {
-    let stream = events::stream_for("learner");
-    let result = events::consume(js, &stream, "progress", |envelope| {
-        let pool = pool.clone();
-        async move {
-            match (envelope.kind.as_str(), envelope.version) {
-                ("learner.ping", 1) => {
-                    let ping: Ping = envelope.data_as()?;
-                    let mut tx = pool.begin().await?;
-                    if events::mark_processed(&mut tx, envelope.id, &envelope.kind).await? {
-                        sqlx::query(
-                            "INSERT INTO pings_received (event_id, message) VALUES ($1, $2)",
-                        )
-                        .bind(envelope.id)
-                        .bind(&ping.message)
-                        .execute(&mut *tx)
-                        .await?;
-                        tracing::info!(id = %envelope.id, message = %ping.message, "ping received");
-                    } else {
-                        tracing::info!(id = %envelope.id, "duplicate ping ignored");
-                    }
-                    tx.commit().await?;
-                }
-                (kind, version) => tracing::debug!(kind, version, "ignoring event"),
-            }
-            Ok(())
-        }
-    })
-    .await;
-    if let Err(error) = result {
-        tracing::error!(error = %format!("{error:#}"), "learner event consumer stopped");
-    }
 }
 
 /// Who the gateway says is calling (proves the forwarded token is accepted).

@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://glossodos/contracts/events/progress/streak-changed.v1.json",
+  "title": "progress.streak-changed v1",
+  "description": "A learner's streak (days in a row with a finished lesson, exam or review) grew or started over. Achievements uses it for the \"Night line\" ticket. Subject: glossodos.progress.streak-changed.v1. This schema describes the envelope's `data`.",
+  "type": "object",
+  "required": ["userId", "current", "best", "date"],
+  "additionalProperties": false,
+  "properties": {
+    "userId": { "type": "string", "format": "uuid" },
+    "current": { "type": "integer", "minimum": 1 },
+    "best": { "type": "integer", "minimum": 1 },
+    "date": { "type": "string", "format": "date", "description": "The local date of the activity that changed it." }
+  }
+}

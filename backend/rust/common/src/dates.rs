@@ -1,4 +1,4 @@
-//! The learner's local day: daily limits reset at their midnight, not UTC's.
+//! The learner's local day: daily limits, goals and streaks turn at their midnight, not UTC's.
 
 use chrono::{DateTime, NaiveDate, SecondsFormat, Utc};
 use chrono_tz::Tz;
@@ -21,6 +21,14 @@ pub fn local_date(now: DateTime<Utc>, tz: Tz) -> NaiveDate {
 pub fn local_time(now: DateTime<Utc>, tz: Tz) -> String {
     now.with_timezone(&tz)
         .to_rfc3339_opts(SecondsFormat::Secs, false)
+}
+
+/// The calendar date of an RFC 3339 time on the clock it was written in
+/// (`2026-12-04T23:30:00+07:00` → 2026-12-04), as events carry the learner's local time.
+pub fn date_of_local_time(local_time: &str) -> Option<NaiveDate> {
+    DateTime::parse_from_rfc3339(local_time)
+        .ok()
+        .map(|t| t.date_naive())
 }
 
 #[cfg(test)]
@@ -48,6 +56,15 @@ mod tests {
         assert_eq!(zone("Mars/Olympus"), Tz::UTC);
         assert!(!is_zone("Mars/Olympus"));
         assert!(is_zone("Europe/Berlin"));
+    }
+
+    #[test]
+    fn an_event_counts_on_its_own_clock() {
+        assert_eq!(
+            date_of_local_time("2026-12-04T23:30:00+07:00"),
+            NaiveDate::from_ymd_opt(2026, 12, 4)
+        );
+        assert_eq!(date_of_local_time("yesterday"), None);
     }
 
     #[test]

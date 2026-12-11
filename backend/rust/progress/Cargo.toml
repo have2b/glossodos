@@ -10,11 +10,17 @@ common.workspace = true
 anyhow.workspace = true
 async-nats.workspace = true
 axum.workspace = true
+chrono.workspace = true
+chrono-tz.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 sqlx.workspace = true
 tokio.workspace = true
 tracing.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+jsonschema.workspace = true
 
 [lints]
 workspace = true

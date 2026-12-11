@@ -1,6 +1,7 @@
 //! Shared building blocks for Glossodos Rust services.
 //!
 //! - [`auth`]: validation of identity's access tokens and the `AuthUser` extractor.
+//! - [`dates`]: the learner's local day (IANA time zones).
 //! - [`config`]: settings and connection details injected by Aspire.
 //! - [`telemetry`]: tracing + OpenTelemetry export to the Aspire dashboard.
 //! - [`http`]: axum defaults (health endpoints, request tracing, problem details).
@@ -12,6 +13,7 @@
 
 pub mod auth;
 pub mod config;
+pub mod dates;
 pub mod db;
 pub mod events;
 pub mod http;

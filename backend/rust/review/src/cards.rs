@@ -5,10 +5,9 @@ use chrono_tz::Tz;
 use sqlx::{FromRow, PgConnection, PgPool};
 use uuid::Uuid;
 
-use crate::{
-    dates,
-    scheduling::{CardState, Grade, Memory, Scheduler},
-};
+use common::dates;
+
+use crate::scheduling::{CardState, Grade, Memory, Scheduler};
 
 /// Where a card came from.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

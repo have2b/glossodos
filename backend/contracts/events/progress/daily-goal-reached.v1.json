@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://glossodos/contracts/events/progress/daily-goal-reached.v1.json",
+  "title": "progress.daily-goal-reached v1",
+  "description": "The day's XP reached the learner's daily goal; sent once per local day. Subject: glossodos.progress.daily-goal-reached.v1. This schema describes the envelope's `data`.",
+  "type": "object",
+  "required": ["userId", "date", "xp", "goal"],
+  "additionalProperties": false,
+  "properties": {
+    "userId": { "type": "string", "format": "uuid" },
+    "date": { "type": "string", "format": "date", "description": "The learner's local date." },
+    "xp": { "type": "integer", "minimum": 0 },
+    "goal": { "type": "integer", "minimum": 1 }
+  }
+}

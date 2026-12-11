@@ -11,7 +11,6 @@ use common::{auth, config, db, events as bus, http};
 use sqlx::migrate::Migrator;
 
 mod cards;
-mod dates;
 mod events;
 mod peers;
 mod routes;
