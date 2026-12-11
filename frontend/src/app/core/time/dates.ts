@@ -15,3 +15,9 @@ export function weekdays(
   const format = new Intl.DateTimeFormat(locale, { weekday: width });
   return days.map((d) => format.format(localDate(d)));
 }
+
+/** Today in the browser's time zone, as `2026-12-01` (the zone the app sends to the services). */
+export function todayIso(now = new Date()): IsoDate {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}

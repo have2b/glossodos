@@ -1,4 +1,4 @@
-import { localDate, weekdays } from './dates';
+import { localDate, todayIso, weekdays } from './dates';
 
 describe('dates', () => {
   it('reads an ISO date as local midnight', () => {
@@ -11,5 +11,9 @@ describe('dates', () => {
   it('names weekdays in the locale', () => {
     expect(weekdays(['2026-11-30', '2026-12-01'], 'en')).toEqual(['Mon', 'Tue']);
     expect(weekdays(['2026-11-30'], 'de', 'narrow')).toEqual(['M']);
+  });
+
+  it('writes today as a local ISO date', () => {
+    expect(todayIso(new Date(2026, 0, 5, 23, 59))).toBe('2026-01-05');
   });
 });
