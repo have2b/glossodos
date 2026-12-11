@@ -1,7 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { LucideDynamicIcon } from '@lucide/angular';
 import { NAV_ITEMS } from '../nav-items';
+import { ShellDataService } from '../shell-data.service';
 
 /** Bottom navigation on phones (below 640px). */
 @Component({
@@ -25,13 +26,28 @@ import { NAV_ITEMS } from '../nav-items';
           <span
             class="bg-accent absolute inset-x-[30%] -top-px h-0.75 scale-x-0 rounded-b-xs transition-transform duration-200 ease-out group-aria-[current=page]:scale-x-100"
           ></span>
-          <svg
-            [lucideIcon]="item.icon"
-            [size]="20"
-            class="transition-transform duration-200 group-active:scale-90"
-          ></svg>
+          <span class="relative">
+            <svg
+              [lucideIcon]="item.icon"
+              [size]="20"
+              class="transition-transform duration-200 group-active:scale-90"
+            ></svg>
+            @if (item.reviewBadge && due() > 0) {
+              <span
+                class="bg-accent text-on-accent absolute -top-1.5 left-3 min-w-4 rounded-sm px-1 text-center text-[10px] leading-4 font-semibold tabular-nums"
+                aria-hidden="true"
+                >{{ due() > 99 ? '99+' : due() }}</span
+              >
+            }
+          </span>
           <!-- German "Wiederholen" / "Fortschritt" are long: never let a label push the grid. -->
           <span class="max-w-full truncate">{{ item.label }}</span>
+          @if (item.reviewBadge && due() > 0) {
+            <span class="sr-only" i18n="@@shell.reviewDue">{due(), plural,
+              =1 {1 card due}
+              other {{{due()}} cards due}
+            }</span>
+          }
         </a>
       }
     </nav>
@@ -39,4 +55,6 @@ import { NAV_ITEMS } from '../nav-items';
 })
 export class TabBar {
   protected readonly items = NAV_ITEMS;
+  private readonly data = inject(ShellDataService).data;
+  protected readonly due = () => this.data().reviewDue;
 }

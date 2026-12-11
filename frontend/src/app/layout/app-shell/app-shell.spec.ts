@@ -1,8 +1,11 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { TitleStrategy, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from '../../app.routes';
 import { PageTitleStrategy } from '../../core/title/page-title.strategy';
+import { REVIEW_SUMMARY_FIXTURE } from '../../features/review/data/review.fixtures';
 import { initials } from './shell-data.service';
 import { provideFakeAuth } from '../../core/auth/testing';
 
@@ -28,6 +31,8 @@ describe('AppShell', () => {
         provideRouter(routes),
         { provide: TitleStrategy, useExisting: PageTitleStrategy },
         provideFakeAuth(),
+        provideHttpClient(),
+        provideHttpClientTesting(),
       ],
     });
     harness = await RouterTestingHarness.create();
@@ -69,8 +74,13 @@ describe('AppShell', () => {
     expect(el.querySelector('app-top-bar header')?.textContent).toContain('Progress');
   });
 
-  it('shows the signed-in user and the fixture data', async () => {
+  it('shows the signed-in user, the review badge and the fixture data', async () => {
     await open('/home');
+    // The badge comes from the review service: 18 due + 6 new.
+    TestBed.inject(HttpTestingController)
+      .match((r) => r.url === '/api/review/summary')
+      .forEach((r) => r.flush(REVIEW_SUMMARY_FIXTURE));
+    harness.detectChanges();
     const side = el.querySelector('app-side-nav')!.textContent!;
     const top = el.querySelector('app-top-bar')!.textContent!;
 
