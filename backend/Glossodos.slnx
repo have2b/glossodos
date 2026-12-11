@@ -5,6 +5,7 @@
   </Folder>
   <Folder Name="/dotnet/">
     <Project Path="dotnet/Achievements/Achievements.csproj" />
+    <Project Path="dotnet/Notifications/Notifications.csproj" />
     <Project Path="dotnet/Catalog/Catalog.csproj" />
     <Project Path="dotnet/Gateway/Gateway.csproj" />
     <Project Path="dotnet/Glossodos.Messaging/Glossodos.Messaging.csproj" />
@@ -13,6 +14,7 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Glossodos.Achievements.Tests/Glossodos.Achievements.Tests.csproj" />
+    <Project Path="tests/Glossodos.Notifications.Tests/Glossodos.Notifications.Tests.csproj" />
     <Project Path="tests/Glossodos.Catalog.Tests/Glossodos.Catalog.Tests.csproj" />
     <Project Path="tests/Glossodos.Gateway.Tests/Glossodos.Gateway.Tests.csproj" />
     <Project Path="tests/Glossodos.Integration.Tests/Glossodos.Integration.Tests.csproj" />

@@ -36,6 +36,7 @@ var identity = builder.AddDotnetProject("identity", "../../dotnet/Identity")
     .WaitFor(mailpit)
     .WithEnvironment("Identity__PublicOrigin", PublicOrigin)
     .WithEnvironment("Identity__GatewayClientSecret", gatewayClientSecret)
+    .WithEnvironment("Internal__Secret", internalSecret)
     .WithEnvironment("Email__Smtp__Host", mailpit.GetEndpoint("smtp").Property(EndpointProperty.Host))
     .WithEnvironment("Email__Smtp__Port", mailpit.GetEndpoint("smtp").Property(EndpointProperty.Port))
     .WithHttpHealthCheck("/health");
