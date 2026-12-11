@@ -218,6 +218,36 @@ public sealed partial class AuthFlowTests(AppFixture fixture)
         Assert.Equal("invalid-credentials", await (await browser.LoginAsync(email, "the password")).CodeAsync());
     }
 
+    [Fact]
+    public async Task ThePasswordChangesWithTheCurrentOneAndNeverLeavesTheAccountWithoutAWayIn()
+    {
+        using var browser = fixture.NewBrowser();
+        var email = Browser.NewEmail();
+        await browser.RegisterAsync(email, "the password");
+
+        var methods = await (await browser.GetAsync("/api/auth/methods")).JsonAsync();
+        Assert.True(methods.GetProperty("password").GetBoolean());
+        Assert.Empty(methods.GetProperty("passkeys").EnumerateArray());
+
+        var wrong = await browser.SendAsync(HttpMethod.Put, "/api/auth/methods/password", new { currentPassword = "not it", newPassword = "a new password" });
+        Assert.Equal(HttpStatusCode.BadRequest, wrong.StatusCode);
+        Assert.Equal("invalid-credentials", await wrong.CodeAsync());
+
+        var changed = await browser.SendAsync(HttpMethod.Put, "/api/auth/methods/password", new { currentPassword = "the password", newPassword = "a new password" });
+        Assert.Equal(HttpStatusCode.NoContent, changed.StatusCode);
+
+        // The password is the only way in, so it stays; an unknown passkey is not found.
+        var removed = await browser.SendAsync(HttpMethod.Delete, "/api/auth/methods/password");
+        Assert.Equal(HttpStatusCode.Conflict, removed.StatusCode);
+        Assert.Equal("last-method", await removed.CodeAsync());
+        var renamed = await browser.SendAsync(HttpMethod.Patch, "/api/auth/methods/passkeys/AAAA", new { name = "Laptop" });
+        Assert.Equal(HttpStatusCode.NotFound, renamed.StatusCode);
+
+        using var other = fixture.NewBrowser();
+        Assert.Equal("invalid-credentials", await (await other.LoginAsync(email, "the password")).CodeAsync());
+        Assert.Equal(HttpStatusCode.OK, (await other.LoginAsync(email, "a new password")).StatusCode);
+    }
+
     private static System.Net.Http.Json.JsonContent JsonContent(object body) => System.Net.Http.Json.JsonContent.Create(body);
 
     /// <summary>Retries until 200 (events are asynchronous), up to 30 s.</summary>

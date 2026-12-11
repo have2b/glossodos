@@ -16,6 +16,7 @@
     <Project Path="tests/Glossodos.Catalog.Tests/Glossodos.Catalog.Tests.csproj" />
     <Project Path="tests/Glossodos.Gateway.Tests/Glossodos.Gateway.Tests.csproj" />
     <Project Path="tests/Glossodos.Integration.Tests/Glossodos.Integration.Tests.csproj" />
+    <Project Path="tests/Glossodos.Identity.Tests/Glossodos.Identity.Tests.csproj" />
     <Project Path="tests/Glossodos.Learner.Tests/Glossodos.Learner.Tests.csproj" />
     <Project Path="tests/Glossodos.Messaging.Tests/Glossodos.Messaging.Tests.csproj" />
   </Folder>

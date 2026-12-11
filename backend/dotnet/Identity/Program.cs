@@ -83,5 +83,6 @@ app.MapOpenApi();
 app.MapPost("/connect/token", TokenEndpoint.HandleAsync).ExcludeFromDescription();
 app.MapAccountEndpoints();
 app.MapPasskeyEndpoints();
+app.MapSignInMethodEndpoints();
 
 await app.RunAsync();

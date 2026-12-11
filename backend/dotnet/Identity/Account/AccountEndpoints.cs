@@ -174,12 +174,19 @@ public static class AccountEndpoints
         return Results.NoContent();
     }
 
+    /// <summary>Needs a sign-in in the last 5 minutes (403 <c>reauth-required</c>): the app asks to sign in again.</summary>
     private static async Task<IResult> DeleteAccountAsync(
-        ClaimsPrincipal principal, IdentityDb db, UserManager<AppUser> users, Outbox outbox, IOpenIddictTokenManager tokens, CancellationToken ct)
+        ClaimsPrincipal principal, IdentityDb db, UserManager<AppUser> users, Outbox outbox, IOpenIddictTokenManager tokens,
+        TimeProvider time, CancellationToken ct)
     {
         if (await CurrentUserAsync(principal, users) is not { } user)
         {
             return Results.Unauthorized();
+        }
+
+        if (!SignInRules.SignedInRecently(principal, time.GetUtcNow()))
+        {
+            return SignInMethodEndpoints.ReauthRequired();
         }
 
         var strategy = db.Database.CreateExecutionStrategy();

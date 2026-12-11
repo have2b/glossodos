@@ -14,6 +14,9 @@ public static class ErrorCodes
     public const string PasskeyStateExpired = "passkey-state-expired";
     public const string InvalidResetToken = "invalid-reset-token";
     public const string SessionEnded = "session-ended";
+    public const string ReauthRequired = "reauth-required";
+    public const string LastMethod = "last-method";
+    public const string NoPasskey = "no-passkey";
 }
 
 internal static class Problems

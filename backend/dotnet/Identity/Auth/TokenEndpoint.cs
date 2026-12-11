@@ -37,6 +37,8 @@ public static class TokenEndpoint
 
         AppUser? user;
         IEnumerable<string> scopes = request.GetScopes();
+        // When the user proved who they are: now for a password or passkey, kept on refresh.
+        var authTime = time.GetUtcNow();
 
         if (request.IsPasswordGrantType())
         {
@@ -74,6 +76,8 @@ public static class TokenEndpoint
             }
 
             scopes = stored.Principal!.GetScopes();
+            // Sessions from before auth_time existed count as old.
+            authTime = Account.SignInRules.AuthTime(stored.Principal!) ?? DateTimeOffset.UnixEpoch;
         }
         else if (request.GrantType == PasskeyGrantType)
         {
@@ -116,17 +120,20 @@ public static class TokenEndpoint
                 [OpenIddictServerAspNetCoreDefaults.AuthenticationScheme]);
         }
 
-        return Results.SignIn(CreatePrincipal(user, scopes), authenticationScheme: OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
+        return Results.SignIn(CreatePrincipal(user, scopes, authTime), authenticationScheme: OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
     }
 
-    /// <summary>The claims of the access token: id, name, email and UI locale.</summary>
-    internal static ClaimsPrincipal CreatePrincipal(AppUser user, IEnumerable<string> scopes)
+    /// <summary>The claims of the access token: id, name, email, UI locale and when the user signed in.</summary>
+    internal static ClaimsPrincipal CreatePrincipal(AppUser user, IEnumerable<string> scopes, DateTimeOffset authTime)
     {
         var identity = new ClaimsIdentity(TokenValidationParameters.DefaultAuthenticationType, Claims.Name, Claims.Role);
         identity.SetClaim(Claims.Subject, user.Id.ToString())
             .SetClaim(Claims.Name, user.DisplayName)
             .SetClaim(Claims.Email, user.Email)
             .SetClaim(Claims.Locale, user.UiLanguage);
+        // A JSON number, as OpenID Connect defines auth_time.
+        identity.AddClaim(new Claim(
+            Claims.AuthenticationTime, authTime.ToUnixTimeSeconds().ToString(CultureInfo.InvariantCulture), ClaimValueTypes.Integer64));
         identity.SetScopes(scopes);
         identity.SetResources(ApiResource);
         identity.SetDestinations(_ => [Destinations.AccessToken]);
